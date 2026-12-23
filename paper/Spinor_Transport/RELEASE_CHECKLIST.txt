@@ -1,0 +1,13 @@
+RELEASE CHECKLIST (author items; not executable by the sealing agent)
+[ ] Public repository: commit hash + signed tag for the final source; the manuscript
+    hash pinned in MANIFEST.sha256 must equal the tagged file.
+[ ] Replace "An archived, versioned public release ... is in preparation" in the
+    acknowledgments by the actual archive citation / persistent identifier.
+[ ] Run  python3 suites/gate_tex_xref.py spinor_transport_production.tex --release
+    where revtex4-2 is installed: exit 0 requires X-6 PASS (references) AND X-7 PASS
+    (no stuck float, no overfull box > 2 pt).  Record the log in the release.
+[ ] Pin the TeX environment used for that build (TeX Live version, revtex4-2 version)
+    in ENVIRONMENT.txt; ideally a container image.
+[ ] Confirm the author block (affiliation, contact email) and AI_TOOLS.txt.
+[ ] Confirm the reviewer-reported Fabbri 2026 journal reference and DOI.
+[ ] Only then freeze the final source hash.

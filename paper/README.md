@@ -1,0 +1,44 @@
+# Papers
+
+| Folder | Title | Scope |
+|--------|-------|-------|
+| `Spinor_Viz/` | Geometric Visualization of Two-Dimensional Spinors in R³ | How to draw a spinor: the dihedral representation, its rendering algorithm, and this package |
+| `Spinor_Transport/` | Spinors as endpoint data for transport: a metric construction | What two spinors determine: SU(2) and SL(2,C) transporters, holonomy, and Dirac bilinears |
+
+## Conventions
+
+Both papers use the same phase split, face normals and marker rule: a marker
+makes the angle arg(component) with the directed hinge `z × n`, counterclockwise
+about the face normal.
+
+They place the face circles differently. `Spinor_Viz` shifts the faces so that
+their areas give the Born weights (`placement="offset"`, the package default).
+`Spinor_Transport` draws great circles through the center
+(`placement="central"`).
+
+## Building
+
+LaTeX with REVTeX 4.2 is required. On macOS, `brew install texlive` provides it.
+
+```bash
+# Figures and PDF of the visualization paper
+python paper/Spinor_Viz/meta/generate_figures_py.py
+cd paper/Spinor_Viz && latexmk -pdf spinor_visualization.tex
+
+# Transport paper: PDF, then its regression suites and layout checks
+cd paper/Spinor_Transport && latexmk -pdf spinor_transport_production.tex
+python suites/verify_spinor_transport.py
+python suites/verify_dirac_invariants.py
+python suites/verify_holomorphic_pencil.py
+python suites/gate_tex_xref.py spinor_transport_production.tex --release
+```
+
+`Spinor_Transport/` comes from release r29 of the manuscript. Five
+things changed, so its hash differs from the one pinned in the r29 package:
+
+- "Hyperchord circles" are now called "face circles".
+- The dihedral representation is credited to the visualization paper, with a
+  note on why the circles are placed differently.
+- The identity matrix uses `\mathds{1}`. `\mathbb{1}` printed a wrong symbol.
+- Page 10 is shortened so that its footnote no longer overruns the page number.
+- The author block has a new affiliation line and contact address.

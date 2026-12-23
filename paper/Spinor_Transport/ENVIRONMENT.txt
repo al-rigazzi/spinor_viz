@@ -1,0 +1,10 @@
+ENVIRONMENT (r28)
+Python 3.12.3 (CPython); NumPy pinned in requirements.txt (2.4.4).  Suites use numpy only;
+  seeds are fixed inside each suite, so outputs are byte-reproducible.
+TeX: the normative source requires REVTeX 4.2 (revtex4-2.cls; aps,prd,preprint,floatfix).
+  Sealing environment: TeX Live 2024 (tlmgr rev 69653) WITHOUT revtex4-2 -> X-6 SKIPPED.
+  Certifying builds were performed by the reviewer where revtex4-2 is installed; run
+    python3 suites/gate_tex_xref.py spinor_transport_production.tex --release
+  there: the gate then exits 1 unless the two-pass normative build is clean.
+Preview: make_preview_NONNORMATIVE.py needs only the article class and amsmath and is
+  explicitly non-normative.
