@@ -56,7 +56,7 @@ Available notebooks:
 2. **02_rotations.ipynb** - Interactive exploration of spinor rotations
 3. **03_animations.ipynb** - Animated spinor evolution under rotation
 4. **04_quantum_gates.ipynb** - Single-qubit gates and their action on spinors
-5. **05_fermion_propagator.ipynb** - The fermion propagator seen through pairs of null vectors, and Compton scattering as a hyperbolic triangle
+5. **05_fermion_propagator.ipynb** - The fermion propagator seen through pairs of null vectors, and Compton scattering as a hyperbolic triangle, and the propagator as a sum over paths
 
 ## Mathematical Background
 
