@@ -206,8 +206,11 @@ organization were not encountered in the finite literature survey
 performed for this work, and are claimed only as such: the tilt and
 angle laws of the ray-reduced pencil (Proposition~\ref{prop:tilt});
 the oriented clause of the hinge trichotomy
-(Theorem~\ref{prop:hinge}); and the explicit bracket coefficients
-of the holomorphic angle law (Theorem~\ref{thm:holo}). The
+(Theorem~\ref{prop:hinge}); the explicit bracket coefficients
+of the holomorphic angle law (Theorem~\ref{thm:holo}); and the reading
+of the overlap phase as the departure angle of an arc
+(Proposition~\ref{prop:departure}), the formula for that phase being
+known in polarization optics. The
 square-root obstruction on $(-1)\times$parabolic elements
 (Proposition~\ref{prop:nosqrt}) and the counting bookkeeping
 (Lemma~\ref{lem:counting}) are elementary consequences of Jordan
@@ -933,6 +936,25 @@ $\Theta_{ab}$; the departure angle is signed and is $\beta$ itself.
 Hamilton's turns \cite{Hamilton1853} are a different set of arcs: they
 lie on the great circle normal to the axis and have half the rotation
 angle, whereas these are the paths of the endpoint.
+
+The phase itself is a known quantity. Since
+$s=\ip{\varphi}{g\varphi}$,
+\begin{equation}
+s=\cos\tfrac{\Theta}{2}-i\sin\tfrac{\Theta}{2}\,\hat\nB(g)\cdot\aB,
+\qquad
+\tan\beta=-\tan\tfrac{\Theta}{2}\;\hat\nB(g)\cdot\aB ,
+\label{eq:waveplate}
+\end{equation}
+which up to sign convention is the phase of a wave plate of retardance
+$\Theta$ in polarization optics
+\cite{GutierrezVega2011,LopezMago2017,GarzaSoto2023}. That the phases
+of a spinor over a given ray correspond to the different rotations
+taking a fixed axis to that ray is noted in \cite{WhartonKoch2015}. The
+proposition adds the reading of this phase as an angle on the sphere.
+For $\Theta<\pi$ it is also the interior angle at $\aB$, less $\pi/2$,
+of the spherical triangle with vertices $\hat\nB(g)$, $\aB$ and $\bB$;
+triangles that include the eigenvectors of the plate are used in
+\cite{Kurzynowski2011} to display its dynamical and geometric phases.
 
 \paragraph{Twisting an end frame.}
 For fixed rays, the relative twist of the end frames, counted modulo
@@ -2827,6 +2849,32 @@ doi:10.1063/1.525896.
 ``On the algebra of Dirac bispinor densities: factorization and
 inversion theorems,'' J.\ Math.\ Phys.\ \textbf{26}, 1439--1441
 (1985), doi:10.1063/1.526906.
+
+\bibitem{GutierrezVega2011} J.~C. Guti\'errez-Vega,
+``Pancharatnam--Berry phase of optical systems,''
+Opt.\ Lett.\ \textbf{36}, 1143 (2011),
+doi:10.1364/OL.36.001143.
+
+\bibitem{LopezMago2017} D. Lopez-Mago, A. Canales-Benavides,
+R.~I. Hernandez-Aranda and J.~C. Guti\'errez-Vega,
+``Geometric phase morphology of Jones matrices,''
+Opt.\ Lett.\ \textbf{42}, 2667 (2017),
+doi:10.1364/OL.42.002667.
+
+\bibitem{GarzaSoto2023} L. Garza-Soto, N. Hagen, D. Lopez-Mago and
+Y. Otani, ``Wave description of geometric phase,''
+arXiv:2211.06900 [physics.optics], Appendix~B,
+doi:10.1364/JOSAA.480814.
+
+\bibitem{WhartonKoch2015} K.~B. Wharton and D. Koch,
+``Unit quaternions and the Bloch sphere,''
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{48}, 235302 (2015),
+doi:10.1088/1751-8113/48/23/235302, arXiv:1411.4999.
+
+\bibitem{Kurzynowski2011} P. Kurzynowski, W.~A. Wo\'zniak and
+M. Szarycz, ``Geometric phase: two triangles on the Poincar\'e
+sphere,'' J.\ Opt.\ Soc.\ Am.\ A \textbf{28}, 475 (2011),
+doi:10.1364/JOSAA.28.000475.
 
 \end{thebibliography}
 

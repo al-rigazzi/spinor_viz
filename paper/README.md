@@ -34,7 +34,7 @@ python suites/verify_holomorphic_pencil.py
 python suites/gate_tex_xref.py spinor_transport_production.tex --release
 ```
 
-`Spinor_Transport/` comes from release r29 of the manuscript. Eight
+`Spinor_Transport/` comes from release r29 of the manuscript. Nine
 things changed, so its hash differs from the one pinned in the r29 package:
 
 - "Hyperchord circles" are now called "face circles".
@@ -46,6 +46,9 @@ things changed, so its hash differs from the one pinned in the r29 package:
   are checked by `suites/verify_arc_picture.py`, partly in exact symbolic
   arithmetic, and `make_transport_figure.py` draws the figure.
 - New remark "The rhombus for unequal lengths", checked by the same suite.
+- The phase formula behind the arc picture is credited to polarization optics,
+  with five new references. Only its reading as a departure angle is listed as
+  not encountered in the literature survey.
 - An exactness and conciseness pass: corrected statements in the proof of
   Theorem 1, the ray-loop proposition (now with a proof), the overlap-chain bound
   and the Dirac bracket's phase, and repeated

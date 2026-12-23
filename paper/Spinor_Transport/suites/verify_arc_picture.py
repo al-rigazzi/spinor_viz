@@ -91,6 +91,7 @@ herm = [[half*(n4*int(r == k) + sum((P.of(ab[j])*SIG[j][r][k] for j in range(3))
 check("A-9 Q Q^+ = [(|a|+|b|) 1 + (a+b).sigma]/2, any norms", eq(flat(mul(Q, Qd)), flat(herm)))
 check("A-9 |a+b|^2 = (|a|+|b|)^2 - 4|q|^2, any norms", eq([dot(ab, ab)], [n4*n4 - 4*(q2.conj()*q2)]))
 check("A-9 Re(conj(s) V) = (|b| a + |a| b)/2, any norms", eq([z.re() for z in scale(s.conj(), V)], add(scale(half*Ny, a), scale(half*Nx, b))))
+check("A-10 a.V = |a| s, any norms: s = cos(Theta/2) - i sin(Theta/2) n.a", eq([dot(a, V)], [Nx*s]))
 
 # Normal form: m = x, d = y, n0 = z; h = Theta_ab/4, b = beta, u, v = half twists
 ch, sh, cb, sb = var("ch"), var("sh"), var("cb"), var("sb")
@@ -136,7 +137,7 @@ def triad(x):         # images of e_x, e_y, e_z under the rotation taking e_1 to
     Q = np.column_stack([x, [-np.conj(x[1]), np.conj(x[0])]])
     return np.array([[np.trace(sg[k]@Q@sg[j]@Q.conj().T).real/2 for k in range(3)] for j in range(3)])
 wrap = lambda t: abs((t+np.pi) % (2*np.pi)-np.pi)
-rng = np.random.default_rng(20261223); err = np.zeros(6); used = 0
+rng = np.random.default_rng(20261223); err = np.zeros(8); used = 0
 while used < 3000:
     X, Y = (z/np.linalg.norm(z) for z in rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))
     A, B = triad(X)[2], triad(Y)[2]
@@ -149,10 +150,13 @@ while used < 3000:
         max(np.abs(rot(n, T, FA[k])-F[k]).max() for k in range(3)),
         wrap(np.arctan2(F[0]@F0[1], F[0]@F0[0])+2*bt),
         max(np.abs(nm+n).max(), abs(Tm-(2*np.pi-T)), np.abs(triad(-Y)-F).max()),
-        max(np.abs(nr+n).max(), abs(Tr-T))])
+        max(np.abs(nr+n).max(), abs(Tr-T)),
+        abs(w-(np.cos(T/2)-1j*np.sin(T/2)*(n@A))),
+        abs(np.arccos(np.clip((n-A*(n@A))@tA/np.linalg.norm(np.cross(n, A)), -1, 1))-np.pi/2-bt) if T < np.pi else 0])
 for name, v in zip(["B-1 the arc leaves a at angle +beta", "B-2 the arc reaches b at angle -beta",
         "B-3 the rotation carries the whole triad at a to the one at b", "B-4 triad at b is twisted by -2 beta from the in-phase one",
-        "B-5 -psi: opposite axis, angle 2pi - Theta, same triad", "B-6 b -> a: opposite axis, same angle Theta"], err):
+        "B-5 -psi: opposite axis, angle 2pi - Theta, same triad", "B-6 b -> a: opposite axis, same angle Theta",
+        "B-7 s = cos(Theta/2) - i sin(Theta/2) n.a", "B-8 Theta < pi: beta = angle at a of triangle (n, a, b), less pi/2"], err):
     check(f"{name}  (max error {v:.1e}, {used} pairs)", v < 1e-6)
 print("="*70); fails = [n for n, ok in results if not ok]
 print(f"SUMMARY: {len(results)-len(fails)}/{len(results)} PASS"+(f"  FAILURES: {fails}" if fails else "  -- all green"))
