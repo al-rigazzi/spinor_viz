@@ -91,8 +91,11 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     Convert a spinor to its half-angle representation.
 
     A spinor s = [s_up, s_down]^T can be parameterized as:
-        s_up   = |s| * cos(θ/2) * exp(i(α/2 + φ/2))
-        s_down = |s| * sin(θ/2) * exp(i(α/2 - φ/2))
+        s_up   = |s| * cos(θ/2) * exp(-i(α/2 + φ/2))
+        s_down = |s| * sin(θ/2) * exp(-i(α/2 - φ/2))
+
+    In terms of the fiber phase γ (the mean of the two component phases),
+    α/2 = -γ.
 
     Parameters
     ----------
@@ -104,7 +107,7 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     Tuple[float, float, float]
         (half_theta, half_alpha, half_phi) - the three half-angles.
         - half_theta: θ/2 ∈ [0, π/2]
-        - half_alpha: α/2 (overall phase)
+        - half_alpha: α/2 = -γ (overall phase)
         - half_phi: φ/2 (relative phase)
 
     Examples
