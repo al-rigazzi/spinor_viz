@@ -1,8 +1,10 @@
-\section{\label{sec:hyperchords} Plane-dihedral construction in three dimensions}
+\section{\label{sec:hyperchords} Dihedral construction in three dimensions}
 
 We now promote the planar half-angle construction of Section~\ref{sec:planar} to three dimensions,
 obtaining the central geometric objects of this paper: two offset circle sections on a sphere,
-which we call the \emph{plane-dihedral faces}.
+which bound what we call the \emph{dihedral faces}. The name refers to the dihedral angle $\theta$ between
+the reference plane and the rotated plane, from whose bisectors the faces are built. The two faces
+themselves are always perpendicular to each other, so $\theta$ is \emph{not} the angle between them.
 
 \subsection{Setup: rotated equatorial plane and the highest equator point}
 \label{sec:hyperchords_setup}
@@ -110,7 +112,7 @@ L' := \{\,\mathbf{x}\in\Rt : \nn_\downarrow\cdot \mathbf{x} = \nn_\downarrow\cdo
 \]
 By construction $Q\in U'\cap L'$ and $U'\perp L'$ (since their normals are orthogonal).
 
-The two plane-dihedral circles are then defined as the corresponding sphere sections
+The two face circles are then defined as the corresponding sphere sections
 \[
 c_\uparrow := U'\cap S_u,
 \qquad
@@ -159,7 +161,7 @@ which is precisely the desired half-angle scaling.
 \subsection{Connection to the equator and definition of the azimuth \texorpdfstring{$\phi$}{phi}}
 \label{sec:hyperchords_equator}
 
-Each plane-dihedral circle is tangent to the reference equator $e$ at a single point, and these two tangent
+Each face circle is tangent to the reference equator $e$ at a single point, and these two tangent
 points are antipodal.
 
 To see this, intersect $U'$ with the $xy$-plane $E$ (i.e. set $z=0$). Using
@@ -203,7 +205,7 @@ half-angle structure of the faces will induce the characteristic spinorial respo
 \begin{figure}[ht!]
     \centering
     \includegraphics[width=0.7\columnwidth]{viz_figures/hyperchords_3d_py.png}
-    \caption{Plane-dihedral construction. The rotated equatorial plane $E'$ (primary datum) fixes the unit normal
+    \caption{Dihedral construction. The rotated equatorial plane $E'$ (primary datum) fixes the unit normal
     $\vv$ and the dihedral angle $\theta$ with the reference plane $E=\xyplane$. The rotated equator
     $e'=E'\cap S_u$ has a distinguished highest point $Q$. The two face planes $U'$ and $L'$ are the
     unique translates (through $Q$) of the two dihedral-bisector planes between $E$ and $E'$, with normals
@@ -218,7 +220,7 @@ half-angle structure of the faces will induce the characteristic spinorial respo
 \label{sec:hyperchords_phase}
 
 Once the spinor is written in the symmetric half-angle phase split used throughout this work,
-the two faces carry distinguished in-face diameter directions whose \emph{relative} rotation encodes
+the two faces carry oriented markers, both measured from the common directed hinge $\eez\times\vv$, whose \emph{relative} rotation encodes
 the relative phase $\phi$, while their \emph{common} rotation encodes the fiber (global) phase $\gamma$.
 (We make this explicit after introducing the $SU(2)$ action on spinors in Section~\ref{sec:su2_viz}, using the symmetric phase split
 $\psi_\uparrow=\gamma-\phi/2$, $\psi_\downarrow=\gamma+\phi/2$.)

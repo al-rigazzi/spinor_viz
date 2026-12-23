@@ -57,19 +57,19 @@ from paper.Spinor_Viz.meta.generate_figures_py import (
 
 ---
 
-## Figure 2: 3D Plane-Dihedral Schematic
+## Figure 2: 3D Dihedral Schematic
 
 **Function:** `generate_hyperchords_3d()`
 
-**Description:** Generates a 3D schematic of the plane-dihedral construction showing the sphere, equator, and two plane-dihedral circles meeting at the shared point Q.
+**Description:** Generates a 3D schematic of the dihedral construction showing the sphere, equator, and two face circles meeting at the shared point Q.
 
 **Output file:** `hyperchords_3d_py.png`
 
 **Key features:**
 - Uses `plot_spinor_3d()` from `spinor_viz.visualization`
 - Colorblind-friendly Wong palette:
-  - Teal/bluish-green (`#009E73`) for upper plane-dihedral face (thicker line, linewidth 3.0)
-  - Orange (`#E69F00`) for lower plane-dihedral face (thinner line, linewidth 1.5)
+  - Teal/bluish-green (`#009E73`) for upper dihedral face (thicker line, linewidth 3.0)
+  - Orange (`#E69F00`) for lower dihedral face (thinner line, linewidth 1.5)
   - Upward triangle (▲) marker for upper equator contact point
   - Downward triangle (▼) marker for lower equator contact point
 - Spinor: θ = π/3, φ = π/4
@@ -81,10 +81,10 @@ from paper.Spinor_Viz.meta.generate_figures_py import (
 
 **Function:** `generate_spinor_2d()`
 
-**Description:** Generates 2D projections of the plane-dihedral visualization in both circle and ellipse modes.
+**Description:** Generates 2D projections of the dihedral visualization in both circle and ellipse modes.
 
 **Output files:**
-- `spinor2d_circles_py.png` — Circle mode (preserves true plane-dihedral radii)
+- `spinor2d_circles_py.png` — Circle mode (preserves true dihedral radii)
 - `spinor2d_ellipses_py.png` — Ellipse mode (true orthogonal projection)
 
 ---
@@ -156,18 +156,18 @@ Interactive 3D Plotly visualization from `spinor_viz.visualization`.
 
 | Element                | Color            | Hex code    |
 |------------------------|------------------|-------------|
-| Upper plane-dihedral c↑    | Teal/bluish-green| `#009E73`   |
-| Lower plane-dihedral c↓    | Orange           | `#E69F00`   |
-| Real part arrows       | Blue             | `#0072B2`   |
-| Imaginary part arrows  | Vermillion       | `#D55E00`   |
+| Upper dihedral c↑    | Teal/bluish-green| `#009E73`   |
+| Lower dihedral c↓    | Orange           | `#E69F00`   |
+| Marker, real part      | Blue             | `#0072B2`   |
+| Marker, imaginary part | Vermillion       | `#D55E00`   |
 | Bloch vector           | Reddish-purple   | `#CC79A7`   |
 
 ## Line Width Conventions
 
 | Element             | Linewidth |
 |---------------------|-----------|
-| Upper plane-dihedral c↑ | 3.0       |
-| Lower plane-dihedral c↓ | 1.5       |
+| Upper dihedral c↑ | 3.0       |
+| Lower dihedral c↓ | 1.5       |
 
 ## Marker Conventions
 
@@ -179,9 +179,9 @@ Interactive 3D Plotly visualization from `spinor_viz.visualization`.
 
 ## Arrow Conventions
 
-- **Solid arrow with arrowhead** = positive value
-- **Dashed arrow with filled circle** = negative value
-- Real part arrows have end markers; imaginary part arrows do not
+- **Arrow in the face color** = phase marker, measured from the hinge (open dot)
+- **Solid blue/vermillion line** = positive real/imaginary part
+- **Dashed blue/vermillion line** = negative real/imaginary part
 
 ---
 
