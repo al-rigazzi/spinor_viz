@@ -112,6 +112,16 @@ class TestPoles:
         assert g.phi == 0
         assert g.up.marker_angle == pytest.approx(phase)
 
+    @pytest.mark.parametrize("pole, name", [(Spinor.spin_up(), "up"),
+                                            (Spinor.spin_down(), "down")])
+    def test_crossing_reverses_hinge_but_not_marker_angle(self, pole, name):
+        before, after = (
+            getattr(dihedral_geometry(pole.rotate_axis_angle([1, 1, 0], d)), name)
+            for d in (-1e-4, 1e-4))
+        assert before.marker_angle == pytest.approx(after.marker_angle, abs=1e-6)
+        assert_allclose(before.hinge, -after.hinge, atol=1e-6)
+        assert_allclose(before.marker_direction, -after.marker_direction, atol=1e-3)
+
     def test_bad_placement(self):
         with pytest.raises(ValueError):
             dihedral_geometry(Spinor.spin_up(), "middle")

@@ -116,6 +116,10 @@ def dihedral_geometry(
     -----
     When one component vanishes, φ is undefined. It is set to 0, and the
     surviving marker shows the phase of the other component.
+
+    The hinge reverses when the Bloch vector crosses a pole, so the marker of
+    the larger face reverses in space there, although the spinor and the marker
+    angle vary smoothly. This is not the sign change of the spinor.
     """
     if placement not in PLACEMENTS:
         raise ValueError(f"placement must be one of {PLACEMENTS}, got {placement!r}")
