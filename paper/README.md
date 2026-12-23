@@ -45,7 +45,8 @@ things changed, so its hash differs from the one pinned in the r29 package:
 - New subsection "Arcs, twists, and the two directions" with Fig. 1. Its formulas
   are checked by `suites/verify_arc_picture.py`, partly in exact symbolic
   arithmetic, and `make_transport_figure.py` draws the figure.
-- New remark "The rhombus for unequal lengths", checked by the same suite.
+- New remark "The rhombus for unequal lengths", checked by the same suite. Its
+  formula and its ellipsoid are credited to earlier work, with four new references.
 - The phase formula behind the arc picture is credited to polarization optics,
   with five new references. Only its reading as a departure angle is listed as
   not encountered in the literature survey.

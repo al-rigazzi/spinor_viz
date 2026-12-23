@@ -158,6 +158,15 @@ for name, v in zip(["B-1 the arc leaves a at angle +beta", "B-2 the arc reaches 
         "B-5 -psi: opposite axis, angle 2pi - Theta, same triad", "B-6 b -> a: opposite axis, same angle Theta",
         "B-7 s = cos(Theta/2) - i sin(Theta/2) n.a", "B-8 Theta < pi: beta = angle at a of triangle (n, a, b), less pi/2"], err):
     check(f"{name}  (max error {v:.1e}, {used} pairs)", v < 1e-6)
+worst = np.zeros(3)
+for _ in range(3000):     # Q -> QU, unequal lengths
+    Q = rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)); U = np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+    vecs = lambda M: [np.array([np.vdot(M[:, k], m_@M[:, k]).real for m_ in sg]) for k in (0, 1)]
+    (a0, b0), (a1, b1) = vecs(Q), vecs(Q@U/np.sqrt(np.linalg.det(U))); P = a0+b0; L = np.linalg.norm
+    worst = np.maximum(worst, [L(a1+b1-P), abs(L(a1)+L(a1-P)-L(a0)-L(b0)),
+        abs((L(a1)-L(b1))*(L(a1)+L(b1))-2*(a1-P/2)@P)])
+check(f"B-9 Q -> QU keeps a+b; the vertex stays on the ellipsoid with foci 0, a+b  (max error {worst[:2].max():.1e})", worst[:2].max() < 1e-9)
+check(f"B-10 equal lengths exactly on the equator (a - P/2).P = 0  (max error {worst[2]:.1e})", worst[2] < 1e-9)
 print("="*70); fails = [n for n, ok in results if not ok]
 print(f"SUMMARY: {len(results)-len(fails)}/{len(results)} PASS"+(f"  FAILURES: {fails}" if fails else "  -- all green"))
 sys.exit(1 if fails else 0)
