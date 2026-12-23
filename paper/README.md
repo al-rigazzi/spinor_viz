@@ -28,12 +28,13 @@ cd paper/Spinor_Viz && latexmk -pdf spinor_visualization.tex
 # Transport paper: PDF, then its regression suites and layout checks
 cd paper/Spinor_Transport && latexmk -pdf spinor_transport_production.tex
 python suites/verify_spinor_transport.py
+python suites/verify_arc_picture.py
 python suites/verify_dirac_invariants.py
 python suites/verify_holomorphic_pencil.py
 python suites/gate_tex_xref.py spinor_transport_production.tex --release
 ```
 
-`Spinor_Transport/` comes from release r29 of the manuscript. Five
+`Spinor_Transport/` comes from release r29 of the manuscript. Eight
 things changed, so its hash differs from the one pinned in the r29 package:
 
 - "Hyperchord circles" are now called "face circles".
@@ -41,4 +42,14 @@ things changed, so its hash differs from the one pinned in the r29 package:
   note on why the circles are placed differently.
 - The identity matrix uses `\mathds{1}`. `\mathbb{1}` printed a wrong symbol.
 - Page 10 is shortened so that its footnote no longer overruns the page number.
+- New subsection "Arcs, twists, and the two directions" with Fig. 1. Its formulas
+  are checked by `suites/verify_arc_picture.py`, partly in exact symbolic
+  arithmetic, and `make_transport_figure.py` draws the figure.
+- New remark "The rhombus for unequal lengths", checked by the same suite.
+- An exactness and conciseness pass: corrected statements in the proof of
+  Theorem 1, the ray-loop proposition (now with a proof), the overlap-chain bound
+  and the Dirac bracket's phase, and repeated
+  passages removed. Commentary moved out of the theorem statements, the Chern
+  number material moved to an appendix, and the discussion of boosts of Weyl
+  spinors dropped.
 - The author block has a new affiliation line and contact address.
