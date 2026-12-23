@@ -12,6 +12,15 @@ RECOVERABLE (from this package's own record):
       ChatGPT-style citation tokens in the later rulings.  This identifies the
       product, not the exact model version.
 
+  Additions after r29 (2026-12-23): Anthropic Claude, model "Claude Opus 5.6"
+      (Claude Code): derivation, text, figure and check suite of the subsection
+      "Arcs, twists, and the two directions" and of the remark "The rhombus for
+      unequal lengths"; corrections, added proofs, restructuring, wording and
+      layout edits listed in ../README.md; literature searches on the remark's
+      ellipsoid and on the departure-angle result (the 2011 papers by
+      Gutierrez-Vega and by Kurzynowski et al. and the 2017 paper by Lopez-Mago
+      et al. were not read in full text).
+
 NOT RECOVERABLE from the record available to the sealing agent (author to
 complete from session records if desired; otherwise this statement stands):
   Exact OpenAI model versions behind the reviews above.
