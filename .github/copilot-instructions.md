@@ -1,11 +1,13 @@
 # Spinor Visualization Project
 
-This Python project provides interactive visualization of spinors using the plane dihedral representation.
+This Python project provides interactive visualization of spinors using the dihedral representation.
 
 ## Project Structure
 
 - `spinor_viz/` - Core Python package
   - `core.py` - Spinor mathematics (Pauli matrices, rotations)
+  - `geometry.py` - Dihedral faces and phase markers
+  - `transport.py` - SU(2) transporters and geometric phases
   - `visualization.py` - 2D and 3D plotting utilities
   - `utils.py` - Helper functions
 - `notebooks/` - Interactive Jupyter notebooks

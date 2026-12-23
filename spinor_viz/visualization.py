@@ -2,8 +2,8 @@
 Visualization utilities for spinors.
 
 This module provides 2D and 3D plotting functions for visualizing spinors
-using a 2D dihedral to 3D plane-dihedral construction, with both static matplotlib plots
-and interactive Plotly visualizations.
+using the dihedral representation, with both static matplotlib plots and
+interactive Plotly visualizations.
 """
 
 import numpy as np
@@ -12,35 +12,44 @@ from matplotlib.patches import FancyArrowPatch, Circle, Polygon
 from mpl_toolkits.mplot3d import Axes3D
 from mpl_toolkits.mplot3d.art3d import Line3D
 import plotly.graph_objects as go
-from typing import Optional, Tuple, Union, Dict, Any
+from typing import Callable, Optional, Tuple, Union
 
 from spinor_viz.core import (
     Spinor,
-    spinor_to_halfangles,
     spinor_to_bloch_vector,
     normalize,
     rotate_vector_around_axis,
 )
+from spinor_viz.geometry import DihedralFace, dihedral_geometry
 
 # Colorblind-friendly palette (Wong palette)
 # https://www.nature.com/articles/nmeth.1618
 COLOR_UP = '#009E73'      # Teal/bluish-green for c_up
 COLOR_DOWN = '#E69F00'    # Orange for c_down
-COLOR_REAL = '#0072B2'    # Blue for real part arrows
-COLOR_IMAG = '#D55E00'    # Vermillion for imaginary part arrows
+COLOR_REAL = '#0072B2'    # Blue for the real part
+COLOR_IMAG = '#D55E00'    # Vermillion for the imaginary part
 COLOR_BLOCH = '#CC79A7'   # Reddish-purple for Bloch vector
 
 # Line widths
 LINEWIDTH_UP = 3.0        # Thicker for c_up
 LINEWIDTH_DOWN = 1.5      # Thinner for c_down
 
+# Opacity of whatever lies below the xy-plane. Dashing is not used for this:
+# it already marks negative real and imaginary parts.
+ALPHA_BELOW = 0.25
 
-def _add_static_legend_3d(ax: 'Axes3D', show_rotation_axis: bool = False) -> None:
+
+def _add_static_legend_3d(
+    ax: 'Axes3D',
+    show_rotation_axis: bool = False,
+    show_contacts: bool = True,
+    show_components: bool = True
+) -> None:
     """
-    Add static legend entries for all plottable entities in 3D spinor plots.
+    Add static legend entries for the plottable entities in 3D spinor plots.
 
-    This creates invisible dummy plot elements with labels so the legend
-    always shows all possible items regardless of what's actually displayed.
+    This creates invisible dummy plot elements with labels, so the legend does
+    not change when a face disappears during an animation.
 
     Parameters
     ----------
@@ -48,36 +57,34 @@ def _add_static_legend_3d(ax: 'Axes3D', show_rotation_axis: bool = False) -> Non
         The 3D axes to add legend entries to.
     show_rotation_axis : bool
         Whether to include the rotation axis entry.
+    show_contacts : bool
+        Whether to include the shared point and the equator points.
+    show_components : bool
+        Whether to include the real and imaginary parts of the markers.
     """
-    # Dummy invisible points at origin for legend entries
-    dummy = np.array([[0, 0, 0]])
-
-    # Equator
     ax.plot([], [], [], 'k', linewidth=1.5, label='Equator')
 
-    # Rotation axis (only if requested)
     if show_rotation_axis:
         ax.plot([], [], [], 'g:', linewidth=2, label='Rotation axis')
 
-    # Key points
-    ax.scatter([], [], [], color='black', s=50, label='Shared point')
-    ax.scatter([], [], [], color=COLOR_UP, s=50, label='Upper equator point', marker="^")
-    ax.scatter([], [], [], color=COLOR_DOWN, s=50, label='Lower equator point', marker="v")
+    if show_contacts:
+        ax.scatter([], [], [], color='black', s=50, label='Shared point')
+        ax.scatter([], [], [], color=COLOR_UP, s=50, label='Upper equator point', marker="^")
+        ax.scatter([], [], [], color=COLOR_DOWN, s=50, label='Lower equator point', marker="v")
 
-    # Plane-dihedral faces
-    ax.plot([], [], [], color=COLOR_UP, linewidth=LINEWIDTH_UP, label='Upper plane-dihedral face (↑)')
-    ax.plot([], [], [], color=COLOR_DOWN, linewidth=LINEWIDTH_DOWN, label='Lower plane-dihedral face (↓)')
+    ax.plot([], [], [], color=COLOR_UP, linewidth=LINEWIDTH_UP, label='Upper dihedral face (↑) and marker')
+    ax.plot([], [], [], color=COLOR_DOWN, linewidth=LINEWIDTH_DOWN, label='Lower dihedral face (↓) and marker')
+    ax.plot([], [], [], 'k', linewidth=1, marker='o', markerfacecolor='white',
+            markersize=5, label='Hinge (phase zero at the dot)')
 
-    # Diameter
-    ax.plot([], [], [], 'k', linewidth=1, label='Diameter')
+    if show_components:
+        ax.plot([], [], [], color=COLOR_REAL, linewidth=2, label='Real part (dashed if negative)')
+        ax.plot([], [], [], color=COLOR_IMAG, linewidth=2, label='Imaginary part (dashed if negative)')
 
-    # Bloch vector
     ax.plot([], [], [], color=COLOR_BLOCH, linewidth=2, label='Bloch vector')
 
-
-def _is_displayable(v: np.ndarray, tol: float = 1e-8) -> bool:
-    """Check if a vector has significant magnitude for display."""
-    return np.linalg.norm(v) > tol
+    ax.plot([], [], [], color='gray', linewidth=2, alpha=ALPHA_BELOW,
+            label='Faded: below the xy-plane')
 
 
 def _generate_circle_points(
@@ -119,70 +126,46 @@ def _generate_circle_points(
     return points
 
 
-def _inclined_face_3d(
-    d1: np.ndarray,
-    d2: np.ndarray,
-    rot_angle: float,
-    is_up: bool = False,
-    n_points: int = 50
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _split_at_plane(points: np.ndarray, tol: float = 1e-9) -> list:
     """
-    Compute the inclined circle section (plane-dihedral face) in 3D.
+    Split a 3D polyline into its parts above and below the xy-plane.
 
-    Parameters
-    ----------
-    d1 : np.ndarray
-        First diameter point (on equator).
-    d2 : np.ndarray
-        Second diameter point (shared point).
-    rot_angle : float
-        Rotation angle for the arrow position.
-    is_up : bool
-        Whether this is the upper (True) or lower (False) plane-dihedral face.
-    n_points : int
-        Number of points for the circle.
-
-    Returns
-    -------
-    Tuple[np.ndarray, np.ndarray, np.ndarray]
-        (circle_points, diameter_endpoints, arrow_start_point)
+    Returns ``(points, alpha)`` pairs, with the part below first so that it is
+    drawn underneath. Points of the other part are replaced by NaN, which
+    leaves a gap when plotted.
     """
-    center = (d2 + d1) / 2
-    center_d2 = d2 - center
-    radius = np.linalg.norm(center_d2)
+    z = points[:, 2]
+    parts = []
+    if np.any(z < -tol):
+        parts.append((np.where((z <= tol)[:, None], points, np.nan), ALPHA_BELOW))
+    if np.any(z > tol) or not parts:
+        parts.append((np.where((z >= -tol)[:, None], points, np.nan), 1.0))
+    return parts
 
-    if radius < 1e-10:
-        # Degenerate case
-        angles = np.linspace(0, 2 * np.pi, n_points)
-        circle = np.column_stack([np.cos(angles), np.sin(angles), np.zeros(n_points)])
-        return circle, np.array([[-1, 0, 0], [1, 0, 0]]), np.array([1, 0, 0])
 
-    center_d2 = center_d2 / radius
+def _segment_alpha(start: np.ndarray, end: np.ndarray, tol: float = 1e-9) -> float:
+    """Opacity of a segment inside a face, faded when it dips below the plane."""
+    return ALPHA_BELOW if min(start[2], end[2]) < -tol else 1.0
 
-    # Orthogonal vector in the xy-plane
-    ortho_vec = normalize(np.array([center_d2[1], -center_d2[0], 0]))
 
-    # Rotation angle to tilt the circle
-    rot_degrees = np.degrees(np.arcsin(d2[2] / (radius * 2))) if radius > 1e-10 else 0
+def _marker_segments(face: DihedralFace) -> list:
+    """
+    Split a face into the line segments drawn inside its circle.
 
-    # Generate circle in xy-plane and rotate
-    angles = np.linspace(0, 2 * np.pi, n_points)
-    circle_pts = np.column_stack([np.cos(angles), np.sin(angles), np.zeros(n_points)])
-    circle_pts = rotate_vector_around_axis(circle_pts, ortho_vec, rot_degrees)
-    circle_pts = circle_pts * radius + center
-
-    # Diameter endpoints
-    x_dir_pts = np.array([[-1, 0, 0], [1, 0, 0]], dtype=float)
-    x_dir_pts = rotate_vector_around_axis(x_dir_pts, ortho_vec, rot_degrees)
-    x_dir_pts = x_dir_pts * radius + center
-
-    # Arrow start position
-    sign = -1 if is_up else 1
-    arrow_start = sign * np.array([np.cos(rot_angle), np.sin(rot_angle), 0])
-    arrow_start = rotate_vector_around_axis(arrow_start, ortho_vec, rot_degrees)
-    arrow_start = arrow_start * radius + center
-
-    return circle_pts, x_dir_pts, arrow_start
+    Returns ``(start, end, kind, value)`` tuples in 3D. ``value`` is the signed
+    length relative to the radius; ``kind`` is ``"hinge"``, ``"real"``,
+    ``"imag"`` or ``"marker"``. The real and imaginary parts are the legs of a
+    right triangle whose hypotenuse is the marker.
+    """
+    span = face.radius * face.hinge
+    segments = [(face.center - span, face.center + span, 'hinge', 1.0)]
+    if face.visible:
+        segments += [
+            (face.center, face.marker_corner, 'real', np.cos(face.marker_angle)),
+            (face.marker_corner, face.marker_tip, 'imag', np.sin(face.marker_angle)),
+            (face.center, face.marker_tip, 'marker', 1.0),
+        ]
+    return segments
 
 
 def _meridian_points(up_and_eq: np.ndarray, n_points: int = 50) -> np.ndarray:
@@ -212,17 +195,27 @@ def plot_spinor_3d(
     figsize: Tuple[int, int] = (10, 10),
     show_legend: bool = True,
     show_axis_arrows: bool = True,
+    placement: str = 'offset',
+    show_components: bool = True,
     **kwargs
 ) -> Axes3D:
     """
-    Create a 3D visualization of a spinor using the plane-dihedral construction.
+    Create a 3D visualization of a spinor using the dihedral representation.
 
     The visualization shows:
     - Equator circle (black)
-    - Upper plane-dihedral face (circle section, blue)
-    - Lower plane-dihedral face (circle section, red)
-    - Bloch vector (arrow from origin)
-    - Arrows indicating spinor component values
+    - Upper dihedral face (circle, bluish-green)
+    - Lower dihedral face (circle, orange)
+    - Hinge diameter of each face (black, open dot at the zero of the phase)
+    - Phase marker of each face (arrow in the face color)
+    - Real and imaginary parts of the marker (blue and vermillion)
+    - Bloch vector (reddish-purple arrow from the origin)
+
+    The marker makes the angle ``arg(component)`` with the hinge, so ψ and -ψ
+    share both circles and differ by a half-turn of both markers.
+
+    Anything below the xy-plane is faded. Offset faces never go below it;
+    each central face lies half above and half below.
 
     Parameters
     ----------
@@ -240,6 +233,13 @@ def plot_spinor_3d(
         If True (default), shows the legend in the lower right corner.
     show_axis_arrows : bool
         If True, draws coordinate axes as arrows with arrowheads at +1.
+    placement : {'offset', 'central'}
+        ``'offset'`` (default) draws faces whose areas encode the Born weights;
+        ``'central'`` draws great circles through the center. See
+        :func:`~spinor_viz.geometry.dihedral_geometry`.
+    show_components : bool
+        If True (default), draws the real and imaginary parts of each marker,
+        solid when positive and dashed when negative.
     **kwargs
         Additional keyword arguments for customization.
 
@@ -263,96 +263,48 @@ def plot_spinor_3d(
         fig = plt.figure(figsize=figsize)
         ax = fig.add_subplot(111, projection='3d')
 
-    # Extract spinor parameters
-    half_theta, half_alpha, half_phi = spinor_to_halfangles(s)
-
-    phi = half_phi * 2
-    alpha = half_alpha * 2
-    sp_length = np.linalg.norm(s)
-    sphere_radius = sp_length ** 2
-    s_up = s[0] * sp_length * 2
-    s_down = s[1] * sp_length * 2
-
-    plot_up = _is_displayable(np.array([s_up]))
-    plot_down = _is_displayable(np.array([s_down]))
-
-    up_eq_angle = phi
-    down_eq_angle = phi + np.pi
-
-    # Osculating points
-    up_and_equator = sphere_radius * np.array([np.cos(up_eq_angle), np.sin(up_eq_angle), 0])
-    down_and_equator = sphere_radius * np.array([np.cos(down_eq_angle), np.sin(down_eq_angle), 0])
-    up_and_down = up_and_equator + np.abs(s_up) * np.array([
-        np.cos(half_theta) * np.cos(down_eq_angle),
-        np.cos(half_theta) * np.sin(down_eq_angle),
-        np.sin(half_theta)
-    ])
+    geometry = dihedral_geometry(s, placement)
+    sphere_radius = geometry.sphere_radius
+    up, down = geometry.up, geometry.down
 
     # Equator circle
-    n_pts = 50
-    angles = np.linspace(0, 2 * np.pi, n_pts)
-    circle_pts = sphere_radius * np.column_stack([np.cos(angles), np.sin(angles), np.zeros(n_pts)])
-    ax.plot(circle_pts[:, 0], circle_pts[:, 1], circle_pts[:, 2], 'k', linewidth=1.5)
+    angles = np.linspace(0, 2 * np.pi, 100)
+    ax.plot(sphere_radius * np.cos(angles), sphere_radius * np.sin(angles),
+            np.zeros_like(angles), 'k', linewidth=1.5)
 
     # Show rotation axis if provided
     if show_rotation_axis is not None:
         rot_axis = normalize(show_rotation_axis)
-        factor = sp_length * 1.1 / 2
-        ax.plot(
-            [0, factor * rot_axis[0]],
-            [0, factor * rot_axis[1]],
-            [0, factor * rot_axis[2]],
-            'g:', linewidth=2
-        )
+        factor = np.linalg.norm(s) * 1.1 / 2
+        ax.plot(*np.array([np.zeros(3), factor * rot_axis]).T, 'g:', linewidth=2)
 
-    if plot_up and plot_down:
+    if up.visible and down.visible and placement == 'offset':
         # Key points
-        ax.scatter(*up_and_down, color='black', s=50, zorder=5)
-        ax.scatter(*up_and_equator, color=COLOR_UP, s=100, zorder=5, marker="^")
-        ax.scatter(*down_and_equator, color=COLOR_DOWN, s=100, zorder=5, marker="v")
+        ax.scatter(*geometry.shared_point, color='black', s=50, zorder=5)
+        ax.scatter(*up.contact, color=COLOR_UP, s=100, zorder=5, marker="^")
+        ax.scatter(*down.contact, color=COLOR_DOWN, s=100, zorder=5, marker="v")
 
         # Meridian
-        meridian_pts = _meridian_points(up_and_equator)
-        meridian_plot, = ax.plot(meridian_pts[:, 0], meridian_pts[:, 1], meridian_pts[:, 2],
-                'c', linewidth=1)
-        meridian_plot.set_dashes([1,5])
+        for part, alpha in _split_at_plane(_meridian_points(up.contact)):
+            meridian_plot, = ax.plot(*part.T, 'c', linewidth=1, alpha=alpha)
+            meridian_plot.set_dashes([1, 5])
 
-    # Upper plane-dihedral face
-    if plot_up:
-        up_circle, up_x, rot_pt_up = _inclined_face_3d(
-            up_and_equator, up_and_down, alpha + phi, is_up=True
-        )
-        ax.plot(up_circle[:, 0], up_circle[:, 1], up_circle[:, 2], color=COLOR_UP, linewidth=LINEWIDTH_UP)
-        ax.plot(up_x[:, 0], up_x[:, 1], up_x[:, 2], 'k', linewidth=1)
-
-        # Draw arrows (real with arrowhead, imaginary without)
-        if _is_displayable(up_x[1] - rot_pt_up):
-            _draw_arrow_3d(ax, rot_pt_up, up_x[1], COLOR_REAL, np.real(s_up), is_real=True)
-        if _is_displayable(up_x[0] - rot_pt_up):
-            _draw_arrow_3d(ax, rot_pt_up, up_x[0], COLOR_IMAG, np.imag(s_up), is_real=False)
-
-    # Lower plane-dihedral face
-    if plot_down:
-        down_circle, down_x, rot_pt_down = _inclined_face_3d(
-            down_and_equator, up_and_down, -(alpha - phi), is_up=False
-        )
-        ax.plot(down_circle[:, 0], down_circle[:, 1], down_circle[:, 2], color=COLOR_DOWN, linewidth=LINEWIDTH_DOWN)
-        ax.plot(down_x[:, 0], down_x[:, 1], down_x[:, 2], 'k', linewidth=1)  # No label to avoid duplicate
-
-        # Draw arrows (real with arrowhead, imaginary without)
-        if _is_displayable(rot_pt_down - down_x[0]):
-            _draw_arrow_3d(ax, rot_pt_down, down_x[0], COLOR_REAL, np.real(s_down), is_real=True)
-        if _is_displayable(rot_pt_down - down_x[1]):
-            _draw_arrow_3d(ax, rot_pt_down, down_x[1], COLOR_IMAG, np.imag(s_down), is_real=False)
+    if up.visible:
+        _draw_face_3d(ax, up, COLOR_UP, LINEWIDTH_UP, show_components)
+    if down.visible:
+        _draw_face_3d(ax, down, COLOR_DOWN, LINEWIDTH_DOWN, show_components)
 
     # Bloch vector
     vec = np.real(spinor_to_bloch_vector(s))
-    ax.quiver(0, 0, 0, vec[1], vec[2], vec[3], color=COLOR_BLOCH, arrow_length_ratio=0.1, linewidth=2)
+    ax.quiver(0, 0, 0, vec[1], vec[2], vec[3], color=COLOR_BLOCH, arrow_length_ratio=0.1,
+              linewidth=2, alpha=_segment_alpha(np.zeros(3), vec[1:]))
 
     # Formatting - axes from -1 to 1, no ticks
     ax.set_xlim([-1, 1])
     ax.set_ylim([-1, 1])
-    ax.set_zlim([0, 1])  # Only show Z >= 0
+    # Offset faces lie in Z >= 0; great circles need the whole sphere
+    z_min = 0 if placement == 'offset' else -1
+    ax.set_zlim([z_min, 1])
     ax.set_xlabel('X', labelpad=-12)
     ax.set_ylabel('Y', labelpad=-12)
     ax.set_zlabel('Z', labelpad=-17)
@@ -364,7 +316,7 @@ def plot_spinor_3d(
     ax.yaxis.label.set_visible(True)
     ax.zaxis.label.set_visible(True)
     ax.view_init(elev=view_angles[0], azim=view_angles[1])
-    ax.set_box_aspect([1, 1, 0.5])  # Adjust aspect for half Z range
+    ax.set_box_aspect([1, 1, (1 - z_min) / 2])
 
     # Remove grids on planes but keep axis lines
     ax.xaxis.pane.fill = False
@@ -382,58 +334,54 @@ def plot_spinor_3d(
 
         arrow_color = 'gray'
         arrow_alpha = 0.7
-        # X axis: from -1 to 1, starting at (-1, -1, 0)
-        ax.quiver(-1, -1, 0, 2, 0, 0, color=arrow_color, alpha=arrow_alpha,
+        # Axes start at the corner (-1, -1, z_min)
+        ax.quiver(-1, -1, z_min, 2, 0, 0, color=arrow_color, alpha=arrow_alpha,
                   arrow_length_ratio=0.05, linewidth=1.5)
-        ax.text(1, -1, 0.15, 'X', color=arrow_color, fontsize=10, ha='center', va='top')
-        # Y axis: from -1 to 1, starting at (-1, -1, 0)
-        ax.quiver(-1, -1, 0, 0, 2, 0, color=arrow_color, alpha=arrow_alpha,
+        ax.text(1, -1, z_min + 0.15, 'X', color=arrow_color, fontsize=10, ha='center', va='top')
+        ax.quiver(-1, -1, z_min, 0, 2, 0, color=arrow_color, alpha=arrow_alpha,
                   arrow_length_ratio=0.05, linewidth=1.5)
-        ax.text(-1, 1, 0.15, 'Y', color=arrow_color, fontsize=10, ha='center', va='top')
-        # Z axis: from 0 to 1, starting at (-1, -1, 0)
-        ax.quiver(-1, -1, 0, 0, 0, 1, color=arrow_color, alpha=arrow_alpha,
+        ax.text(-1, 1, z_min + 0.15, 'Y', color=arrow_color, fontsize=10, ha='center', va='top')
+        ax.quiver(-1, -1, z_min, 0, 0, 1 - z_min, color=arrow_color, alpha=arrow_alpha,
                   arrow_length_ratio=0.1, linewidth=1.5)
         ax.text(-1, -1, 1.15, 'Z', color=arrow_color, fontsize=10, ha='center', va='top')
 
     # Add static legend entries and show legend outside plot (to the right)
     if show_legend:
-        _add_static_legend_3d(ax, show_rotation_axis=show_rotation_axis is not None)
+        _add_static_legend_3d(
+            ax,
+            show_rotation_axis=show_rotation_axis is not None,
+            show_contacts=placement == 'offset',
+            show_components=show_components,
+        )
         ax.legend(loc='center left', bbox_to_anchor=(1.05, 0.5), framealpha=0.9)
 
     return ax
 
 
-def _draw_arrow_3d(
+def _draw_face_3d(
     ax: Axes3D,
-    start: np.ndarray,
-    end: np.ndarray,
+    face: DihedralFace,
     color: str,
-    magnitude: float,
-    is_real: bool = True
+    linewidth: float,
+    show_components: bool
 ) -> None:
-    """Draw a 3D arrow, with style depending on magnitude sign.
-
-    Real part arrows get arrowheads, imaginary part arrows do not.
-    Positive values: solid line with arrowhead; Negative values: dashed line with filled circle.
-    """
-    if magnitude < 0:
-        linestyle = ':'
-        start, end = end, start
-        end_marker = 'o'  # Filled circle for negative
-    else:
-        linestyle = '-'
-        end_marker = '>'  # Arrowhead for positive
-
-    ax.plot([start[0], end[0]], [start[1], end[1]], [start[2], end[2]],
-            color=color, linestyle=linestyle, linewidth=2)
-
-    # Add end marker for real part only
-    if is_real and abs(magnitude) > 1e-8:
-        direction = end - start
-        length = np.linalg.norm(direction)
-        if length > 1e-10:
-            # Draw marker at the end: arrowhead for positive, filled circle for negative
-            ax.scatter(*end, color=color, s=40, marker=end_marker, zorder=5)
+    """Draw one dihedral face: circle, hinge diameter, components and marker."""
+    for part, alpha in _split_at_plane(face.circle()):
+        ax.plot(*part.T, color=color, linewidth=linewidth, alpha=alpha)
+    for start, end, kind, value in _marker_segments(face):
+        if abs(value) < 1e-8:
+            continue
+        alpha = _segment_alpha(start, end)
+        line = np.array([start, end]).T
+        if kind == 'hinge':
+            ax.plot(*line, 'k', linewidth=1)
+            ax.scatter(*end, facecolor='white', edgecolor='black', s=20)
+        elif kind == 'marker':
+            ax.quiver(*start, *(end - start), color=color, linewidth=2.5,
+                      arrow_length_ratio=0.2, alpha=alpha)
+        elif show_components:
+            ax.plot(*line, color=COLOR_REAL if kind == 'real' else COLOR_IMAG,
+                    linestyle='-' if value > 0 else '--', linewidth=2, alpha=alpha)
 
 
 def plot_spinor_2d(
@@ -442,12 +390,15 @@ def plot_spinor_2d(
     show_ellipses: bool = True,
     show_circles: bool = False,
     figsize: Tuple[int, int] = (8, 8),
+    placement: str = 'offset',
+    show_components: bool = True,
     **kwargs
 ) -> plt.Axes:
     """
     Create a 2D projection visualization of a spinor.
 
-    Projects the 3D plane-dihedral faces onto the xy-plane.
+    Projects the 3D dihedral faces onto the xy-plane. Markers follow the same
+    rule as in :func:`plot_spinor_3d`.
 
     Parameters
     ----------
@@ -461,6 +412,11 @@ def plot_spinor_2d(
         If True, shows undistorted circles (2D representation).
     figsize : Tuple[int, int]
         Figure size if creating new figure.
+    placement : {'offset', 'central'}
+        Face placement, as in :func:`plot_spinor_3d`. ``'central'`` cannot be
+        combined with ``show_circles``.
+    show_components : bool
+        If True (default), draws the real and imaginary parts of each marker.
     **kwargs
         Additional customization options.
 
@@ -477,182 +433,53 @@ def plot_spinor_2d(
     if ax is None:
         fig, ax = plt.subplots(figsize=figsize)
 
-    # Extract spinor parameters
-    half_theta, half_alpha, half_phi = spinor_to_halfangles(s)
+    if show_circles and placement != 'offset':
+        raise ValueError(
+            "show_circles needs placement='offset': central faces are both "
+            "great circles, so undistorted they coincide"
+        )
 
-    phi = half_phi * 2
-    alpha = half_alpha * 2
-    sp_length = np.linalg.norm(s)
-    sphere_radius = sp_length ** 2
-    s_up = s[0] * sp_length * 2
-    s_down = s[1] * sp_length * 2
-
-    plot_up = _is_displayable(np.array([s_up]))
-    plot_down = _is_displayable(np.array([s_down]))
-
-    up_eq_angle = phi
-    down_eq_angle = phi + np.pi
-
-    # 3D points for projection
-    up_and_equator_3d = sphere_radius * np.array([np.cos(up_eq_angle), np.sin(up_eq_angle), 0])
-    down_and_equator_3d = sphere_radius * np.array([np.cos(down_eq_angle), np.sin(down_eq_angle), 0])
-    up_and_down_3d = up_and_equator_3d + np.abs(s_up) * np.array([
-        np.cos(half_theta) * np.cos(down_eq_angle),
-        np.cos(half_theta) * np.sin(down_eq_angle),
-        np.sin(half_theta)
-    ])
-
-    # 2D projections
-    up_and_equator = up_and_equator_3d[:2]
-    down_and_equator = down_and_equator_3d[:2]
-    up_and_down = up_and_down_3d[:2]
-
-    # Equator circle
-    n_pts = 50
-    angles = np.linspace(0, 2 * np.pi, n_pts)
+    geometry = dihedral_geometry(s, placement)
+    sphere_radius = geometry.sphere_radius
+    up, down = geometry.up, geometry.down
+    faces = [(up, COLOR_UP, LINEWIDTH_UP, '^', 1), (down, COLOR_DOWN, LINEWIDTH_DOWN, 'v', -1)]
 
     if show_ellipses:
-        circle_pts = sphere_radius * np.column_stack([np.cos(angles), np.sin(angles)])
-        ax.plot(circle_pts[:, 0], circle_pts[:, 1], 'k', linewidth=1.5)
+        angles = np.linspace(0, 2 * np.pi, 100)
+        ax.plot(sphere_radius * np.cos(angles), sphere_radius * np.sin(angles),
+                'k', linewidth=1.5)
 
-        if plot_up and plot_down:
-            ax.scatter(*up_and_down, color='black', s=25, zorder=5)
-            ax.scatter(*up_and_equator, color=COLOR_UP, s=50, zorder=5, marker='^')
-            ax.scatter(*down_and_equator, color=COLOR_DOWN, s=50, zorder=5, marker='v')
+        if up.visible and down.visible and placement == 'offset':
+            ax.scatter(*geometry.shared_point[:2], color='black', s=25, zorder=5)
+            ax.scatter(*up.contact[:2], color=COLOR_UP, s=50, zorder=5, marker='^')
+            ax.scatter(*down.contact[:2], color=COLOR_DOWN, s=50, zorder=5, marker='v')
 
             # Meridian projection
-            meridian_pts = _meridian_points(up_and_equator_3d)
+            meridian_pts = _meridian_points(up.contact)
             ax.plot(meridian_pts[:, 0], meridian_pts[:, 1], 'c:', linewidth=0.1)
 
-        # Upper plane-dihedral face
-        if plot_up:
-            up_circle_3d, up_x_3d, rot_pt_up_3d = _inclined_face_3d(
-                up_and_equator_3d, up_and_down_3d, alpha + phi, is_up=True
-            )
-            ax.plot(up_circle_3d[:, 0], up_circle_3d[:, 1], color=COLOR_UP, linewidth=LINEWIDTH_UP)
-            ax.plot(up_x_3d[:, 0], up_x_3d[:, 1], 'k', linewidth=1)
-
-            rot_pt_up = rot_pt_up_3d[:2]
-            up_x = up_x_3d[:, :2]
-            if _is_displayable(up_x[1] - rot_pt_up):
-                _draw_arrow_2d(ax, rot_pt_up, up_x[1], COLOR_REAL, np.real(s_up), is_real=True)
-            if _is_displayable(up_x[0] - rot_pt_up):
-                _draw_arrow_2d(ax, rot_pt_up, up_x[0], COLOR_IMAG, np.imag(s_up), is_real=False)
-
-        # Lower plane-dihedral face
-        if plot_down:
-            down_circle_3d, down_x_3d, rot_pt_down_3d = _inclined_face_3d(
-                down_and_equator_3d, up_and_down_3d, -(alpha - phi), is_up=False
-            )
-            ax.plot(down_circle_3d[:, 0], down_circle_3d[:, 1], color=COLOR_DOWN, linewidth=LINEWIDTH_DOWN)
-            ax.plot(down_x_3d[:, 0], down_x_3d[:, 1], 'k', linewidth=1)
-
-            rot_pt_down = rot_pt_down_3d[:2]
-            down_x = down_x_3d[:, :2]
-            if _is_displayable(rot_pt_down - down_x[0]):
-                _draw_arrow_2d(ax, rot_pt_down, down_x[0], COLOR_REAL, np.real(s_down), is_real=True)
-            if _is_displayable(rot_pt_down - down_x[1]):
-                _draw_arrow_2d(ax, rot_pt_down, down_x[1], COLOR_IMAG, np.imag(s_down), is_real=False)
+        for face, color, linewidth, _, _ in faces:
+            if face.visible:
+                _draw_face_2d(ax, face, lambda p: p[..., :2], color, linewidth,
+                              show_components)
 
     if show_circles:
-        # Alternative representation with undistorted circles
-        if plot_up:
-            up_circle_3d, up_x_3d, rot_pt_up_3d = _inclined_face_3d(
-                up_and_equator_3d, up_and_down_3d, alpha + phi, is_up=True
-            )
-            center_3d = (up_and_down_3d + up_and_equator_3d) / 2
-            radius_up = np.linalg.norm(up_and_down_3d - center_3d)
+        # Lay each face flat, keeping it tangent to the other at the projection
+        # of the shared point. The hinge is horizontal, so it keeps its direction.
+        radial = np.array([np.cos(geometry.phi), np.sin(geometry.phi)])
+        for face, color, linewidth, symbol, side in faces:
+            if not face.visible:
+                continue
+            center = geometry.shared_point[:2] + side * face.radius * radial
 
-            dir_up = up_and_equator - up_and_down
-            if np.linalg.norm(dir_up) > 1e-10:
-                dir_up = dir_up / np.linalg.norm(dir_up)
-                center_up = up_and_down + dir_up * radius_up
-                u2d = dir_up
-                v2d = np.array([-u2d[1], u2d[0]])
+            def lay_flat(points, face=face, center=center):
+                offset = points - face.center
+                return (center + np.outer(offset @ face.hinge, face.hinge[:2])
+                        - np.outer(offset @ face.transverse, radial))
 
-                u3d = up_and_equator_3d - center_3d
-                u3d_norm = np.linalg.norm(u3d)
-                if u3d_norm > 1e-10:
-                    u3d = u3d / u3d_norm
-                    normal = np.cross(up_circle_3d[1] - center_3d, up_circle_3d[2] - center_3d)
-                    normal_norm = np.linalg.norm(normal)
-                    if normal_norm > 1e-10:
-                        normal = normal / normal_norm
-                        v3d = np.cross(normal, u3d)
-                        v3d_norm = np.linalg.norm(v3d)
-                        if v3d_norm > 1e-10:
-                            v3d = v3d / v3d_norm
-
-                            def map_up_point(p3d: np.ndarray) -> np.ndarray:
-                                offset = p3d - center_3d
-                                x = np.dot(offset, u3d)
-                                y = np.dot(offset, v3d)
-                                angle = np.arctan2(y, x)
-                                return center_up + radius_up * (np.cos(angle) * u2d + np.sin(angle) * v2d)
-
-                circle_up = center_up + radius_up * np.column_stack([np.cos(angles), np.sin(angles)])
-                ax.plot(circle_up[:, 0], circle_up[:, 1], color=COLOR_UP, linewidth=LINEWIDTH_UP)
-
-                up_dot = center_up + dir_up * radius_up
-                ax.scatter(*up_dot, color=COLOR_UP, s=50, zorder=5, marker='^')
-
-                if "map_up_point" in locals():
-                    rot_pt_up = map_up_point(rot_pt_up_3d)
-                    up_x0 = map_up_point(up_x_3d[0])
-                    up_x1 = map_up_point(up_x_3d[1])
-                    if _is_displayable(up_x1 - rot_pt_up):
-                        _draw_arrow_2d(ax, rot_pt_up, up_x1, COLOR_REAL, np.real(s_up), is_real=True)
-                    if _is_displayable(up_x0 - rot_pt_up):
-                        _draw_arrow_2d(ax, rot_pt_up, up_x0, COLOR_IMAG, np.imag(s_up), is_real=False)
-
-        if plot_down:
-            down_circle_3d, down_x_3d, rot_pt_down_3d = _inclined_face_3d(
-                down_and_equator_3d, up_and_down_3d, -(alpha - phi), is_up=False
-            )
-            center_3d = (up_and_down_3d + down_and_equator_3d) / 2
-            radius_down = np.linalg.norm(up_and_down_3d - center_3d)
-
-            dir_down = down_and_equator - up_and_down
-            if np.linalg.norm(dir_down) > 1e-10:
-                dir_down = dir_down / np.linalg.norm(dir_down)
-                center_down = up_and_down + dir_down * radius_down
-                u2d = dir_down
-                v2d = np.array([-u2d[1], u2d[0]])
-
-                u3d = down_and_equator_3d - center_3d
-                u3d_norm = np.linalg.norm(u3d)
-                if u3d_norm > 1e-10:
-                    u3d = u3d / u3d_norm
-                    normal = np.cross(down_circle_3d[1] - center_3d, down_circle_3d[2] - center_3d)
-                    normal_norm = np.linalg.norm(normal)
-                    if normal_norm > 1e-10:
-                        normal = normal / normal_norm
-                        v3d = np.cross(normal, u3d)
-                        v3d_norm = np.linalg.norm(v3d)
-                        if v3d_norm > 1e-10:
-                            v3d = v3d / v3d_norm
-
-                            def map_down_point(p3d: np.ndarray) -> np.ndarray:
-                                offset = p3d - center_3d
-                                x = np.dot(offset, u3d)
-                                y = np.dot(offset, v3d)
-                                angle = np.arctan2(y, x)
-                                return center_down + radius_down * (np.cos(angle) * u2d + np.sin(angle) * v2d)
-
-                circle_down = center_down + radius_down * np.column_stack([np.cos(angles), np.sin(angles)])
-                ax.plot(circle_down[:, 0], circle_down[:, 1], color=COLOR_DOWN, linewidth=LINEWIDTH_DOWN)
-
-                down_dot = center_down + dir_down * radius_down
-                ax.scatter(*down_dot, color=COLOR_DOWN, s=50, zorder=5, marker='v')
-
-                if "map_down_point" in locals():
-                    rot_pt_down = map_down_point(rot_pt_down_3d)
-                    down_x0 = map_down_point(down_x_3d[0])
-                    down_x1 = map_down_point(down_x_3d[1])
-                    if _is_displayable(rot_pt_down - down_x0):
-                        _draw_arrow_2d(ax, rot_pt_down, down_x0, COLOR_REAL, np.real(s_down), is_real=True)
-                    if _is_displayable(rot_pt_down - down_x1):
-                        _draw_arrow_2d(ax, rot_pt_down, down_x1, COLOR_IMAG, np.imag(s_down), is_real=False)
+            _draw_face_2d(ax, face, lay_flat, color, linewidth, show_components)
+            ax.scatter(*(center + side * face.radius * radial), color=color,
+                       s=50, zorder=5, marker=symbol)
 
     # Formatting
     ax.set_aspect('equal')
@@ -660,63 +487,38 @@ def plot_spinor_2d(
     ax.set_ylim([-sphere_radius * 1.3, sphere_radius * 1.3])
     ax.set_xlabel('X')
     ax.set_ylabel('Y')
-    ax.set_title('2D Dihedral / 3D Plane-Dihedral Projection')
+    ax.set_title('Dihedral representation, projected onto the xy-plane')
 
     return ax
 
 
-def _draw_arrow_2d(
+def _draw_face_2d(
     ax: plt.Axes,
-    start: np.ndarray,
-    end: np.ndarray,
+    face: DihedralFace,
+    project: Callable[[np.ndarray], np.ndarray],
     color: str,
-    magnitude: float,
-    is_real: bool = True
+    linewidth: float,
+    show_components: bool
 ) -> None:
-    """Draw a 2D arrow with appropriate style based on magnitude.
-
-    Real part arrows get arrowheads, imaginary part arrows do not.
-    Positive values: solid line with arrowhead; Negative values: dashed line with filled circle.
-    """
-    if abs(magnitude) < 1e-8:
-        return
-
-    if magnitude < 0:
-        linestyle = '--'
-        start, end = end, start
-        draw_end_circle = True
-    else:
-        linestyle = '-'
-        draw_end_circle = False
-
-    direction = end - start
-    length = np.linalg.norm(direction)
-
-    if length < 1e-10:
-        return
-
-    ax.plot([start[0], end[0]], [start[1], end[1]],
-            color=color, linestyle=linestyle, linewidth=2)
-
-    # Only draw end marker for real part
-    if is_real:
-        if draw_end_circle:
-            # Filled circle for negative values
-            circle_radius = length * 0.04
-            circle = Circle(end, circle_radius, facecolor=color, edgecolor=color)
-            ax.add_patch(circle)
-        else:
-            # Arrowhead for positive values
-            dir_norm = direction / length
-            perp = np.array([-dir_norm[1], dir_norm[0]])
-            head_size = length * 0.04
-
-            head1 = end - dir_norm * head_size + perp * head_size * 0.4
-            head2 = end - dir_norm * head_size - perp * head_size * 0.4
-
-            triangle = Polygon([end, head1, head2], closed=True,
-                              facecolor=color, edgecolor=color)
-            ax.add_patch(triangle)
+    """Draw one dihedral face in the plane, mapping 3D points by ``project``."""
+    for part, alpha in _split_at_plane(face.circle()):
+        ax.plot(*project(part).T, color=color, linewidth=linewidth, alpha=alpha)
+    for start, end, kind, value in _marker_segments(face):
+        if abs(value) < 1e-8:
+            continue
+        alpha = _segment_alpha(start, end)
+        start, end = project(np.array([start, end]))
+        line = np.array([start, end]).T
+        if kind == 'hinge':
+            ax.plot(*line, 'k', linewidth=1)
+            ax.scatter(*end, facecolor='white', edgecolor='black', s=20, zorder=5)
+        elif kind == 'marker':
+            ax.annotate('', xy=end, xytext=start, zorder=6,
+                        arrowprops=dict(arrowstyle='-|>', color=color, lw=2.5, alpha=alpha,
+                                        shrinkA=0, shrinkB=0))
+        elif show_components:
+            ax.plot(*line, color=COLOR_REAL if kind == 'real' else COLOR_IMAG,
+                    linestyle='-' if value > 0 else '--', linewidth=2, alpha=alpha)
 
 
 def plot_complex(
@@ -963,7 +765,9 @@ def create_interactive_3d(
     show_rotation_axis: Optional[np.ndarray] = None,
     width: int = 700,
     height: int = 700,
-    show_legend: bool = True
+    show_legend: bool = True,
+    placement: str = 'offset',
+    show_components: bool = True
 ) -> go.Figure:
     """
     Create an interactive 3D Plotly visualization of a spinor.
@@ -978,6 +782,10 @@ def create_interactive_3d(
         Figure dimensions in pixels.
     show_legend : bool
         If True (default), shows the legend on the right side.
+    placement : {'offset', 'central'}
+        Face placement, as in :func:`plot_spinor_3d`.
+    show_components : bool
+        If True (default), draws the real and imaginary parts of each marker.
 
     Returns
     -------
@@ -989,84 +797,64 @@ def create_interactive_3d(
     else:
         s = np.asarray(spinor).flatten()
 
-    # Extract spinor parameters
-    half_theta, half_alpha, half_phi = spinor_to_halfangles(s)
-
-    phi = half_phi * 2
-    alpha = half_alpha * 2
-    sp_length = np.linalg.norm(s)
-    sphere_radius = sp_length ** 2
-    s_up = s[0] * sp_length * 2
-    s_down = s[1] * sp_length * 2
-
-    up_eq_angle = phi
-    down_eq_angle = phi + np.pi
-
-    up_and_equator = sphere_radius * np.array([np.cos(up_eq_angle), np.sin(up_eq_angle), 0])
-    down_and_equator = sphere_radius * np.array([np.cos(down_eq_angle), np.sin(down_eq_angle), 0])
-    up_and_down = up_and_equator + np.abs(s_up) * np.array([
-        np.cos(half_theta) * np.cos(down_eq_angle),
-        np.cos(half_theta) * np.sin(down_eq_angle),
-        np.sin(half_theta)
-    ])
+    geometry = dihedral_geometry(s, placement)
+    sphere_radius = geometry.sphere_radius
+    up, down = geometry.up, geometry.down
 
     fig = go.Figure()
 
+    def add_line(points: np.ndarray, name: str, showlegend: bool = True,
+                 opacity: float = 1.0, **line) -> None:
+        points = np.asarray(points)
+        fig.add_trace(go.Scatter3d(
+            x=points[:, 0], y=points[:, 1], z=points[:, 2],
+            mode='lines', line=line, name=name, showlegend=showlegend, opacity=opacity
+        ))
+
+    def add_point(point: np.ndarray, name: str, color: str, symbol: str = 'circle',
+                  size: int = 8, showlegend: bool = True, opacity: float = 1.0) -> None:
+        fig.add_trace(go.Scatter3d(
+            x=[point[0]], y=[point[1]], z=[point[2]],
+            mode='markers', marker=dict(size=size, color=color, symbol=symbol),
+            name=name, showlegend=showlegend, opacity=opacity
+        ))
+
     # Equator circle
-    n_pts = 50
-    angles = np.linspace(0, 2 * np.pi, n_pts)
-    circle_pts = sphere_radius * np.column_stack([np.cos(angles), np.sin(angles), np.zeros(n_pts)])
-    fig.add_trace(go.Scatter3d(
-        x=circle_pts[:, 0], y=circle_pts[:, 1], z=circle_pts[:, 2],
-        mode='lines', line=dict(color='black', width=3),
-        name='Equator'
-    ))
+    angles = np.linspace(0, 2 * np.pi, 100)
+    add_line(sphere_radius * np.column_stack([np.cos(angles), np.sin(angles), np.zeros(100)]),
+             'Equator', color='black', width=3)
 
-    # Upper plane-dihedral face
-    if _is_displayable(np.array([s_up])):
-        up_circle, up_x, rot_pt_up = _inclined_face_3d(
-            up_and_equator, up_and_down, alpha + phi, is_up=True
-        )
-        fig.add_trace(go.Scatter3d(
-            x=up_circle[:, 0], y=up_circle[:, 1], z=up_circle[:, 2],
-            mode='lines', line=dict(color=COLOR_UP, width=6),
-            name='Upper plane-dihedral face (↑)'
-        ))
-        # Diameter
-        fig.add_trace(go.Scatter3d(
-            x=up_x[:, 0], y=up_x[:, 1], z=up_x[:, 2],
-            mode='lines', line=dict(color='black', width=2),
-            name='Diameter'
-        ))
-
-    # Lower plane-dihedral face
-    if _is_displayable(np.array([s_down])):
-        down_circle, down_x, rot_pt_down = _inclined_face_3d(
-            down_and_equator, up_and_down, -(alpha - phi), is_up=False
-        )
-        fig.add_trace(go.Scatter3d(
-            x=down_circle[:, 0], y=down_circle[:, 1], z=down_circle[:, 2],
-            mode='lines', line=dict(color=COLOR_DOWN, width=3),
-            name='Lower plane-dihedral face (↓)'
-        ))
+    # Faces with their hinge, phase marker and components
+    for face, label, color, line_width in (
+        (up, 'Upper dihedral face (↑)', COLOR_UP, 6),
+        (down, 'Lower dihedral face (↓)', COLOR_DOWN, 3),
+    ):
+        if not face.visible:
+            continue
+        for part, alpha in _split_at_plane(face.circle()):
+            add_line(part, label, showlegend=alpha == 1.0, opacity=alpha,
+                     color=color, width=line_width)
+        for start, end, kind, value in _marker_segments(face):
+            if abs(value) < 1e-8:
+                continue
+            alpha = _segment_alpha(start, end)
+            if kind == 'hinge':
+                add_line([start, end], 'Hinge', showlegend=False, color='black', width=2)
+                add_point(end, 'Phase zero', 'black', 'circle-open', 4, showlegend=False)
+            elif kind == 'marker':
+                add_line([start, end], f'{label} marker', opacity=alpha, color=color, width=8)
+                add_point(end, f'{label} marker tip', color, 'diamond', 5, showlegend=False, opacity=alpha)
+            elif show_components:
+                add_line([start, end], 'Real part' if kind == 'real' else 'Imaginary part',
+                         showlegend=False, opacity=alpha, width=4,
+                         color=COLOR_REAL if kind == 'real' else COLOR_IMAG,
+                         dash='solid' if value > 0 else 'dash')
 
     # Key points
-    if _is_displayable(np.array([s_up])) and _is_displayable(np.array([s_down])):
-        fig.add_trace(go.Scatter3d(
-            x=[up_and_down[0]], y=[up_and_down[1]], z=[up_and_down[2]],
-            mode='markers', marker=dict(size=8, color='black'),
-            name='Shared point'
-        ))
-        fig.add_trace(go.Scatter3d(marker_symbol="triangle_up",
-            x=[up_and_equator[0]], y=[up_and_equator[1]], z=[up_and_equator[2]],
-            mode='markers', marker=dict(size=8, color=COLOR_UP),
-            name='Upper equator point'
-        ))
-        fig.add_trace(go.Scatter3d(marker_symbol="triangle_down",
-            x=[down_and_equator[0]], y=[down_and_equator[1]], z=[down_and_equator[2]],
-            mode='markers', marker=dict(size=8, color=COLOR_DOWN),
-            name='Lower equator point'
-        ))
+    if up.visible and down.visible and placement == 'offset':
+        add_point(geometry.shared_point, 'Shared point', 'black')
+        add_point(up.contact, 'Upper equator point', COLOR_UP, 'diamond')
+        add_point(down.contact, 'Lower equator point', COLOR_DOWN, 'square')
 
     # Bloch vector
     vec = np.real(spinor_to_bloch_vector(s))
@@ -1075,6 +863,7 @@ def create_interactive_3d(
         u=[vec[1]], v=[vec[2]], w=[vec[3]],
         colorscale=[[0, COLOR_BLOCH], [1, COLOR_BLOCH]],
         showscale=False,
+        opacity=_segment_alpha(np.zeros(3), vec[1:]),
         name='Bloch vector'
     ))
 
@@ -1113,7 +902,7 @@ def create_interactive_3d(
                 title='Y'
             ),
             zaxis=dict(
-                range=[0, 1],  # Only show Z >= 0
+                range=[0 if placement == 'offset' else -1, 1],
                 showgrid=False,
                 showbackground=False,
                 zeroline=False,
@@ -1122,11 +911,11 @@ def create_interactive_3d(
                 title='Z'
             ),
             aspectmode='manual',
-            aspectratio=dict(x=1, y=1, z=0.5)  # Adjust aspect for half Z range
+            aspectratio=dict(x=1, y=1, z=0.5 if placement == 'offset' else 1)
         ),
         width=width,
         height=height,
-        title='Spinor Plane-Dihedral Visualization',
+        title='Dihedral Representation of a Spinor',
         showlegend=show_legend,
         legend=dict(
             yanchor='middle',

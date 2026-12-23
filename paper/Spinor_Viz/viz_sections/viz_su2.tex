@@ -1,6 +1,6 @@
 \section{\label{sec:su2_viz} Connection to SU(2) and the Bloch vector}
 
-The plane-dihedral construction of Section~\ref{sec:hyperchords} realizes, in geometric terms, the standard parametrization of a two-component spinor and the associated Bloch vector map.
+The dihedral construction of Section~\ref{sec:hyperchords} realizes, in geometric terms, the standard parametrization of a two-component spinor and the associated Bloch vector map.
 Throughout this section we keep the scale convention
 \[
 u := \ssp^\dagger\ssp,
@@ -118,7 +118,7 @@ The azimuth \(\phi\) is read geometrically from the equator via the tangency poi
 \subsection{Born-rule weights from face areas}
 \label{sec:reading_probabilities}
 
-From Section~\ref{sec:hyperchords_faces}, the two plane-dihedral circles have radii
+From Section~\ref{sec:hyperchords_faces}, the two face circles have radii
 \[
 r_\uparrow=u\cos(\theta/2),
 \qquad
@@ -137,7 +137,7 @@ satisfy the normalized relations
 \qquad
 \frac{A_\downarrow}{\pi u^2}=\sin^2(\theta/2)=\frac{\|\spd\|^2}{u}.
 \end{equation}
-Thus, at fixed \(u\), the plane-dihedral face areas encode the standard two-level Born weights.
+Thus, at fixed \(u\), the dihedral face areas encode the standard two-level Born weights.
 
 \subsection{Equivalent encoding via minimal projected lengths}
 \label{sec:born_projected_lengths}
@@ -206,15 +206,15 @@ showing that \emph{disk areas}, \emph{minimal projected lengths}, and \emph{proj
 \subsection{Geometric meaning of \texorpdfstring{\(\phi\)}{phi} and \texorpdfstring{\(\gamma\)}{gamma}}
 \label{sec:phase_geometry}
 
-Finally, the remaining angular degrees of freedom in \eqref{eq:spinor_symmetric_halfangle} are visible as in-face rotations of the two plane-dihedral faces.
+Finally, the remaining angular degrees of freedom in \eqref{eq:spinor_symmetric_halfangle} are visible as in-face rotations of the two dihedral faces.
 Using \eqref{eq:phase_split_defs_secIV}, the relative phase $\phi$ is the difference of component arguments,
 $\phi=\psi_\downarrow-\psi_\uparrow$, while the fiber (global) phase $\gamma$ is their average,
 $\gamma=\tfrac12(\psi_\uparrow+\psi_\downarrow)$.
 
-As summarized in Section~\ref{sec:hyperchords_phase}, the distinguished diameter directions drawn on $c_\uparrow$ and $c_\downarrow$ rotate within their respective face planes by angles determined by $\psi_\uparrow$ and $\psi_\downarrow$.
+As summarized in Section~\ref{sec:hyperchords_phase}, the oriented markers drawn on $c_\uparrow$ and $c_\downarrow$ make the angles $\psi_\uparrow$ and $\psi_\downarrow$ with the directed hinge $\eez\times\vv$, each counterclockwise about its face normal (Section~\ref{sec:algorithm}).
 Therefore:
 \begin{itemize}
 \item the \emph{relative} twist between the two face markers encodes $\phi$,
-\item a \emph{common} twist of both markers encodes $\gamma$ (i.e.\ the choice of representative along the $U(1)$ Hopf fiber).
+\item a \emph{common} twist of both markers encodes $\gamma$ (i.e.\ the choice of representative along the $U(1)$ Hopf fiber); in particular $\ssp$ and $-\ssp$ share both circles and differ by a half-turn of both markers.
 \end{itemize}
 In contrast, bilinear quantities such as the Bloch vector $\nn(\ssp)$ are insensitive to $\gamma$ and depend only on $(\theta,\phi)$.

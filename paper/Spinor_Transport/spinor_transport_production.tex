@@ -1,0 +1,2700 @@
+\documentclass[aps,prd,preprint,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{dsfont}% \mathbb has no digit 1
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+
+\newcommand{\ip}[2]{\langle #1 | #2 \rangle}
+\newcommand{\sip}[2]{\langle #1 , #2 \rangle}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathds{1}}
+\newcommand{\vs}{\bm{\sigma}}
+\newcommand{\aB}{\mathbf{a}}
+\newcommand{\bB}{\mathbf{b}}
+\newcommand{\cB}{\mathbf{c}}
+\newcommand{\nB}{\mathbf{n}}
+\newcommand{\kB}{\mathbf{k}}
+\newcommand{\V}{\mathbf{V}}
+\newcommand{\SU}{SU(2)}
+\newcommand{\SL}{SL(2,\C)}
+
+\begin{document}
+
+\title{Spinors as endpoint data for transport:\\
+a metric construction}
+
+\author{Alessandro Rigazzi}
+\email{alrigazzi@gmail.com}
+\affiliation{Switzerland}
+
+\date{\today}
+
+\begin{abstract}
+We give a unified geometric account of two-component spinors as
+endpoint data for group transport. In a common trivialization, two
+unit spinors with their phases retained (\emph{decorated} spinors)
+determine a unique $\SU$ element carrying one to the other, with an
+explicit closed form whose scalar and vector parts are the standard
+spinor bilinears; passage to projective spinors leaves a $U(1)$
+family. We describe this family as a pencil of rotation planes hinged
+on the chord joining the endpoint Bloch vectors, derive explicit tilt
+and rotation-angle laws, characterize the geodesic (Pancharatnam)
+representative, and establish a midpoint factorization. The
+associated moving-frame form is pure gauge; its Hopf-line projection
+gives the Pancharatnam--Berry connection and curvature, with the
+$4\pi$ spinor periodicity as the monodromy of $SU(2)\to SO(3)$. These
+endpoint elements are kinematic, transform covariantly under
+independent changes of endpoint frame, and are not the holonomy of an
+independently specified connection. For $\SL$ a single spinor no
+longer determines the transporter, because of its null-rotation
+stabilizer; a normalized spin frame restores uniqueness, and reduction
+to its ordered pair of celestial rays leaves a $\C^\times$ screw
+pencil obeying a holomorphic angle law whose coefficients are
+cross-end frame brackets, with the Euclidean laws as its elliptic
+slice. Finally, writing a classical commuting Dirac spinor as a pair
+of Weyl legs identifies $S+iP$ with their spinor bracket, the vector
+and axial currents with the diagonals of the corresponding null
+wedge, and, on the nondegenerate frame locus, the self-dual tensor
+bilinear with the bracket-weighted generator of the frame's own
+$\C^\times$ pencil; the current-sector Fierz identities then follow from the
+null-wedge metric identities, and the singular Lounesto sector is the
+rank-one degeneration of the frame. We also give an explicit
+$O(N^{-2})$ error bound for Pancharatnam overlap chains sampled from a
+$C^2$ regular Bloch-sphere loop. The work is primarily a
+systematization of standard spinor geometry around a common
+endpoint-transport viewpoint, rendered throughout in an oriented
+dihedral representation of spinors; its additional elements are
+several explicit consequences of the ray-reduced and Lorentzian
+constructions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A two-component spinor is conventionally introduced as a vector in an
+abstract representation space, with its geometric content --- the
+half-angle response to rotations, the sign change under $2\pi$, the
+projective Bloch-sphere shadow --- derived afterwards. This paper takes
+the opposite route. We treat spinors as \emph{endpoint data}: the
+boundary decorations of a transport process, in the same sense
+in which the endpoints of a Wilson line in the fundamental
+representation transform under the gauge group at each end. The
+transport element itself --- a group element, not a connection one-form;
+the distinction matters and we maintain it strictly --- is then
+\emph{determined} by the endpoint data, and the classical
+apparatus of spinor geometry (bilinears, Bloch vectors, Berry phases,
+flag structures) emerges as the bookkeeping of that determination.
+Throughout the finite-dimensional constructions below, ``endpoint
+transporter'' means the unique group element relating the endpoint
+data \emph{after both endpoint fibres have been expressed in chosen
+frames}, i.e.\ in a common trivialization. Under independent changes
+of endpoint frame, $\varphi\mapsto h_0\varphi$, $\psi\mapsto h_1\psi$,
+the element determined by Theorem~\ref{thm:unique} below transforms
+covariantly,
+\begin{equation}
+g(h_0\varphi,\,h_1\psi)\;=\;h_1\,g(\varphi,\psi)\,h_0^{-1},
+\label{eq:endpointcov}
+\end{equation}
+exactly as an open Wilson line does at its two ends. It is therefore
+gauge-covariant endpoint data, not a gauge-invariant quantity, and
+not a reconstruction of the path-dependent holonomy of an
+unspecified connection: two spinors sitting in unrelated fibres over
+two points of a manifold do not by themselves determine the parallel
+transport of any connection between those points.
+
+Three strands of existing work border this program, and we state our
+relation to each at the outset. First, the abelian part of the
+differential limit is classical: the phase $\arg\ip{\psi}{\psi+d\psi}$
+integrated along a path is the Pancharatnam connection
+\cite{Pancharatnam1956}, whose holonomy is the geometric phase of Berry
+\cite{Berry1984} in the fibre-bundle formulation of Simon
+\cite{Simon1983}; see also \cite{AharonovAnandan1987}. Our
+Section~\ref{sec:differential} recovers this structure, embedded in its
+non-abelian $\mathfrak{su}(2)$-valued completion, and adds a metric
+rendering of it. Second, the idea that group elements carry spinorial
+data at their two ends is the open edge of a spin network
+\cite{Penrose1971}, and has been developed extensively in the spinorial
+and twistorial formulations of loop quantum gravity
+\cite{LivineTambornino2012,FreidelSpeziale2010,FreidelSpeziale2010b}.
+We claim no priority for the endpoint picture itself; what we supply
+is the systematic elementary development of the endpoint reading,
+with a small number of apparently unrecorded consequences flagged as
+such below. Third, the
+Lorentzian material of Section~\ref{sec:lorentz} lives inside the
+two-spinor calculus of Penrose and Rindler
+\cite{PenroseRindler1984,PenroseRindler1986}, whose index and flag
+conventions we follow, with the explicit flagpole normalization fixed
+below --- our normalized dyad gives $l\cdot n=2$, where conventions
+carrying an extra $1/\sqrt2$ give $l\cdot n=1$; the factor propagates
+into \eqref{eq:fierz}. The flag and flagpole structure, the null
+tetrad, and
+the celestial sphere are theirs. What we add there is organization: the no-go statements assemble
+standard facts (parabolic stabilizers, orthochronicity) around a
+single counting bookkeeping, and the dyad--tetrad dictionary is
+classical. A fourth strand is the closest prior art to the drawable-group-geometry
+aspect of this paper, and we state the relation explicitly. Hamilton's
+\emph{theory of turns} \cite{Hamilton1853} represents elements of
+$\SU$ as equivalence classes of directed great-circle arcs on $S^2$,
+composing by a parallelogram law --- manifestly the same circle of
+ideas as the rhombus reading of Theorem~\ref{thm:unique} and the
+chord/hinge constructions of Section~\ref{sec:transporter}. The
+construction was generalized to the noncompact groups
+$SU(1,1)\simeq Sp(2,\R)$ by Simon, Mukunda and Sudarshan
+\cite{SimonMukundaSudarshan1989a,SimonMukundaSudarshan1989b}, applied
+to polarization optics \cite{SimonMukundaSudarshan1989c}, revisited
+via binary rotations \cite{MukundaChaturvediSimon2010}, and extended
+to $\SL$ itself --- the double cover of $SO(3,1)$ --- by Simon,
+Chaturvedi, Srinivasan and Mukunda \cite{SimonEtAlLorentzTurns2006}.
+Closest of all to the present combination of ingredients, Simon and
+Mukunda \cite{SimonMukunda1992} treat the geometric phase of
+two-level systems \emph{within} the turns picture, which is
+precisely the pairing --- drawable $\SU$ geometry together with
+Pancharatnam--Berry holonomy --- that
+Sections~\ref{sec:transporter} and \ref{sec:differential} develop here.
+The subsequent quantum-kinematic formulation of Mukunda and Simon
+\cite{MukundaSimon1993} develops the ray-space geometric phase of an
+arbitrary open curve, in which the special roles of geodesics and
+of Bargmann invariants emerge; the connection between Bargmann
+invariants and geometric phases was subsequently generalized,
+through the notion of null-phase curves, by Rabei, Arvind, Mukunda
+and Simon \cite{RabeiEtAl1999}. These are the closest antecedents of the
+cyclic-overlap (Bargmann-product) constructions used in
+Section~\ref{sec:fields}: the exact identity between a cyclic
+overlap product and the geodesic-polygon flux is theirs, and what
+Proposition~\ref{prop:chain} adds is only the discretization
+estimate for a regular loop.
+Any claim of geometric novelty for a picture of $\SU$ or $\SL$
+elements as arc-like objects composing by a parallelogram rule must
+therefore be referred to that literature, and we make none. What
+differs here is the \emph{data carried at the ends}: turns represent a
+group element by an arc between two \emph{rays}, whereas the present
+construction fixes the element by two \emph{decorated} spinors and
+derives its uniqueness from that decoration, which is what the
+orientation-necessity results of this paper are about. The specific
+tilt and angle laws, the oriented hinge clause, the holomorphic
+bracket coefficients and the dihedral marker construction were not
+found in the turns literature surveyed, but the boundary is a matter
+of degree rather than of kind, and we record it here rather than in a
+novelty claim. A fifth strand is the classical algebra
+of Dirac bilinear covariants and its inversion
+\cite{Fierz1937,Takahashi1982,Crawford1985}, including Minogin's
+geometric analysis of the electron's local observables and their
+second-power identities \cite{Minogin2011a,Minogin2012}; it is
+engaged in Section~\ref{sec:fields}, where the covariants are shown
+to be pointwise readouts of the frame structure, with the familiar
+Fierz relations appearing among the algebraic constraints obeyed by
+the image of the frame map.
+
+This paper should be read for what it is: a \emph{systematizing and
+largely expository} development. The great majority of its content
+consists of elementary consequences of standard two-spinor structure
+--- Theorem~\ref{thm:unique}, for instance, is quaternion division in
+bilinear dress --- organized around the transport reading; the analytic derivations
+are accompanied by randomized numerical regression suites that test
+the formulas, the sign and orientation conventions, and the
+exceptional cases. Several elementary formulas useful to this
+organization were not encountered in the finite literature survey
+performed for this work, and are claimed only as such: the tilt and
+angle laws of the ray-reduced pencil (Proposition~\ref{prop:tilt});
+the oriented clause of the hinge trichotomy
+(Theorem~\ref{prop:hinge}); and the explicit bracket coefficients
+of the holomorphic angle law (Theorem~\ref{thm:holo}). The
+square-root obstruction on $(-1)\times$parabolic elements
+(Proposition~\ref{prop:nosqrt}) and the counting bookkeeping
+(Lemma~\ref{lem:counting}) are elementary consequences of Jordan
+form and orbit--stabilizer counting respectively, useful here for
+organization, and we attach no priority language to them. What we regard
+as the paper's actual contributions are: (a) the use of the
+oriented-marker (dihedral) representation of the companion paper
+\cite{RigazziViz} for transport, together with the
+demonstration, theorem by theorem, that the sign it carries --- the
+distinction between $g$ and $-g$, i.e.\ the kernel of
+$SU(2)\to SO(3)$ --- is needed to state the results
+(Remark~\ref{rem:orientation} and its recurrences); the necessity
+itself is standard double-cover structure, and the representation
+implementing it, recalled in Section~\ref{sec:dihedral}, is
+introduced in \cite{RigazziViz};
+(b) the single organized route from
+endpoint transport to the classical Dirac dictionary; and (c) one
+honestly open problem (the conformal analogue of the tilt law). The
+intended audience is pedagogical and methodological.
+
+The visualization machinery used throughout is the \emph{dihedral
+representation} of spinors, introduced in \cite{RigazziViz} and
+restated in full in Section~\ref{sec:dihedral}: a spinor is rendered as a hinged pair of
+oriented plane elements (circles with arrow markers) on a reference
+sphere, encoding the entire decorated spinor --- moduli, relative
+phase, and global phase --- rather than its projective shadow. The
+paper is self-contained in this respect. One of its conclusions bears
+directly on that representation: the orientation markers are not
+pedagogical decoration but structurally necessary data
+(Remark~\ref{rem:orientation}), since unoriented planes cannot
+distinguish a transporter $g$ from $-g$.
+
+The paper is organized as follows. Section~\ref{sec:prelim} fixes
+notation and recalls the Hopf-fibration parametrization.
+Section~\ref{sec:transporter} contains the core results: the
+uniqueness/decoration theorem, the master bilinear identities, the
+pencil lemma, the tilt and angle laws, the hinge (Pancharatnam)
+characterization, and the midpoint factorization.
+Section~\ref{sec:differential} passes to the differential limit and
+holonomy. Section~\ref{sec:lorentz} develops the Lorentzian case: the
+null-rotation obstruction, the spin-frame resolution, the explicit
+transporter, time orientation, the failure of midpoint factorization,
+and the complexified ($\C^\times$) pencil with its holomorphic angle
+law and Euclidean reduction. Section~\ref{sec:fields} distributes the
+endpoint data over a base manifold and reads the classical Dirac
+invariants --- scalar, pseudoscalar, vector, axial, tensor --- as
+pointwise geometry of the resulting frame field, with the Fierz
+identities as corollaries and Berry holonomies realized as limits of
+Pancharatnam overlap chains. Section~\ref{sec:conclusion} concludes.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Decorated spinors and the Hopf fibration}
+
+Let $\xi\in\C^2$ with $\xi^\dagger\xi=1$; we call such a $\xi$ a
+\emph{decorated} (unit) spinor, the adjective emphasizing that the
+overall phase is retained as data. The set of decorated spinors is the
+unit sphere $S^3\subset\C^2\cong\R^4$. We use throughout the symmetric
+(Hopf-fiber) phase split
+\begin{equation}
+\xi \;=\;
+\begin{pmatrix}
+e^{-i\phi/2}\cos(\vartheta/2)\\[2pt]
+e^{+i\phi/2}\sin(\vartheta/2)
+\end{pmatrix} e^{i\gamma},
+\qquad
+\vartheta\in[0,\pi],\;
+\phi\in[0,2\pi),\;
+\gamma\in[0,2\pi),
+\label{eq:hopfsplit}
+\end{equation}
+so that $(\vartheta,\phi)$ locate the ray and $\gamma$ parametrizes
+the Hopf fiber. These are Hopf angular variables, not global product
+coordinates on $S^3$: they carry the seam identification
+\begin{equation}
+(\vartheta,\phi+2\pi,\gamma)\;\sim\;(\vartheta,\phi,\gamma+\pi),
+\label{eq:hopfseam}
+\end{equation}
+and at the poles only one combination survives --- at
+$\vartheta=0$ only $\gamma-\phi/2$ is defined, at $\vartheta=\pi$
+only $\gamma+\phi/2$. The displayed variables therefore encode the
+nontrivial Hopf fibration, not a trivialization
+$S^3\simeq S^2\times S^1$.
+\begin{equation}
+\xi \;\longmapsto\; \aB(\xi) := \xi^\dagger\vs\,\xi,
+\qquad
+\xi\xi^\dagger = \tfrac12\bigl(\one + \aB\cdot\vs\bigr),
+\label{eq:bloch}
+\end{equation}
+with $\aB\in S^2$; the fiber over each Bloch point is the $U(1)$ orbit
+of $\gamma$.
+
+\subsection{The dihedral representation}
+\label{sec:dihedral}
+
+The constructions of this paper are rendered throughout by the
+following representation of a decorated spinor as a hinged pair of
+oriented plane elements, introduced in \cite{RigazziViz}. We restate
+it in full, since it is used in the orientation-necessity statements
+below. The placement of the circles differs. In \cite{RigazziViz} the
+two bisector planes are translated off the center, so that the true
+radii of the circles are the component moduli and the disk areas give
+the Born weights. Here they pass through the center, like the rotation
+planes of the transporters, and the moduli appear as apparent radii.
+The oriented normals and the marker angles are the same in both.
+
+\paragraph{Construction.}
+Fix a unit reference sphere with center $O$, a reference equatorial
+plane $E$ (unit normal $\hat z$), and a reference direction in $E$
+from which angles are measured. Let $\xi$ be a decorated unit spinor
+with Hopf data $(\vartheta,\phi,\gamma)$ as in \eqref{eq:hopfsplit}
+and Bloch vector $\aB=\hat n(\vartheta,\phi)$.
+\begin{enumerate}
+\item[(D1)] \emph{Ray plane.} Let $E'$ be the plane through $O$ with
+unit normal $\aB$. The planes $E$ and $E'$ meet in a line through
+$O$ --- the \emph{hinge} --- and their dihedral angle is $\vartheta$.
+\item[(D2)] \emph{Dihedral faces.} Let $B_\uparrow$,
+$B_\downarrow$ be the two bisector planes of that dihedral angle,
+i.e.\ the planes through $O$ with the \emph{oriented} unit normals
+\begin{equation}
+\hat b_\uparrow=\frac{\hat z+\aB}{\|\hat z+\aB\|},
+\qquad
+\hat b_\downarrow=\frac{\hat z-\aB}{\|\hat z-\aB\|},
+\label{eq:bisnormals}
+\end{equation}
+each on its nondegenerate stratum. They are tilted from
+$E$ by $\vartheta/2$ and $\pi/2-\vartheta/2$ respectively. The
+\emph{face circles} $c_\uparrow:=B_\uparrow\cap S^2$ and
+$c_\downarrow:=B_\downarrow\cap S^2$ are great circles; their
+\emph{apparent} radii --- the semi-minor axes of their orthogonal
+projections onto $E$ --- are
+\begin{equation}
+r_\uparrow=\cos(\vartheta/2),
+\qquad
+r_\downarrow=\sin(\vartheta/2),
+\label{eq:apparentradii}
+\end{equation}
+precisely the component moduli $|\xi_1|,|\xi_2|$ of
+\eqref{eq:hopfsplit}.
+\item[(D3)] \emph{Markers.} On each face circle place an
+\emph{oriented} unit diameter --- an arrow through $O$ in that
+circle's plane --- at the angles, measured from the \emph{directed}
+hinge
+\begin{equation}
+\hat h:=\frac{\hat z\times\aB}{\|\hat z\times\aB\|}
+\qquad(0<\vartheta<\pi),
+\label{eq:hinge}
+\end{equation}
+in each plane with the orientation supplied by
+\eqref{eq:bisnormals} --- an undirected line would fix an angle only
+modulo $\pi$, which is precisely the datum the markers must retain,
+\begin{equation}
+\mu_\uparrow=\gamma-\phi/2,
+\qquad
+\mu_\downarrow=\gamma+\phi/2 ,
+\label{eq:markers}
+\end{equation}
+that is, the arguments of the two components. The marker
+\emph{difference} is the relative phase $\phi$; their common
+rotation is the global phase $\gamma$.
+\end{enumerate}
+
+\paragraph{Properties.}
+Two facts are used repeatedly.
+\emph{(i) Faithfulness.} The assignment
+$\xi\mapsto(c_\uparrow,c_\downarrow,\mu_\uparrow,\mu_\downarrow)$
+is injective on decorated unit spinors away from the poles, and
+must be read as \emph{stratified} at them: at $\vartheta=0$ one has
+$\aB=\hat z$, so $E'=E$ (no hinge line) and
+$\hat z-\aB=0$ (no normal for $B_\downarrow$), and only the
+combination $\gamma-\phi/2$ is defined --- consistently with
+\eqref{eq:hopfseam}; there the construction retains $c_\uparrow$
+with marker $\mu_\uparrow$ and declares the collapsed branch
+markerless, and at $\vartheta=\pi$ the complementary branch
+degenerates in the same way. The representation is injective
+stratum by stratum. Away from the poles the apparent radii return
+$\vartheta$, the marker difference returns $\phi$, and either marker
+individually returns $\gamma$. At $\vartheta=0$ only the physical
+phase of the non-vanishing component survives,
+$\mu_\uparrow=\gamma-\phi/2$; at $\vartheta=\pi$ only
+$\mu_\downarrow=\gamma+\phi/2$ survives; on the pole strata neither
+$\phi$ nor $\gamma$ is separately defined, consistently with
+\eqref{eq:hopfseam}. In particular $\xi$ and $-\xi$ are
+rendered distinctly --- they share both circles and differ by a
+half-turn of \emph{both} markers.
+\emph{(ii) Orientation is data.} Every element of the construction
+is a plane element carrying an orientation, and the markers are
+arrows rather than undirected diameters. Were the markers
+undirected, the half-turn distinguishing $\xi$ from $-\xi$ would be
+invisible: each marker angle would be defined only modulo $\pi$, so
+the representation would descend to the $\mathbb{Z}_2$ quotient
+$S^3/\{\pm1\}\simeq SO(3)$ --- \emph{not} to the projective Bloch
+sphere, which requires discarding the marker phase altogether, i.e.\
+the full Hopf quotient $S^3/U(1)\simeq\C P^1\simeq S^2$. The two are
+genuinely different: $\gamma$ and $\gamma+\pi/2$ share a ray but
+have distinct undirected markers. The substitution $\gamma\mapsto\gamma+\pi$ is
+exactly the non-trivial deck transformation of the double cover
+$SU(2)\to SO(3)$ under $S^3\simeq SU(2)$ (it sends $R\mapsto-R$);
+it is \emph{not} a deck transformation of the Hopf $U(1)$
+fibration, whose fibres are circles rather than two-point sets.
+Property (ii)
+is promoted from convenience to necessity by
+Remark~\ref{rem:orientation} below.
+
+\subsection{$S^3\cong\SU$ and conventions}
+
+We identify decorated spinors with $\SU$ elements via the standard
+correspondence: fixing the reference spinor $e_1=(1,0)^T$, the map
+$g\mapsto g\,e_1$ is a diffeomorphism $\SU\to S^3$. The charge
+conjugate of a spinor is
+\begin{equation}
+\xi^c := i\sigma_2\,\bar\xi,
+\qquad
+\ip{\xi}{\xi^c}=0,\quad \|\xi^c\|=\|\xi\|,
+\label{eq:conjugate}
+\end{equation}
+and $(\xi,\xi^c)$ is an oriented orthonormal basis of $\C^2$ for any
+unit $\xi$. Pauli-vector algebra is used in the form
+$(\mathbf{u}\cdot\vs)(\mathbf{w}\cdot\vs)
+= \mathbf{u}\cdot\mathbf{w}\,\one
++ i\,(\mathbf{u}\times\mathbf{w})\cdot\vs$.
+
+\section{The transporter determined by endpoint spinors}
+\label{sec:transporter}
+
+Throughout this section $\varphi,\psi$ denote decorated unit spinors
+with Bloch vectors $\aB,\bB$ respectively, and we write
+\begin{equation}
+s := \ip{\varphi}{\psi}\in\C,
+\qquad
+\V := \ip{\varphi}{\vs\,|\psi}\equiv \varphi^\dagger\vs\,\psi \in\C^3
+\label{eq:bilinears}
+\end{equation}
+for the scalar and vector bilinears.
+
+\subsection{Uniqueness and the decoration theorem}
+
+\begin{theorem}[Transporter uniqueness for decorated spinors]
+\label{thm:unique}
+For any decorated unit spinors $\varphi,\psi$ there exists a unique
+$g\in\SU$ with $g\varphi=\psi$. Explicitly,
+\begin{equation}
+g \;=\; \psi\varphi^\dagger + \psi^c\varphi^{c\,\dagger}
+\;=\; \operatorname{Re}(s)\,\one
+\;+\; i\,\operatorname{Im}(\V)\cdot\vs .
+\label{eq:gexplicit}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Existence and uniqueness follow from the simple transitivity of the
+left action of $\SU$ on $S^3$ under the identification above: if
+$g\varphi=\psi$ and $g'\varphi=\psi$ then $g^{-1}g'$ fixes $\varphi$;
+an $\SU$ element has eigenvalues $e^{\pm i\theta}$, and eigenvalue $1$
+forces $\theta=0$, i.e.\ $g^{-1}g'=\one$. For the explicit form, the
+first expression maps the orthonormal basis
+$(\varphi,\varphi^c)$ to $(\psi,\psi^c)$, hence lies in $U(2)$; its
+determinant is the ratio $\det[\psi,\psi^c]/\det[\varphi,\varphi^c]$,
+and $\det[\xi,\xi^c]=-\|\xi\|^2=-1$ for every unit spinor, so the
+ratio is $1$. The bilinear form follows from
+$\tfrac12\operatorname{tr} g = \operatorname{Re}\,\ip{\varphi}{\psi}$
+and
+$\tfrac12\operatorname{tr}(\sigma_k\,\psi^c\varphi^{c\,\dagger})
+= -\overline{\ip{\varphi}{\sigma_k|\psi}}$,
+using $\sigma_2\sigma_k\sigma_2=-\bar\sigma_k$.
+\end{proof}
+
+The endpoint covariance \eqref{eq:endpointcov} is immediate from the
+first form of \eqref{eq:gexplicit}: for $h_0,h_1\in\SU$ one has
+$(h_0\varphi)^c=h_0\varphi^c$ (because $\epsilon\bar h=h\epsilon$ on
+$\SU$), so $g(h_0\varphi,h_1\psi)=h_1\big(\psi\varphi^\dagger
++\psi^c\varphi^{c\,\dagger}\big)h_0^\dagger=h_1\,g(\varphi,\psi)\,h_0^{-1}$.
+Uniqueness then says the same thing without the formula: $h_1 g
+h_0^{-1}$ carries $h_0\varphi$ to $h_1\psi$ and is the only $\SU$
+element that does. Explicit $\SU$ elements built from pairs of
+endpoint spinors, with exactly this endpoint covariance, are
+standard in the spinorial formulation of loop quantum gravity
+\cite{LivineTambornino2012,FreidelSpeziale2010}; the conventions
+there differ (one spinor is paired with the dual of the other and an
+accompanying $U(1)$ is quotiented), and no priority is claimed for
+\eqref{eq:gexplicit}.
+
+Writing $g = c_0\one + i\,\cB\cdot\vs$ with $c_0^2+\|\cB\|^2=1$, the
+rotation $R(g)\in SO(3)$ induced by the adjoint action
+$\mathbf{v}\cdot\vs \mapsto g\,\mathbf{v}\cdot\vs\, g^\dagger$ is the
+right-handed rotation by $\Theta$, $\cos(\Theta/2)=c_0$,
+$\sin(\Theta/2)=\|\cB\|$, about the \emph{oriented axis}
+\begin{equation}
+\hat\nB(g) := -\,\cB/\|\cB\| ,
+\label{eq:axisconvention}
+\end{equation}
+as follows from the standard form
+$g=\cos(\Theta/2)\one - i\sin(\Theta/2)\,\hat\nB\cdot\vs$. The sign in
+\eqref{eq:axisconvention} is a genuine convention crossing and is used
+consistently below;\enlargethispage{-3\baselineskip}% keeps the footnote off the page number
+\footnote{Readers comparing with textbook rigid-body
+or quantum-mechanical treatments should note that the overall sign of
+a rotation axis is fixed jointly by two independent choices: whether
+rotations act on states or on frames (active versus passive), and
+which sign convention is taken in the exponential
+$\exp(\mp i\Theta\,\hat\nB\cdot\vs/2)$. The convention
+\eqref{eq:axisconvention} corresponds to the active reading with the
+minus sign in the exponent, as in the standard form quoted above;
+under the opposite choice every oriented axis in this paper reverses,
+while all statements about rotation planes, angles, and moduli are
+unchanged.} statements about the rotation \emph{plane} (which
+is $\cB^\perp$) are insensitive to it, while statements about oriented
+axes are not. Thus Theorem~\ref{thm:unique} states: \emph{the rotation
+plane of the transporter is normal to the imaginary part of the vector
+bilinear, and its half-angle cosine is the real part of the scalar
+bilinear.} In quaternion language Theorem~\ref{thm:unique} is simply
+division in the group of unit quaternions, $g=q_\psi\bar q_\varphi$;
+we record it for the bilinear dictionary it yields, not as a result.
+
+\begin{remark}[Rhombus reading]
+\label{rem:rhombus}
+The classical skeleton of Theorem~\ref{thm:unique} is the rhombus of
+unit vectors. Traverse the sphere through its center, surface point
+$\aB$ to center to surface point $\bB$: the two equal-length legs
+sum and differ to the rhombus diagonals, of lengths
+$|\aB+\bB|=2\cos(\Theta_{ab}/2)$ and $|\aB-\bB|=2\sin(\Theta_{ab}/2)$
+--- every half-angle formula by vector addition. The transporter
+inherits this literally: for arbitrary decorations,
+$|\ip{\varphi}{\psi}| = \tfrac12|\aB+\bB|$ and the master
+identities \eqref{eq:master1}--\eqref{eq:master2} \emph{are} the
+half-sum and difference; for the in-phase (geodesic) representative
+the components are exactly the half-diagonals,
+\begin{equation}
+c_0=\tfrac12|\aB+\bB|,\qquad \|\cB\|=\tfrac12|\aB-\bB|,
+\end{equation}
+and unitarity $c_0^2+\|\cB\|^2=1$ is the parallelogram law
+$|\aB+\bB|^2+|\aB-\bB|^2=4$. The face circles of the dihedral
+representation, of radii $\cos(\vartheta/2)$ and $\sin(\vartheta/2)$,
+are this construction specialized to the pair (reference pole,
+state): the representation of Section~\ref{sec:dihedral} and the
+transporter theorem are one rhombus, met at the center of the
+sphere. The reading extends to the decorations. A unit vector carrying a
+twist $\chi$ about its own axis is precisely a point of the Hopf
+bundle --- a decorated spinor --- with dictionary
+$\xi\mapsto e^{-i\chi/2}\xi$: half the twist is the phase, so a full
+$2\pi$ twist is the sign $-1$, the double cover appearing already at
+the level of a single decorated vector. Twisted vectors cannot be
+added as $3$-vectors (twists about distinct axes do not commute);
+the correct addition is in $\C^2$, where the parallelogram law
+survives decoration verbatim, the sum diagonal is the midpoint
+spinor of Proposition~\ref{prop:midpoint}, and the rhombus becomes
+\emph{complete} with two further diagonals: giving one arm a
+half-turn of extra twist ($\psi\mapsto\pm i\psi$) yields diagonals
+whose lengths supply $\operatorname{Im}\ip{\varphi}{\psi}$, so that
+four diagonal lengths --- plain, reversed, half-twisted,
+anti-half-twisted --- reconstruct the full complex overlap. This is
+the polarization identity of the Hermitian product, claimed as a
+reading; as a construction it renders the decorated transporter
+measurable with a ruler, given leave to twist one arm by half a
+turn. The undecorated rhombus sees only the ray content, which is
+why the reading remains a remark and the algebraic proof above
+remains the proof.
+\end{remark}
+The familiar Born-rule quantity appears as
+$|s|^2 = \cos^2(\Theta_{ab}/2)$ with $\Theta_{ab}$ the Bloch angle
+between $\aB$ and $\bB$; taking $\varphi$ at the reference pole, this
+is the squared apparent radius $r_\uparrow^2$ of
+\eqref{eq:apparentradii}.
+
+\begin{corollary}[Ray reduction]
+\label{cor:ray}
+If $\varphi,\psi$ are known only as rays, the transporters mapping
+$[\varphi]$ to $[\psi]$ form the $U(1)$ family
+\begin{equation}
+g_\beta \;=\; g_0\, e^{i\beta\,\aB\cdot\vs},
+\qquad \beta\in[0,2\pi),
+\label{eq:u1family}
+\end{equation}
+where $g_0$ is any fixed member. The decorated data of
+Theorem~\ref{thm:unique} eliminate this ambiguity.
+\end{corollary}
+
+\begin{proof}
+$g\varphi = e^{i\alpha}\psi$ iff $g = g_0 h$ with $h$ in the
+ray-stabilizer of $\varphi$, which is
+$\{e^{i\beta\,\aB\cdot\vs}\}\cong U(1)$ since
+$(\aB\cdot\vs)\varphi = \varphi$.
+\end{proof}
+
+\subsection{Master identities}
+
+\begin{lemma}[Master bilinear identities]
+\label{lem:master}
+With $s,\V$ as in \eqref{eq:bilinears},
+\begin{align}
+\operatorname{Re}(\bar s\,\V) &= \tfrac12(\aB+\bB),
+\label{eq:master1}\\
+2\,\operatorname{Re}\V \times \operatorname{Im}\V &= \bB-\aB,
+\label{eq:master2}\\
+\V\cdot\V &= s^2 \quad (\text{complex dot product}),
+\label{eq:master3}\\
+|s|^2 + \|\V\|^2 &= 2.
+\label{eq:master4}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Set $M:=\psi\varphi^\dagger = \tfrac12\bigl(s\,\one + \V\cdot\vs\bigr)$
+(the coefficient identification follows from
+$\operatorname{tr} M = s$, $\operatorname{tr}(\sigma_k M) = V_k$
+after a one-line check). Then
+$MM^\dagger = \psi\psi^\dagger = \tfrac12(\one+\bB\cdot\vs)$ and
+$M^\dagger M = \varphi\varphi^\dagger = \tfrac12(\one+\aB\cdot\vs)$;
+expanding both with the Pauli product rule and separating scalar and
+vector parts yields \eqref{eq:master1}, \eqref{eq:master2}, and
+\eqref{eq:master4}. Identity \eqref{eq:master3} is
+$\det M = 0$ (rank one) written out:
+$\det M = \tfrac14\bigl(s^2 - \V\cdot\V\bigr)$.
+\end{proof}
+
+\subsection{The pencil on the chord}
+
+\begin{lemma}[Pencil lemma]
+\label{lem:pencil}
+For every transporter in the family \eqref{eq:u1family}, the rotation
+axis $\cB$ satisfies
+\begin{equation}
+\cB\cdot(\aB-\bB) = 0.
+\end{equation}
+Equivalently: the rotation plane of every admissible transporter
+contains the chord direction $\aB-\bB$, so the admissible rotation
+planes form the pencil of planes hinged on the Bloch chord.
+\end{lemma}
+
+\begin{proof}
+Algebraic: $\cB = \operatorname{Im}\V$, and by \eqref{eq:master2},
+$\cB\cdot(\bB-\aB)
+= 2\,\operatorname{Im}\V\cdot(\operatorname{Re}\V\times\operatorname{Im}\V)
+= 0$.
+Kinematic: $R(g)\aB=\bB$ with $R(g)$ a rotation about $\hat\cB$
+forces $\hat\cB\cdot\aB = \hat\cB\cdot\bB$.
+\end{proof}
+
+The structure behind Corollary~\ref{cor:ray} and
+Lemma~\ref{lem:pencil} is orbit--stabilizer, not equation counting:
+for fixed Bloch rays $\aB,\bB$ the set of $\SU$ elements sending
+$\aB$ to $\bB$ is a one-parameter coset of the $U(1)$ ray
+stabilizer, and the decoration removes precisely that residual
+freedom. The chord is
+\emph{where} the transport goes; the hinged oriented plane is
+\emph{how}.
+
+\subsection{Tilt and angle laws}
+
+Fix the geodesic representative $g_0$ (defined by
+Theorem~\ref{prop:hinge} below) and parametrize the family
+\eqref{eq:u1family} by $\beta$. Let $\Theta_{ab}$ be the Bloch angle,
+$\nB_0 := (\aB\times\bB)/\sin\Theta_{ab}$ the hinge axis, and let
+$\delta(\beta)$ denote the tilt of the rotation plane of $g_\beta$
+away from the great-circle plane $\operatorname{span}(\aB,\bB)$.
+
+\begin{proposition}[Tilt and angle laws]
+\label{prop:tilt}
+Assume $0<\Theta_{ab}<\pi$, equivalently $\aB\neq\pm\bB$, so that
+$\nB_0=(\aB\times\bB)/\sin\Theta_{ab}$ is defined. The axis of
+$g_\beta$ is
+\begin{equation}
+\cB(\beta) = \cos\tfrac{\Theta_{ab}}{2}\sin\beta\;\aB
+\;-\;\sin\tfrac{\Theta_{ab}}{2}\cos\beta\;\nB_0
+\;+\;\sin\tfrac{\Theta_{ab}}{2}\sin\beta\;(\nB_0\times\aB),
+\label{eq:axisbeta}
+\end{equation}
+and consequently, with $\delta(\beta)\in[0,\pi/2]$ the
+\emph{unsigned} dihedral angle between the rotation plane of
+$g_\beta$ and the great-circle plane $\mathrm{span}(\aB,\bB)$,
+\begin{equation}
+\boxed{\;\tan\delta = \frac{|\tan\beta|}{\sin(\Theta_{ab}/2)}\;}
+\quad(\cos\beta\neq0;\ \ \delta=\tfrac\pi2 \text{ for }\cos\beta=0),
+\qquad
+\cos\frac{\Theta_\beta}{2} = \cos\frac{\Theta_{ab}}{2}\,\cos\beta .
+\label{eq:tiltlaw}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $\gamma:=\Theta_{ab}/2$. By the hinge theorem and the axis
+convention \eqref{eq:axisconvention},
+$g_0=\cos\gamma\,\one-i\sin\gamma\,\nB_0\cdot\vs$, and
+$e^{i\beta\,\aB\cdot\vs}=\cos\beta\,\one+i\sin\beta\,\aB\cdot\vs$.
+Multiplying with the Pauli product rule
+$(\mathbf u\cdot\vs)(\mathbf v\cdot\vs)=(\mathbf u\cdot\mathbf v)\one+i(\mathbf u\times\mathbf v)\cdot\vs$
+and $\nB_0\cdot\aB=0$,
+\begin{equation}
+g_\beta=\cos\gamma\cos\beta\,\one
++i\big[\cos\gamma\sin\beta\,\aB-\sin\gamma\cos\beta\,\nB_0
++\sin\gamma\sin\beta\,(\nB_0\times\aB)\big]\cdot\vs ,
+\end{equation}
+whose vector part is \eqref{eq:axisbeta} and whose scalar part is the
+angle law $\cos(\Theta_\beta/2)=\cos\gamma\cos\beta$. For the tilt,
+decompose $\cB(\beta)$ against the great-circle plane
+$\operatorname{span}(\aB,\bB)$, whose unit normal is $\nB_0$: the
+component along $\nB_0$ is $-\sin\gamma\cos\beta$, of magnitude
+$\sin\gamma\,|\cos\beta|$, and the in-plane component
+$\cos\gamma\sin\beta\,\aB+\sin\gamma\sin\beta\,(\nB_0\times\aB)$ is a
+combination of the orthonormal pair $\aB$, $\nB_0\times\aB$ and so
+has magnitude $|\sin\beta|\sqrt{\cos^2\gamma+\sin^2\gamma}=|\sin\beta|$.
+The unsigned dihedral angle between the rotation plane of $g_\beta$
+(normal $\cB(\beta)$) and $\operatorname{span}(\aB,\bB)$ (normal
+$\nB_0$) is therefore
+$\tan\delta=|\sin\beta|/(\sin\gamma\,|\cos\beta|)
+=|\tan\beta|/\sin(\Theta_{ab}/2)$ for $\cos\beta\neq0$, and
+$\delta=\pi/2$ when $\cos\beta=0$. As an internal check,
+$\cB(\beta)\cdot(\aB-\bB)=0$ holds term by term
+via the half-angle relations, as it must since every element of the
+family fixes the chord.
+\end{proof}
+
+\begin{remark}
+The divergence of the sensitivity at the geodesic representative,
+$\partial_\beta\delta|_{\beta=0}=1/\sin(\Theta_{ab}/2)$, as
+$\Theta_{ab}\to0$ is geometric necessity, not pathology: as the chord shrinks, the hinge degenerates
+and the plane orientation must sweep the full pencil for
+infinitesimal $\beta$. A candidate law with
+$\cos(\Theta_{ab}/2)$ in the denominator, superficially attractive
+because $\cos(\Theta_{ab}/2)=|s|$, fails this limit; the two are
+numerically indistinguishable at $\Theta_{ab}=\pi/2$, which is a
+caution against testing symmetric configurations only.
+\end{remark}
+
+\subsection{Hinge characterization and the Pancharatnam condition}
+
+\begin{theorem}[Hinge trichotomy]
+\label{prop:hinge}
+Assume $\aB\neq\pm\bB$, let $g$ be the transporter of
+Theorem~\ref{thm:unique}, and write $\nB_0:=(\aB\times\bB)/\|\aB\times\bB\|$.
+Then:
+\begin{enumerate}
+\item[(i)] $\operatorname{Im} s \neq 0$ if and only if the rotation
+axis of $g$ lies off the hinge line $\R(\aB\times\bB)$;
+\item[(ii)] $s\in\R\setminus\{0\}$ if and only if the axis lies on the
+hinge line; in that case
+\begin{equation}
+\operatorname{Re}\V = \frac{\aB+\bB}{2s},
+\qquad
+\cB = \operatorname{Im}\V = -\,s\tan\!\frac{\Theta_{ab}}{2}\,\nB_0,
+\qquad
+c_0 = s = \pm\cos\!\frac{\Theta_{ab}}{2};
+\label{eq:hingedata}
+\end{equation}
+\item[(iii)] $s\in\R_{>0}$ (the Pancharatnam in-phase condition) if
+and only if $g=g_0$, the right-handed rotation about the oriented
+hinge $+\nB_0$ through the dihedral angle $\Theta=\Theta_{ab}$ (the
+geodesic transporter); $s\in\R_{<0}$ gives $g=-g_0$, the antipodal
+lift, with the same rotation plane and $SU(2)$ angle
+$\Theta = 2\pi-\Theta_{ab}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The case $s=0$ is disposed of first: \eqref{eq:master1} then reads
+$0=(\aB+\bB)/2$, i.e.\ $\bB=-\aB$, which is excluded; so $s\neq0$
+throughout.
+
+\emph{Converse ((axis on hinge) $\Rightarrow$ $s$ real).} Since
+$\aB,\bB$ are linearly independent, $\cB\in\R(\aB\times\bB)$ is
+equivalent to $\cB\cdot\aB=\cB\cdot\bB=0$. Write $s=s_1+is_2$,
+$\V=\mathbf{R}+i\,\mathbf{I}$ with $\cB=\mathbf{I}$. Dotting
+\eqref{eq:master1} with $\mathbf{I}$ gives
+\begin{equation*}
+s_1(\mathbf{R}\cdot\mathbf{I}) + s_2\|\mathbf{I}\|^2
+= \tfrac12(\aB+\bB)\cdot\mathbf{I} = 0 ,
+\end{equation*}
+while the imaginary part of \eqref{eq:master3} gives
+$\mathbf{R}\cdot\mathbf{I}=s_1 s_2$. Substituting,
+\begin{equation*}
+s_2\bigl(s_1^2 + \|\mathbf{I}\|^2\bigr) = 0 .
+\end{equation*}
+If the bracket vanished, then $c_0=s_1=0$ and $\cB=\mathbf{I}=0$,
+contradicting $c_0^2+\|\cB\|^2=1$. Hence $s_2=0$.
+
+\emph{Forward direction and the data \eqref{eq:hingedata}.} Let
+$s\in\R\setminus\{0\}$. Then \eqref{eq:master1} gives
+$\mathbf{R}=(\aB+\bB)/2s$, and $\mathbf{R}\cdot\mathbf{I}=s_1s_2=0$
+together with Lemma~\ref{lem:pencil} places
+$\mathbf{I}\perp\operatorname{span}(\aB,\bB)$, so
+$\mathbf{I}=\lambda\nB_0$. Inserting into \eqref{eq:master2} and using
+$(\aB+\bB)\times(\aB\times\bB) = (1+\cos\Theta_{ab})(\aB-\bB)$ yields
+$\lambda = -s\tan(\Theta_{ab}/2)$; unitarity
+$c_0^2+\|\cB\|^2 = s^2/\cos^2(\Theta_{ab}/2)=1$ then forces
+$s=\pm\cos(\Theta_{ab}/2)$. This establishes (ii) --- which, in the rhombus reading of
+Remark~\ref{rem:rhombus}, states that the transporter components are
+the half-diagonals --- and (i) is its contrapositive combined with
+the converse.
+
+\emph{Orientation (iii).} For $s>0$, \eqref{eq:hingedata} gives
+$\cB = -\sin(\Theta_{ab}/2)\,\nB_0$, so by the axis convention
+\eqref{eq:axisconvention} the oriented rotation axis is
+$\hat\nB(g)=+\nB_0$ with $\cos(\Theta/2)=c_0=\cos(\Theta_{ab}/2)$,
+$\Theta=\Theta_{ab}$: the minimal right-handed hinge closing. For
+$s<0$ every component of $g$ flips sign, giving $-g_0$ with
+$\cos(\Theta/2)=-\cos(\Theta_{ab}/2)$, i.e.\
+$\Theta=2\pi-\Theta_{ab}$.
+\end{proof}
+
+\begin{remark}
+The two real-$s$ cases of (iii) are precisely the pair $g_0,\,-g_0$ of
+Remark~\ref{rem:orientation}: they share the rotation plane and differ
+only in oriented data. An unoriented formulation of the hinge
+characterization can therefore state only the line condition (ii);
+the equivalence (iii) between the Pancharatnam condition and the
+geodesic transporter exists \emph{only at the decorated, oriented
+level}. This is a third independent instance in which the orientation
+markers of the dihedral representation carry irreducible structural
+content.
+\end{remark}
+
+The transporter singled out by Theorem~\ref{prop:hinge} is,
+in the dihedral rendering, the operation of \emph{closing the hinge}:
+the plane element at $\aB$ is rotated into the plane element at
+$\bB$ about their common line, through their dihedral angle. The
+phase markers provide the visual test of the in-phase condition.
+
+\subsection{Midpoint factorization}
+
+\begin{proposition}[Midpoint factorization]
+\label{prop:midpoint}
+Let $\psi\neq-\varphi$ and set
+$\mu := (\varphi+\psi)/\|\varphi+\psi\|$. Let $h\in\SU$ be the unique
+transporter with $h\varphi=\mu$ (Theorem~\ref{thm:unique}). Then
+\begin{equation}
+g = h^2 ,
+\end{equation}
+i.e.\ the transporter factors through the chord midpoint with the
+same rotation plane and half the rotation angle.
+\end{proposition}
+
+\begin{proof}
+In quaternion language, identify decorated spinors with unit
+quaternions $q_\varphi,q_\psi$ and transporters with left
+multipliers. Then
+$q_\mu\bar q_\varphi \propto 1 + q_\psi\bar q_\varphi
+\propto q_\psi\bar q_\mu$,
+where proportionality is by the positive real normalization factor;
+hence the two half-transporters are equal, and their product is $g$.
+\end{proof}
+
+\begin{remark}
+The Bloch projection of $\mu$ lies at the arc midpoint of $\aB,\bB$
+if and only if the Pancharatnam condition holds; for generic phases
+it remains in the bisector plane of the chord but leaves the great
+circle. The factorization $g=h^2$ is unconditional. We note already
+that its Lorentzian analogue fails on a specific conjugacy class
+(Proposition~\ref{prop:nosqrt}).
+\end{remark}
+
+\begin{remark}[Necessity of orientation]
+\label{rem:orientation}
+An unoriented rotation plane with an unoriented angle cannot
+distinguish $g$ from $-g$: both $c_0\mapsto -c_0$ and
+$\cB\mapsto-\cB$ leave the unoriented data invariant. Any faithful
+plane-based rendering of the transporter therefore requires oriented
+plane elements with oriented markers --- precisely the decoration
+carried by the dihedral representation. The $4\pi$ periodicity of
+Section~\ref{sec:differential} is the global expression of this
+local sign.
+\end{remark}
+
+\section{Differential limit and holonomy}
+\label{sec:differential}
+
+\subsection{The connection one-form}
+
+Let $\varphi(t)$ be a smooth path of decorated spinors and apply
+Theorem~\ref{thm:unique} to the infinitesimally separated pair
+$(\varphi, \varphi+d\varphi)$. Since
+$\operatorname{Im}\ip{\varphi}{\vs|\varphi}=0$ and
+$\operatorname{Re}\ip{\varphi}{\varphi+d\varphi}=1+O(d\varphi^2)$,
+\begin{equation}
+g(\varphi,\varphi+d\varphi)
+= \one + i\,\bm{\omega}\cdot\vs + O(d\varphi^2),
+\qquad
+\bm{\omega} := \operatorname{Im}\ip{\varphi}{\vs\,|d\varphi},
+\label{eq:connection}
+\end{equation}
+which exhibits the one-form $\bm{\omega}\cdot\vs$ (Hermitian; it
+is $i\,\bm{\omega}\cdot\vs$ that is $\mathfrak{su}(2)$-valued in
+the anti-Hermitian convention --- we use the physics convention
+throughout) as the differential germ of the hinge composition. Its global structure, however, is fixed by a closed form
+of the transporter itself. For a unit decorated spinor define the
+\emph{moving frame}
+\begin{equation}
+R(\psi) := \big(\,\psi,\; -\psi^c\,\big) \in SU(2),
+\label{eq:movingframe}
+\end{equation}
+the matrix whose columns are the spinor and its conjugate partner.
+Then the transporter of Theorem~\ref{thm:unique} is exactly
+\begin{equation}
+g(\varphi,\psi) = R(\psi)\,R(\varphi)^\dagger ,
+\label{eq:gRR}
+\end{equation}
+and every chain telescopes:
+\begin{proposition}[Telescoping; flatness]
+\label{prop:telescope}
+For any chain $\psi_0,\dots,\psi_N$ of unit decorated spinors,
+$\;g(\psi_{N-1},\psi_N)\cdots g(\psi_0,\psi_1)
+= R(\psi_N)R(\psi_0)^\dagger$. In particular a \emph{closed decorated
+chain} ($\psi_N=\psi_0$) composes to the identity exactly, for every
+$N$. Equivalently, the anti-Hermitian one-form
+$A_R:=dR\,R^\dagger = i\,\bm{\omega}\cdot\vs$ is the pullback, by
+the moving-frame map $R$ of \eqref{eq:movingframe}, of the right
+Maurer--Cartan form on $SU(2)$; it is therefore pure gauge and
+satisfies the right Maurer--Cartan identity
+\begin{equation}
+dA_R-A_R\wedge A_R=0
+\label{eq:MCright}
+\end{equation}
+(the left form $A_L:=R^\dagger dR$ obeys
+$dA_L+A_L\wedge A_L=0$; readers writing $F=dA+A\wedge A$ should note
+that sign belongs to the left convention). ``Flat'' here refers to
+the gauge connection defined by the moving frame, not to the
+Riemannian curvature of the group manifold. The exact full-frame
+endpoint transport is therefore flat and telescopes along any
+chain. Non-zero Berry curvature arises only
+after the state-dependent Hopf $U(1)$ projection
+\eqref{eq:projection} below.
+\end{proposition}
+
+Where, then, does the classical geometric phase live? Not in the
+full frame, but in its projection onto the stabilizer direction.
+With $\mathbf n=\ip{\psi}{\vs|\psi}$ the Bloch vector, the identity
+$(\mathbf n\cdot\vs)\psi=\psi$ gives
+\begin{equation}
+a \;:=\; \mathbf n\cdot\bm{\omega}
+\;=\; \operatorname{Im}\ip{\psi}{d\psi} ,
+\label{eq:projection}
+\end{equation}
+the Pancharatnam--Berry connection
+\cite{Pancharatnam1956,Berry1984,Simon1983}. Three objects should be
+kept apart: $a$ itself is the real principal-connection form on the
+total space $S^3$; for a local gauge section $s:U\to S^3$ the
+\emph{local potential} is $a_U:=s^*a$, transforming as
+$a_U\mapsto a_U+d\alpha$ under $s\mapsto e^{i\alpha}s$; and the
+curvature $f:=da_U$ is independent of that choice and patches to a
+globally defined two-form on $\C P^1\simeq S^2$. (Readers comparing
+with the common convention $A_B=i\ip{\psi}{d\psi}$ should note
+$A_B=-a$ here, which reverses the displayed signs of the potential
+and of the geometric phase but no invariant statement.) The
+projected connection has non-zero curvature --- in the Hopf
+coordinates \eqref{eq:hopfsplit}, i.e.\ after pullback to any local
+gauge section, $a_U=d\gamma-\tfrac12\cos\vartheta\,d\phi$ and
+$f=da_U=\tfrac12\sin\vartheta\,d\vartheta\wedge d\phi$ (the
+potential is a local expression: the nontrivial Hopf bundle admits
+no global smooth section, while $f$ patches globally). The two
+standard patches make this concrete: with
+$\psi_N=(\cos\tfrac\vartheta2,\,e^{i\phi}\sin\tfrac\vartheta2)^{\!\top}$
+smooth at the north pole and
+$\psi_S=(e^{-i\phi}\cos\tfrac\vartheta2,\,\sin\tfrac\vartheta2)^{\!\top}$
+smooth at the south pole,
+\begin{equation}
+a_N=\tfrac{1-\cos\vartheta}{2}\,d\phi,
+\quad
+a_S=-\tfrac{1+\cos\vartheta}{2}\,d\phi,
+\quad
+\psi_N=e^{i\phi}\psi_S,
+\quad
+a_N-a_S=d\phi,
+\label{eq:twopatch}
+\end{equation}
+so both give the same $f$, the transition function $e^{i\phi}$ has
+winding one for the transition function
+$g_{NS}=e^{i\phi}$ defined by $\psi_N=g_{NS}\psi_S$ (its inverse
+winds $-1$; the Chern sign is fixed by the Chern--Weil convention
+\eqref{eq:chernsign}, not by this ordering alone), and
+$\tfrac{1}{2\pi}\int_{S^2}f=1$: one calculation
+exhibiting the absence of a global gauge, the transition winding,
+and the curvature in one place. In the Chern--Weil convention fixed
+below this curvature represents $c_1(H^*)[S^2]=+1$, while the
+tautological Hopf line has $c_1(H)[S^2]=-1$; the integral
+$\tfrac{1}{2\pi}\int_{S^2}f=+1$ is therefore the Chern number of a
+\emph{named} line, not a convention-free slogan.
+The curvature survives projection because the projection direction
+$\mathbf n$ itself varies. Equivalently, and more invariantly: in the body frame
+$A_L=R^\dagger dR=i\,\tilde{\bm\omega}\cdot\vs$ the same Hopf
+connection is the \emph{fixed} third component,
+$a=\tilde\omega_3$, and the projection
+$\mathfrak{su}(2)\to\mathfrak u(1)$ is not a Lie-algebra
+homomorphism --- the commutator term it discards is what survives as
+the Abelian curvature $da$. That, rather than the varying laboratory
+projection axis alone, is why a flat full-frame form projects to a
+connection with $da\neq0$.
+This is precisely Simon's formulation:
+the geometric phase is the holonomy of the natural connection on a
+Hermitian \emph{line} bundle over ray space, not of the full
+endpoint frame \cite{Simon1983}. For a two-level system the
+unit-circle principal bundle of that line bundle is the Hopf bundle
+$U(1)\hookrightarrow S^3\to\C P^1\simeq S^2$ \cite{Hopf1931};
+the associated line is fixed below.
+
+The two statements combine into the correct closed-loop theorem, and
+it is a statement about \emph{rays}:
+\begin{proposition}[Holonomy of a closed ray loop]
+\label{prop:rayloop}
+Fix the sphere orientation by
+$d\Omega=\sin\vartheta\,d\vartheta\wedge d\phi$ and let
+$[\psi(s)]$ be a closed loop of rays enclosing the (positively
+oriented, north-cap) solid angle $\Omega$. Lift it by successive
+in-phase (Pancharatnam) hinges from an initial decoration $\psi_0$.
+The lift is \emph{open}: the final decoration is
+$e^{i\Phi_{\rm lift}}\psi_0$ with
+\begin{equation}
+\Phi_{\rm lift} \;=\; -\,\tfrac12\,\Omega \pmod{2\pi},
+\end{equation}
+and the composed transporter is
+\begin{equation}
+U \;=\; R(e^{i\Phi_{\rm lift}}\psi_0)\,R(\psi_0)^\dagger
+\;=\; \exp\!\big(i\,\Phi_{\rm lift}\,\hat{\mathbf n}_0\cdot\vs\big):
+\end{equation}
+a rotation about the base point's own axis --- the plane elements
+return, and \emph{both markers return rotated by
+$\Phi_{\rm lift}=-\tfrac12\Omega$}. Two different families of
+representatives must be distinguished here. Let
+$\tilde\psi_0,\dots,\tilde\psi_{N-1}$ be arbitrary representatives
+of the closed ray polygon, indexed cyclically
+($\tilde\psi_N=\tilde\psi_0$), and let $\psi^{\rm h}_k$ denote the
+recursively constructed Pancharatnam-horizontal lift, which is
+\emph{open}. The gauge-invariant Bargmann (overlap) product
+\cite{MukundaSimon1993} of the
+cyclic representatives,
+$B:=\prod_{k=0}^{N-1}\ip{\tilde\psi_k}{\tilde\psi_{k+1}}$, carries
+the \emph{opposite} phase, $\arg B=+\tfrac12\Omega$ in this
+convention: by the construction of the in-phase recurrence the two
+are inverses,
+\begin{equation}
+\psi^{\rm h}_N=e^{i\Phi_{\rm lift}}\psi^{\rm h}_0,
+\qquad
+\Phi_{\rm lift}+\arg B\;\equiv\;0
+\pmod{2\pi},
+\label{eq:inverseidentity}
+\end{equation}
+an identity independent of any orientation convention and of the
+loop's shape. For general closed ray loops the enclosed $\Omega$ is
+understood as oriented solid angle modulo $4\pi$, counted with
+multiplicity, so $-\tfrac12\Omega$ is unambiguous modulo $2\pi$. Closing the decorated chain instead (returning to
+$\psi_0$ itself) gives $U=\one$ by
+Proposition~\ref{prop:telescope}: the geometric phase is exactly
+the failure of \emph{this Pancharatnam-horizontal} decorated lift
+to close.
+\end{proposition}
+
+\begin{figure}[!htbp]
+\includegraphics[width=0.85\columnwidth,height=0.45\textheight,keepaspectratio]{holonomy_loop.png}
+\caption{Projected (Pancharatnam--Berry) transport around a closed
+ray loop. Plane elements (disks) with oriented markers are carried
+by successive in-phase hinges around a Bloch latitude
+$\vartheta_0=1.1$; the enclosed cap has solid angle
+$\Omega=2\pi(1-\cos\vartheta_0)$. The plane element returns to
+itself; the oriented marker returns rotated by
+$\Phi_{\rm lift}=-\tfrac12\Omega$ (green: start; red: return;
+sense as seen from the outward normal) --- the open-lift rotation
+$\exp(i\Phi_{\rm lift}\,\hat{\mathbf n}_0\cdot\vs)$ of
+Proposition~\ref{prop:rayloop}; the Bargmann overlap product
+carries the opposite sign, Eq.~\eqref{eq:inverseidentity}. A tangent vector transported around
+the same loop would rotate by the full $\Omega$; the factor
+$\tfrac12$ is the double cover (Remark~\ref{rem:orientation}). The
+composition of the exact endpoint transporters around the
+\emph{closed decorated} chain is the identity
+(Proposition~\ref{prop:telescope}); the marker rotation shown is
+the holonomy of the projected $U(1)$ connection
+\eqref{eq:projection}, Proposition~\ref{prop:rayloop}.}
+\label{fig:holonomy}
+\end{figure}
+
+\subsection{The $4\pi$ periodicity as double-cover monodromy}
+
+Setting $\psi = -\varphi$ in Theorem~\ref{thm:unique} gives $g=-\one$:
+antipodal decorated spinors on $S^3$ are joined by the transporter
+$-\one$, whose induced Bloch rotation is trivial while the marker
+orientation is reversed. For a path obtained by lifting a
+\emph{physical one-parameter $SO(3)$ rotation} through angle
+$\Theta$ about a fixed axis $\hat{\mathbf n}$ ---
+$U(\Theta)=\exp(-i\tfrac\Theta2\,\hat{\mathbf n}\cdot\vs)$, so
+that $c_0=\cos(\Theta/2)$ --- the spin-$\tfrac12$ lift ends at
+$-\one$ at $\Theta=2\pi$, and a $4\pi$ physical rotation is
+required to return the decorated spinor to itself. The $4\pi$ statement concerns the lifted \emph{physical} rotation
+angle and does not disturb the $2\pi$ periodicity of the Hopf fiber
+coordinate $\gamma$: a $2\pi$ physical rotation induces the fiber
+phase $e^{i\pi}=-1$, and a $4\pi$ physical rotation the trivial
+phase $e^{2\pi i}=1$. This scoping
+matters: an arbitrary closed loop on the Bloch sphere is not
+equivalent to a $2\pi$ physical rotation and may subtend any solid
+angle, with its own projected phase per
+Proposition~\ref{prop:rayloop}. The sign that the unoriented Bloch
+picture discards (Remark~\ref{rem:orientation}) is thus the
+double-cover monodromy of $SU(2)\to SO(3)$ (identifying
+$SU(2)\simeq S^3$; the double-valued representations of the rotation
+group are classical \cite{Wigner1959}) --- path lifting, not
+connection holonomy, which
+after Proposition~\ref{prop:telescope} belongs only to the
+projected $U(1)$ bundle, and distinct from the Berry holonomy of a
+general closed ray-space loop --- rendered visible by the marker
+evolution.
+
+\section{The Lorentzian case: obstruction and resolution}
+\label{sec:lorentz}
+
+We now replace $\SU$ by $\SL$, the double cover of the proper
+orthochronous Lorentz group $SO^+(1,3)$. Conventions follow Penrose
+and Rindler \cite{PenroseRindler1984}: undotted spinor indices
+$A,B,\dots$ are raised and lowered with the antisymmetric
+$\epsilon_{AB}$ ($\epsilon_{01}=1$), the symplectic bracket is
+$\sip{\alpha}{\beta} := \epsilon_{AB}\,\alpha^A\beta^B$, and complex
+conjugation maps undotted to dotted indices.
+
+\subsection{Dimension bookkeeping}
+
+\begin{lemma}[Dimension-counting lemma]
+\label{lem:counting}
+Let a Lie group $G$ act on a space of endpoint data, let a transport
+condition impose $E$ real equations, and let $I$ be the number of
+real invariants of the action that the two endpoints must share for
+solvability. Let $\alpha_x:G\to X$, $\alpha_x(g)=g\cdot x$, be the orbit map. At a
+regular point, orbit--stabilizer gives
+$\dim\mathrm{Stab}_x=\dim G-\operatorname{rank}(d\alpha_x)$. If, in
+the transport problem at hand, the endpoint constraints are
+independent and locally identify the orbit, so that
+$\operatorname{rank}(d\alpha_x)=E-I$ with constant rank, then
+$\dim\mathrm{Stab}_x=\dim G-(E-I)$, and
+\begin{equation}
+E - I = \dim G
+\end{equation}
+is exactly the count required for a \emph{zero-dimensional}
+stabilizer. It is not by itself a uniqueness criterion: exact
+determination requires the stronger condition
+$\mathrm{Stab}=\{e\}$, since a discrete stabilizer may still be a
+non-trivial finite group. We verify that stronger condition
+explicitly, case by case, by the orbit--stabilizer computations
+below.
+For $\SU$ with one decorated spinor per end: $E=4$, the invariant is
+the norm ($I=1$), and $4-1=3=\dim\SU$. For $\SL$ with one spinor per
+end: $E=4$, but the action on $\C^2\setminus\{0\}$ is transitive, so
+$I=0$ and $4-0=4<6=\dim\SL$: underdetermined by two. For $\SL$ with a
+normalized spin frame per end: $E=8$, the invariant is the complex
+bracket ($I=2$), and $8-2=6=\dim\SL$.
+\end{lemma}
+
+\subsection{The null-rotation obstruction}
+
+\begin{theorem}[No-go for single spinors]
+\label{thm:nogo}
+The stabilizer in $\SL$ of a nonzero spinor $o^A$ is the two-real-
+parameter abelian subgroup of null rotations; in a basis with
+$o=(1,0)^T$,
+\begin{equation}
+N_b = \begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix},
+\qquad b\in\C .
+\end{equation}
+Consequently two decorated spinors, one per endpoint, determine the
+Lorentz transporter only up to a null rotation. The ambiguity is not
+resolved by the flag decoration: $N_b$ preserves $o$ exactly, hence
+preserves both the flagpole $o^A\bar o^{A'}$ and the flag plane.
+\end{theorem}
+
+\begin{proof}
+$g\,o=o$ requires eigenvalue $1$ with eigenvector $o$; with
+$\det g=1$ the second eigenvalue is $1$, and $g$ is either the
+identity or a nontrivial Jordan block --- upper triangular with unit
+diagonal in the adapted basis. The flag statement is immediate since
+$N_b$ fixes $o$ itself, not merely its ray.
+\end{proof}
+
+\subsection{Spin frames and the transporter formula}
+
+\begin{definition}
+A \emph{spin frame} (dyad) at an endpoint is a pair $(o,\iota)$ of
+spinors with $\sip{o}{\iota}=1$. This is $8-2=6$ real degrees of
+freedom. The normalization does not fix $\iota$ given $o$: the
+residual freedom $\iota\mapsto\iota+c\,o$, $c\in\C$, is precisely a
+null rotation --- the ambiguity of Theorem~\ref{thm:nogo} converted
+into explicit frame data.
+\end{definition}
+
+\begin{theorem}[Transporter from spin frames]
+\label{thm:dyadtransporter}
+$\SL$ acts simply transitively on normalized spin frames. Given
+frames $(o,\iota)$ and $(o',\iota')$ at the two endpoints, the unique
+transporter is
+\begin{equation}
+g \;=\; -\,o'\,\sip{\iota}{\;\cdot\;}
+\;+\; \iota'\,\sip{o}{\;\cdot\;} ,
+\label{eq:dyadg}
+\end{equation}
+i.e.\ $g(o)=o'$, $g(\iota)=\iota'$, $\det g=1$. Solvability for
+general (unnormalized) frame pairs requires the bracket matching
+$\sip{o}{\iota}=\sip{o'}{\iota'}$, in accordance with
+Lemma~\ref{lem:counting}.
+\end{theorem}
+
+\begin{proof}
+Transitivity: any two normalized frames are bases related by a unique
+element of $GL(2,\C)$; the determinant equals the ratio of brackets,
+hence is $1$. Freeness: an element fixing a basis is the identity.
+The formula \eqref{eq:dyadg} is checked directly:
+$g(o) = -o'\sip{\iota}{o} + \iota'\sip{o}{o} = o'$ since
+$\sip{\iota}{o}=-1$, and similarly $g(\iota)=\iota'$.
+\end{proof}
+
+\begin{remark}[Why $\SU$ got away with one spinor]
+\label{rem:hiddenframe}
+$\SU$ preserves both the symplectic form and the Hermitian metric on
+$\C^2$; the conjugation \eqref{eq:conjugate} is therefore equivariant,
+$(g\xi)^c = g\,\xi^c$, and every decorated spinor carries the
+canonical partner $\xi^c$: the frame was always present, hidden by
+unitarity. For $g\in\SL$ one has instead
+$(g\xi)^c = (g^\dagger)^{-1}\xi^c$, and
+\begin{equation}
+(g^\dagger)^{-1} \neq g \quad\text{outside }\SU .
+\label{eq:rootcause}
+\end{equation}
+No canonical partner exists; the second frame spinor is irreducible
+input. Equation \eqref{eq:rootcause} explains why a single Lorentzian
+spinor no longer supplies the canonical co-moving partner available
+in the unitary case (Theorem~\ref{thm:nogo}), and why $C$ intertwines
+the defining action with the Hermitian-inverse representation rather
+than commuting with it (Theorem~\ref{thm:reversal}). The no-go of
+Theorem~\ref{thm:chord} has a different immediate cause: $\SL$ covers
+$SO^+(1,3)$, which preserves time orientation, and that conclusion
+would stand even if \eqref{eq:rootcause} were never written.
+Proposition~\ref{prop:nosqrt} is likewise an independent
+parabolic/Jordan obstruction. These are related manifestations of
+Lorentzian non-unitary geometry, but they are not logical
+consequences of a single matrix identity.
+\end{remark}
+
+\subsection{Time orientation and reversal}
+
+\begin{proposition}[Future-pointing flagpoles]
+\label{prop:future}
+For every nonzero spinor $\psi$, the flagpole
+$u^{AA'}=\psi^A\bar\psi^{A'}$ is null and future-pointing:
+$u^0 = |\psi_1|^2+|\psi_2|^2 > 0$. Undotted spinor space decorates
+the future null cone only; past-null vectors require an explicit
+sign. Time orientation is thus presupposed by the calculus, not
+added to it.
+\end{proposition}
+
+\begin{theorem}[No internal chord reversal]
+\label{thm:chord}
+Let $\Delta x$ be future timelike. No $\Lambda\in SO^+(1,3)$
+satisfies $\Lambda\,\Delta x = -\Delta x$.
+\end{theorem}
+
+\begin{proof}
+In the rest frame $\Delta x=(\tau,\mathbf{0})$, the condition forces
+$\Lambda^0{}_0=-1$, contradicting orthochronicity
+($\Lambda^0{}_0\geq1$).
+\end{proof}
+
+In $\R^3$, chord reversal $\mathbf{v}\mapsto-\mathbf{v}$ is a
+rotation --- internal to the group; the parametrized-chord picture of
+Section~\ref{sec:transporter} may be traversed in either direction at
+no structural cost. Theorem~\ref{thm:chord} shows this fails in
+$3{+}1$: reversing the base chord requires the antichronous component,
+which $\SL$ does not cover.
+
+\begin{theorem}[Antilinearity of reversal]
+\label{thm:reversal}
+The conjugation map $C:\psi\mapsto\epsilon\bar\psi$ is antilinear
+and intertwines the defining representation with its
+Hermitian-inverse: $C\,g=(g^\dagger)^{-1}C$ for all $g\in\SL$. On the
+unitary subgroup, where \eqref{eq:rootcause} degenerates to
+$(g^\dagger)^{-1}=g$, so the canonical conjugate partner is
+$\SU$-equivariant and stays within the defining representation
+($C$ itself remaining antilinear). On $\SL$ proper, $C$ is antilinear
+relative to the chosen Hermitian structure, and on null flagpoles it
+exchanges the two \emph{antipodal celestial directions while
+preserving future orientation}: with $u^\mu(\psi)=\psi^\dagger
+\bar\sigma^\mu\psi$ one has, for $\psi=e_1$,
+$u(\psi)=(1,0,0,-1)$ and $u(C\psi)=(1,0,0,+1)$, both future
+pointing. This must not be identified with the spacetime chord
+reversal $x^\mu\mapsto-x^\mu$ of Theorem~\ref{thm:chord}, which
+reverses time orientation and therefore lies outside
+$SO^+(1,3)$: $u(C\psi)\neq-u(\psi)$. The two statements are
+independent --- an antilinear conjugation internal to future-null
+spinor geometry, and a no-go theorem for reversing a future timelike
+chord.
+\end{theorem}
+
+\begin{proof}
+$Cg\psi=\epsilon\bar g\bar\psi
+=(\epsilon\bar g\epsilon^{-1})\epsilon\bar\psi
+=(\bar g^{\,T})^{-1}C\psi=(g^\dagger)^{-1}C\psi$,
+using $\epsilon A\epsilon^{-1}=(A^{T})^{-1}$ for $\det A=1$ applied
+to $A=\bar g$. The remaining statements follow from
+\eqref{eq:rootcause} and Theorem~\ref{thm:chord}.
+\end{proof}
+
+\subsection{What the frame bookkeeps: the two null legs}
+
+Adapting the frame to a timelike chord $\Delta x$, the Newman--Penrose
+null tetrad
+\begin{equation}
+l = o\bar o,\quad n = \iota\bar\iota,\quad
+m = o\bar\iota,\quad \bar m = \iota\bar o
+\end{equation}
+decomposes $\Delta x = \lambda\,l + \mu\,n$ with $\lambda,\mu>0$:
+every timelike segment is a sum of two \emph{future}-null legs, and
+the spin frame is the spinorial lift of this light-cone
+decomposition. (We reserve ``square root'' for the literal algebraic
+sense used in Proposition~\ref{prop:nosqrt}.)
+The frame swap $(o,\iota)\mapsto(\iota,-o)$ --- the GHP prime
+operation \cite{GHP1973} --- exchanges the legs while preserving both
+future orientations, and $m$ carries the transverse orientation
+phase. From the null tetrad one recovers a real orthonormal
+\emph{oriented} Minkowski tetrad,
+\begin{equation}
+t=\tfrac12(l+n),\quad x=\operatorname{Re}m,\quad
+y=-\operatorname{Im}m,\quad z=\tfrac12(l-n),
+\label{eq:tetrad}
+\end{equation}
+with Gram matrix exactly $\eta$ and determinant $+1$ in these
+conventions, and the assignment is two-to-one:
+$(o,\iota)$ and $(-o,-\iota)$ yield the same tetrad. A spin frame
+is therefore precisely the spinorial lift of an oriented,
+time-oriented vierbein --- the simultaneous sign change
+$(o,\iota)\mapsto(-o,-\iota)$ being the two-to-one spin-lift
+ambiguity that the tetrad forgets --- and the degree-of-freedom count closes:
+$8-2=6=\dim SO(1,3)$, the local frame freedom. The requirement,
+derived here from transporter kinematics, of a spin frame at each
+endpoint is thus the pointwise form of the classical fact that
+spinor fields require a lift of the oriented orthonormal-frame
+bundle to a spin structure, expressed locally through spin frames
+(vierbeins) rather than through the metric alone
+\cite{Weyl1929,FockIvanenko1929}. Globally the
+statement must be made bundle-theoretically: local spin frames are
+local sections of a \emph{spin structure}, that is, of a principal
+$\mathrm{Spin}^+(1,3)$ bundle equivariantly double-covering the
+oriented, time-oriented orthonormal frame bundle. Existence of that
+lift is obstructed by the second Stiefel--Whitney class
+\cite{LawsonMichelsohn1989,Nakahara2003}; a single
+\emph{global} smooth spin frame is the strictly stronger condition
+of a global section, i.e.\ a trivialization, which a non-trivial
+spin structure need not admit.
+The two frame spinors are thus not ``start and end,'' nor
+``past and future'': they are the two null edges of the wedge in
+which the chord lies. In these conventions the bracket is the square
+root of the leg product,
+\begin{equation}
+l\cdot n = 2\,|\sip{o}{\iota}|^2 ,
+\label{eq:bracketflag}
+\end{equation}
+both sides being $\SL$-invariant. (The factor $2$ is a normalization
+crossing, not a result: it records that the flagpoles are built here
+from the index-free bracket $\sip{o}{\iota}$ with the null tetrad
+normalized to $l\cdot n=2$, whereas component conventions in which
+the tetrad carries a factor $1/\sqrt2$ --- as in much of the
+general-relativity literature following
+\cite{PenroseRindler1984,GHP1973} --- give $l\cdot n=1$. Readers
+transferring formulas between the two should track this factor; all
+statements below involving ratios, vanishing, or signs of the
+bracket are normalization-independent.)
+On the celestial sphere $\C P^1$, on which
+$\SL$ acts by M\"obius transformations, a frame marks two distinct
+points (the flagpoles; distinctness is forced by
+$\sip{o}{\iota}=1$) with decorations, and the transporter is the
+unique decorated M\"obius map carrying one pair to the other. The
+celestial sphere is, physically, the sphere of null directions at
+the endpoint --- a wavefront --- so the constructions of this
+subsection and the next admit a literal wavefront rendering: a
+frame decorates two points of the sky, and the residual flows of
+the next subsection are aberration and rotation of the sky.
+
+\subsection{The complexified pencil and the holomorphic angle law}
+\label{sec:complexpencil}
+
+We now answer, for the Lorentzian case, the question resolved for
+$\SU$ by Corollary~\ref{cor:ray} and Lemma~\ref{lem:pencil}: what
+family of transporters survives when the endpoint data are reduced
+from decorated frames to partial data --- here, the decorations are
+stripped away while the \emph{ordering} of the two flagpole
+\emph{rays} (sky-points) at each end is retained?
+
+\begin{proposition}[Ray-pair reduction: the $\C^\times$ pencil]
+\label{prop:cpencil}
+Let $(o,\iota)$ be a normalized spin frame and define
+\begin{equation}
+K := -\,o\,\sip{\iota}{\;\cdot\;} - \iota\,\sip{o}{\;\cdot\;},
+\qquad
+K o = o,\quad K\iota = -\iota,\quad K^2=\one,\quad
+\operatorname{tr}K=0 .
+\label{eq:Kdef}
+\end{equation}
+The stabilizer in $\SL$ of the ordered pair of distinct celestial
+points $([o],[\iota])$ is the one-complex-parameter group
+\begin{equation}
+D_w := \cosh(w/2)\,\one + \sinh(w/2)\,K,
+\qquad w\in\C \;(\mathrm{mod}\;4\pi i),
+\qquad D_{w+2\pi i}=-D_w ,
+\label{eq:Dw}
+\end{equation}
+isomorphic to $\C^\times$ via $\lambda=e^{w/2}$. Consequently the
+transporters matching the sky-point pairs $([o],[\iota])\mapsto
+([o'],[\iota'])$ form exactly the family $g_w = g_0 D_w$, with $g_0$
+the frame transporter \eqref{eq:dyadg}. The decomposition
+$w=\sigma+i\theta$ is the screw decomposition: $\theta$ is a
+rotation about, and $\sigma$ a boost (aberration flow) along, the
+invariant axis determined by the two sky-points; the elliptic slice
+$\sigma=0$ is the Lorentzian image of the Euclidean $U(1)$ pencil.
+\end{proposition}
+
+\begin{proof}
+$K$ is the involution with eigenbasis $(o,\iota)$ and eigenvalues
+$(+1,-1)$; its properties in \eqref{eq:Kdef} follow from the frame
+expansion $x = -\sip{\iota}{x}\,o + \sip{o}{x}\,\iota$. An element
+$h\in\SL$ fixes both rays iff $h o=\alpha o$, $h\iota=\beta\iota$;
+$\det h = \alpha\beta = 1$ forces $\beta=\alpha^{-1}$, and
+$\alpha = e^{w/2}$ gives \eqref{eq:Dw}. Simple transitivity on
+frames (Theorem~\ref{thm:dyadtransporter}) converts the stabilizer
+into the coset family $g_0 D_w$. The counting agrees with
+Lemma~\ref{lem:counting}: matching two sky-points per end imposes
+$E=4$ real conditions with no invariant ($\SL$ is $2$-transitive on
+$\C P^1$, so $I=0$), leaving $6-4=2$ residual parameters.
+\end{proof}
+
+\begin{theorem}[Holomorphic angle law]
+\label{thm:holo}
+Along the pencil $g_w=g_0D_w$,
+\begin{equation}
+\tfrac12\operatorname{tr}g_w
+= A\cosh(w/2) + B\sinh(w/2),
+\qquad
+A = \tfrac12\bigl(\sip{o}{\iota'}-\sip{\iota}{o'}\bigr),
+\quad
+B = -\tfrac12\bigl(\sip{o}{\iota'}+\sip{\iota}{o'}\bigr),
+\label{eq:hololaw}
+\end{equation}
+holomorphically in $w$. For $(\operatorname{tr}g)^2\neq4$ the trace
+determines the (semisimple) conjugacy class, and there
+\eqref{eq:hololaw} is the complete rotation-boost angle law of the
+family, with coefficients given by the cross-end frame brackets. At
+$\operatorname{tr}g=\pm2$ the trace alone does \emph{not} determine
+the class: $\one$ and a nontrivial $N_b$ share
+$\operatorname{tr}=2$, and $-\one$ and $-N_b$ share
+$\operatorname{tr}=-2$, while the central and parabolic Jordan types
+are not conjugate. \eqref{eq:hololaw} remains the exact
+complex-angle law everywhere; only its reading as a complete
+conjugacy classifier is restricted to the generic locus. This
+exceptional datum is exactly what
+Proposition~\ref{prop:nosqrt} exploits.
+\end{theorem}
+
+\begin{proof}
+The trace of a rank-one operator $u\,\sip{v}{\cdot}$ is $\sip{v}{u}$.
+From \eqref{eq:dyadg},
+$\operatorname{tr}g_0 = \sip{o}{\iota'}-\sip{\iota}{o'} = 2A$.
+Applying $g_0$ after $K$ and using $g_0o=o'$, $g_0\iota=\iota'$
+gives $g_0K = -\,o'\sip{\iota}{\cdot}-\iota'\sip{o}{\cdot}$, whence
+$\operatorname{tr}(g_0K) = -\sip{\iota}{o'}-\sip{o}{\iota'} = 2B$.
+Linearity of the trace over \eqref{eq:Dw} gives \eqref{eq:hololaw}.
+\end{proof}
+
+\begin{corollary}[Euclidean reduction: the elliptic slice]
+\label{cor:elliptic}
+For $\SU$ data, take the hidden frames of
+Remark~\ref{rem:hiddenframe} in normalized form,
+$(o,\iota)=(\varphi,-\varphi^c)$ and $(o',\iota')=(\psi,-\psi^c)$.
+Then $K = \aB\cdot\vs$, the frame transporter \eqref{eq:dyadg}
+coincides with the transporter of Theorem~\ref{thm:unique},
+$D_{2i\beta} = e^{i\beta\,\aB\cdot\vs}$ reproduces the $U(1)$ family
+\eqref{eq:u1family}, and, since
+$\sip{\varphi}{\psi^c}=-\overline{s}$ and
+$\sip{\varphi^c}{\psi}=s$ for $s=\ip{\varphi}{\psi}$
+(both by $\epsilon^{T}\epsilon=\one$), the coefficients of
+Theorem~\ref{thm:holo} specialize to
+\begin{equation}
+A = \operatorname{Re}s,
+\qquad
+B = i\operatorname{Im}s,
+\qquad
+\tfrac12\operatorname{tr}g_{2i\beta}
+= \operatorname{Re}\bigl(e^{i\beta}s\bigr),
+\end{equation}
+which for Pancharatnam pairs ($s\in\R_{>0}$) is the angle
+law of Proposition~\ref{prop:tilt},
+$\cos(\Theta_\beta/2)=\cos(\Theta_{ab}/2)\cos\beta$. The Euclidean
+pencil of Section~\ref{sec:transporter} is thus the real (elliptic)
+circle of the holomorphic pencil; the Lorentzian theory sees the
+whole $\C^\times$.
+\end{corollary}
+
+\begin{remark}[Parabolic degeneration as merged sky-points]
+\label{rem:merged}
+The pencil \eqref{eq:Dw} exists iff the two sky-points are distinct.
+As they merge, the normalization $\sip{o}{\iota}=1$ forces the frame
+--- and $K$ --- to diverge. In the affine chart $o=e_1$,
+$\iota_{\rm raw}=e_1+\epsilon\,e_2$, with
+$\iota=\iota_{\rm raw}/\sip{o}{\iota_{\rm raw}}$ and the standard
+Frobenius norm, the normalized generator has exactly
+$\|K\|_F=\sqrt{2+4/|\epsilon|^2}\sim 2/|\epsilon|$. Neither
+$\|\cdot\|_F$ nor the affine coordinate $\epsilon$ is
+$\SL$-invariant, so this is a \emph{coordinate diagnostic} rather
+than an intrinsic scalar; the invariant content is that normalizing a
+pair whose bracket tends to zero makes the pencil generator singular,
+at rate $O(|\sip{o}{\iota_{\rm raw}}|^{-1})$ in a fixed regular
+gauge. In that sense $K$ is an
+intrinsically ill-conditioned coordinate near the merged-ray locus
+--- any numerical use of the pencil there requires either a
+thresholded parabolic representation or reformulation in
+merger-regular variables; this is a conditioning property of the
+normalization, not an error amplification of the underlying
+geometry. The stabilizer structure must be stated carefully, since
+three different groups are in play. For two \emph{distinct} ordered
+sky rays the common stabilizer is the semisimple torus $\C^\times$.
+When the rays merge, the stabilizer of the single remaining ray is
+\emph{larger}, not smaller: it is the Borel subgroup
+\begin{equation}
+\operatorname{Stab}([o])
+=\Big\{\begin{pmatrix}\lambda&b\\0&\lambda^{-1}\end{pmatrix}
+:\lambda\in\C^\times,\ b\in\C\Big\}
+\;\simeq\;\C^\times\ltimes\C .
+\label{eq:borel}
+\end{equation}
+The unipotent group $N_b\simeq\C$ of null rotations is its subgroup
+$\lambda=1$, and is the stabilizer of the \emph{decorated spinor}
+fixed exactly (Theorem~\ref{thm:nogo}); it also arises as the
+parabolic limit of suitably rescaled members of the distinct-ray
+pencil as the two fixed points coalesce. The parabolic class thus
+acquires a geometric face through that limit --- it is not the
+stabilizer of the merged ray. The three obstructions of this section
+--- single-spinor nonuniqueness (Theorem~\ref{thm:nogo}), the frame's
+residual freedom, and the failure of square roots
+(Proposition~\ref{prop:nosqrt}) --- share the same unipotent
+subgroup $N_b$ rather than the same domain of occurrence: the
+single-spinor ambiguity is present whenever only one exact spinor is
+supplied, not only at coalescence. We regard this as a structural
+statement made
+three times.
+\end{remark}
+
+The chord-and-hinged-pencil geometry of
+Section~\ref{sec:transporter} therefore continues to the Lorentzian
+case as follows: the hinge line becomes the invariant axis spanned
+by the two sky-points (equivalently, the timelike $2$-plane of $l$
+and $n$); the $U(1)$ hinge parameter complexifies to the screw
+parameter $w$; and the angle law analytically continues to
+\eqref{eq:hololaw}. What does \emph{not} yet continue is the metric
+tilt law \eqref{eq:tiltlaw}, whose Euclidean derivation used the
+round metric on $S^2$; its conformally invariant Lorentzian
+analogue, if one exists, remains open.
+
+\subsection{Obstruction to midpoint factorization}
+
+\begin{proposition}[Failure of square roots in $\SL$]
+\label{prop:nosqrt}
+The midpoint factorization of Proposition~\ref{prop:midpoint} fails
+in $\SL$: elements of the form $-N_b$ with $b\neq0$ admit no square
+root in $\SL$.
+\end{proposition}
+
+\begin{proof}
+If $h^2=-N_b$ then $h$ has eigenvalues $\pm i$ (squaring to the
+eigenvalues $-1,-1$ with $\det h =1$), hence distinct eigenvalues,
+hence $h$ is diagonalizable --- but then $h^2$ is diagonalizable,
+while $-N_b$ with $b\neq0$ is not.
+\end{proof}
+
+The obstruction is invisible at the level of celestial M\"obius
+geometry alone, and it is important not to attribute it to the
+merged sky-point by itself. A nontrivial parabolic element is one
+whose two sky-points have merged (Remark~\ref{rem:merged}), but the
+\emph{positive} unipotent lift has the parabolic square root with
+the same single fixed point,
+\begin{equation}
+N_{b/2}^{\,2}=N_b ,
+\end{equation}
+and $N_b$ and $-N_b$ induce the \emph{same} M\"obius transformation
+of the celestial sphere. What fails for $-N_b$ is therefore not the
+square-root interpolation of a one-fixed-point M\"obius map but its
+lift with the nontrivial central sign to $\SL$: algebraically, the
+incompatibility between the Jordan block at eigenvalue $-1$ and the
+determinant-one square-root eigenvalues $\pm i$. The exceptional
+locus thus records both the parabolic degeneration and the
+$\mathbb Z_2$ central lift --- spinorial data erased by
+projectivization, in keeping with the theme of this paper --- and
+the collapse of the wedge on the light cone (a statement about
+sky-points) is a related but distinct phenomenon.
+
+\begin{sloppypar}
+Algebraic midpoint (square-root) interpolation of transporters --- no
+metric or exponential-geodesic structure on $\SL$ is invoked here ---
+therefore meets an
+\emph{exceptional parabolic locus} in the Lorentzian case, the set
+of $(-1)\times$(parabolic) elements, which is positive-dimensional
+but of positive codimension in $\SL$ --- $\operatorname{tr}g=-2$ is
+one complex, hence two real, conditions. A generic unconstrained real
+one-parameter path therefore \emph{avoids} it. In a constrained
+family for which the exceptional condition is forced, intersections
+may be isolated in the family parameter; ambient transversality is
+not available to a one-real-dimensional path against a
+real-codimension-two locus (a two-real-dimensional family meets it
+transversally in isolated points). We note that the unipotent (null-rotation) class enters three
+independent constructions in this section --- the stabilizer $N_b$
+of a single spinor, the residual freedom $\iota\mapsto\iota+c\,o$ of
+a frame leg, and the midpoint failure at $-N_b$ --- through the same
+Jordan geometry; they are related, but they are not the same
+obstruction, and only the last is sensitive to the central sign.
+\end{sloppypar}
+
+\section{Spinor fields, integrals, and the classical invariants}
+\label{sec:fields}
+
+The constructions so far concern a single pair of endpoints. We now
+distribute the endpoint data over a base manifold --- a spinor
+\emph{field} --- and show that (i) projected Berry-connection
+integrals along sampled ray paths are recovered as continuum limits
+of gauge-invariant Pancharatnam overlap products --- \emph{not} of
+the exact transporter chains, which telescope by
+Proposition~\ref{prop:telescope} --- and (ii) the classical
+spinorial
+invariants (scalar, pseudoscalar, vector, axial vector, tensor) are
+pointwise geometric readouts of the frame structure of
+Section~\ref{sec:lorentz}, subject to the degeneracies recorded at
+the rank-one locus below.
+
+\subsection{Fields as decorated congruences; integrals as chains}
+
+A spinor field is a section of the spinor bundle; locally, after
+choosing a spin frame, it is represented by a $\C^2$-valued
+function $x\mapsto\psi(x)$. Theorem~\ref{thm:unique} is a statement
+about \emph{unit} decorated spinors --- no $SU(2)$ map relates
+spinors of unequal norm --- so, away from its zeros, factor the field
+as
+$\psi(x)=\rho(x)\hat\psi(x)$ with $\|\hat\psi\|=1$ on the
+nowhere-zero set; the transporters and the induced connection
+\eqref{eq:connection} act on $\hat\psi$, and the zeros of $\rho$,
+where no direction is defined, are excluded from the transport and
+treated as defects below. Along a sampled closed ray path, the
+projected connection integral
+is recovered in the continuum limit from the phase of the cyclic
+overlap product:
+
+\begin{lemma}[Spherical strip bound]
+\label{lem:strip}
+Let $\gamma$ be a closed $C^2$ regular curve on $S^2$ parametrized
+by arc length, with geodesic curvature bounded by $\kappa$. Put
+$h_0:=1/(2(1+\kappa))$ and $C:=\pi(1+\kappa)$. For every subarc of
+length $h\le h_0$, the oriented area $\Delta\Omega$ of the $2$-chain
+bounded by the subarc followed by the reversed minimizing geodesic
+chord joining its endpoints satisfies $|\Delta\Omega|\le C h^{3}$.
+\end{lemma}
+
+\begin{proof}
+Write the subarc as $\gamma(s)$, $0\le s\le h$, with $p:=\gamma(0)$
+and $q:=\gamma(h)$. A unit-speed curve on the unit sphere has
+$\gamma''=-\gamma+\kappa_g\,(\gamma\times\gamma')$ as a curve in
+$\R^3$, so $|\gamma''|\le1+\kappa$, and Taylor's theorem with integral
+remainder gives
+\begin{equation}
+\gamma(s)=p+s\,\gamma'(0)+r(s),\qquad
+|r(s)|\le\tfrac12(1+\kappa)\,s^2 .
+\label{eq:striptaylor}
+\end{equation}
+For $h\le h_0$ this yields $|q-p|\ge h-\tfrac12(1+\kappa)h^2\ge
+\tfrac34h>0$ and $|q-p|\le h<2$, so $p$ and $q$ are distinct and not
+antipodal, and the minimizing chord $\sigma$ is the short arc of the
+great circle in the plane $\Pi$ spanned by $p$ and $q$. Let $\nu$ be a
+unit normal of $\Pi$ and $e_2$ the unit vector of $\Pi$ orthogonal to
+$p$ on the side of $q$. Every $x$ in the open hemisphere $x\cdot p>0$
+with $|x\cdot\nu|<1$ has a unique representation
+$x=\cos v\,(\cos u\,p+\sin u\,e_2)+\sin v\,\nu$ with
+$u\in(-\tfrac\pi2,\tfrac\pi2)$ the longitude along the great circle
+of $\sigma$, on the branch containing the short chord, and
+$v\in(-\tfrac\pi2,\tfrac\pi2)$ the signed distance from that great
+circle; the chord is
+$\{v=0,\ 0\le u\le u_q\}$ with $u_q\le h$, the area form is $\cos v\,
+du\wedge dv$, and $\partial_u x=\cos v\,e_u$ with
+$e_u:=-\sin u\,p+\cos u\,e_2$, $\partial_v x\perp e_u$. Since
+$p\cdot\nu=q\cdot\nu=0$, dotting \eqref{eq:striptaylor} at $s=h$ with
+$\nu$ gives $h\,|\gamma'(0)\cdot\nu|\le\tfrac12(1+\kappa)h^2$, hence
+for $0\le s\le h$
+\begin{equation}
+|\gamma(s)\cdot\nu|\le s\,|\gamma'(0)\cdot\nu|+|r(s)|
+\le(1+\kappa)h^2\le\tfrac14,
+\qquad
+|v(s)|=\big|\arcsin\big(\gamma(s)\cdot\nu\big)\big|
+\le\tfrac{\pi}{2}(1+\kappa)h^2\le\tfrac{\pi}{8},
+\label{eq:striplat}
+\end{equation}
+using $\arcsin x\le\tfrac\pi2 x$ on $[0,1]$; moreover
+$\gamma(s)\cdot p=1-\tfrac12|\gamma(s)-p|^2\ge1-\tfrac12h^2>0$, so
+$|u(s)|<\tfrac\pi2$. The closed curve (subarc followed by the reversed
+chord) therefore lies in the coordinate rectangle
+$R=\{|u|<\tfrac\pi2,\ |v|\le\tfrac\pi8\}$, which is simply connected
+and on which $\cos v>\tfrac12$. On $R$ the $1$-form
+$\alpha:=\sin v\,du$ satisfies $d\alpha=\pm\cos v\,du\wedge dv$ (the
+sign is that of the orientation and is immaterial below), so by
+Stokes' theorem the oriented area of the $2$-chain bounded by the
+closed curve is $\Delta\Omega=\pm\oint\alpha$. On the chord $v\equiv0$,
+so only the subarc contributes, and since $|\gamma'|=1$ gives
+$|u'(s)|=|\gamma'(s)\cdot e_u|/\cos v(s)\le1/\cos v(s)<2$,
+\begin{equation}
+|\Delta\Omega|=\Big|\int_0^h\sin v(s)\,u'(s)\,ds\Big|
+\le\int_0^h|v(s)|\,|u'(s)|\,ds
+\le 2h\cdot\tfrac{\pi}{2}(1+\kappa)h^2=\pi(1+\kappa)\,h^3
+\end{equation}
+by \eqref{eq:striplat}.
+No monotonicity of $u(s)$, and no comparison of tangent vectors
+transported along different curves, is used; if the subarc crosses
+its chord the chain is signed and the bound applies to its total
+oriented area.
+\end{proof}
+
+\begin{proposition}[Pancharatnam overlap chains converge to Berry holonomy]
+\label{prop:chain}
+Let $\Gamma$ be a closed ray loop that is $C^2$ and \emph{regular}
+(an immersion), parametrized by ray-space arc length, of total
+length $L$ and geodesic curvature bounded by $\kappa$. Let $\Omega$
+denote the oriented flux of $d\Omega=\sin\vartheta\,d\vartheta\wedge
+d\phi$ through any $2$-chain on $S^2$ bounded by the Bloch image of
+$\Gamma$, in the orientation convention of
+Proposition~\ref{prop:rayloop} (north cap positive, counterclockwise
+traversal as seen from the outward normal); $\Omega$ is defined
+modulo $4\pi$, so $e^{i\Omega/2}$ is well defined, and for a simple
+loop $\Omega$ is the enclosed solid angle. Sample $\Gamma$ at $N$
+points with maximal ray-space step $h_{\max}\le h_0$
+(Lemma~\ref{lem:strip}), with nonvanishing adjacent overlaps, and let
+$B_N:=\prod_{k}\ip{\psi_k}{\psi_{k+1}}$ for any representatives
+$\psi_k$ of the sampled rays, indexed cyclically. Then
+\begin{equation}
+\operatorname{dist}_{S^1}\!\big(B_N/|B_N|,\;e^{i\Omega/2}\big)
+\;\le\;\tfrac12\,C\,L\,h_{\max}^{2},
+\label{eq:ratebound}
+\end{equation}
+with $C$ the constant of Lemma~\ref{lem:strip}; in particular the
+error is $O(N^{-2})$ whenever $h_{\max}=O(N^{-1})$, with no lower
+comparability condition on the steps. The exact relation between the
+cyclic overlap product and the geodesic-polygon flux on which this
+rests is classical \cite{MukundaSimon1993,RabeiEtAl1999}; only the
+rate estimate \eqref{eq:ratebound} is added here. This is the \emph{inverse} of the in-phase open-lift phase
+$\Phi_{\rm lift}=-\tfrac12\Omega$ of
+Proposition~\ref{prop:rayloop}, by the identity
+\eqref{eq:inverseidentity}; the two propositions describe the same
+loop from the two sides of that identity. The chain is insensitive
+to section discontinuities
+(including the double-cover sign $\psi\to-\psi$), since only the
+argument of the product --- not any individual phase --- enters.
+\end{proposition}
+
+\begin{proof}
+For adjacent non-orthogonal rays the phase of $\ip{\psi_k}{\psi_{k+1}}$
+is the Pancharatnam phase of the short geodesic arc joining them, so
+$\arg B_N$ equals $+\tfrac12$ the oriented flux $\Omega_N$ through
+the geodesic polygon inscribed in $\Gamma$ (modulo $2\pi$): this is
+the cyclic-overlap/Bargmann-invariant identity of
+\cite{MukundaSimon1993,RabeiEtAl1999}, in the sign convention of
+Proposition~\ref{prop:rayloop}, and no rate is involved in it. The
+polygon and $\Gamma$ bound, between them, the $N$ strips of
+Lemma~\ref{lem:strip} (the $k$-th bounded by the $k$-th arc and its
+chord), so $\Omega-\Omega_N\equiv\sum_k\Delta\Omega_k\pmod{4\pi}$ and
+\begin{equation}
+\Big|\sum_k\Delta\Omega_k\Big|\;\le\;C\sum_k h_k^{3}
+\;\le\;C\,h_{\max}^{2}\sum_k h_k\;=\;C\,L\,h_{\max}^{2},
+\end{equation}
+the middle inequality being the one that shows which mesh hypothesis
+does the work. Dividing by two gives \eqref{eq:ratebound}.
+\end{proof}
+
+\begin{remark}[Regularity is load-bearing]
+For a merely $C^2$ path the strip bound of Lemma~\ref{lem:strip} can
+fail at a stationary point, as the planar cusp $t\mapsto(t^2,t^3)$
+shows: the arc length over $[0,a]$ scales as $a^2$ while the
+deviation from the chord scales as $a^3$, i.e.\ as $h^{3/2}$ rather
+than $h^{2}$, and the $h^3$ strip estimate is lost.
+\end{remark}
+
+Two kinds of defect organize such integrals, and we state their
+roles in the setting actually used here rather than as a general
+localization theorem. We reserve $f=da_U$ throughout for the
+Berry-curvature two-form and write the ray map with a distinct
+symbol. Let $\nu:\Sigma\to S^2$ be the ray map on a closed oriented
+two-surface. We first fix the associated line of the Hopf $U(1)$
+bundle explicitly, then form the pullback $L:=\nu^*L_H$. Let $H\to\C P^1$ be the
+tautological Hopf line, whose unit-circle principal bundle is
+$S^3\to S^2$. With $a=\Im\ip{\psi}{d\psi}$ the connection form is
+$\mathcal A=\ip{\psi}{d\psi}=i\,a$, its curvature
+$\mathcal F=i\,da$, and with the unitary Chern--Weil convention
+$c_1=[\tfrac{i}{2\pi}\mathcal F]$,
+\begin{equation}
+c_1(H)=-\Big[\tfrac{1}{2\pi}\,da\Big],
+\qquad
+c_1(H)[S^2]=-1,
+\qquad
+c_1(H^*)[S^2]=+1,
+\label{eq:chernsign}
+\end{equation}
+for the orientation $d\Omega=\sin\vartheta\,d\vartheta\wedge d\phi$
+fixed above, since $\tfrac{1}{2\pi}\int_{S^2}da=+1$. For degree bookkeeping we henceforth use the dual line
+$L_H:=H^*$, whose connection and curvature are
+\begin{equation}
+\mathcal A_{L_H}=-i\,a,
+\qquad
+\mathcal F_{L_H}=-i\,da,
+\qquad\text{so}\qquad
+c_1(L_H)=\Big[\tfrac{1}{2\pi}\,da\Big],
+\quad
+c_1(L_H)[S^2]=+1,
+\label{eq:dualchern}
+\end{equation}
+and, for $L=\nu^*L_H$, naturality gives $c_1(L)=\nu^*c_1(L_H)$ with
+$\int_\Sigma c_1(L)=\deg\nu$ \cite{Chern1946,Nakahara2003}. The first Chern number of $L$ is
+then represented by the curvature integral, and equivalently by the
+winding of transition functions between overlapping local
+trivializations; for a generic \emph{global} section of $L$ with
+isolated zeros, the sum of their local indices equals this same
+Chern number. (A local section on a single trivializing patch does
+not by itself determine the global invariant, and a principal-bundle
+section, valued in $S^3$, never vanishes at all.) These zeros are
+distinct both from zeros of the physical spinor \emph{amplitude}
+and from zeros of the two-spinor \emph{bracket}: an amplitude zero
+can carry ordinary phase vorticity while its surrounding ray texture
+is completely trivial --- $\Psi=(z,0)^T$ winds in phase about
+$z=0$ while its ray sits at one Bloch point --- so a field zero by
+itself implies no Hopf--Chern charge. Conversely, a global
+smooth unit decorated lift $\hat\psi:\Sigma\to S^3$ lifting $\nu$ is a global
+section of the pulled-back Hopf \emph{principal} bundle and
+trivializes it, so a non-zero Chern number \emph{obstructs}
+such a global lift. No general identification between these zeros
+and the bracket-zero frame-degeneration locus of
+Remark~\ref{rem:merged} is asserted or used.
+
+\subsection{The Dirac frame}
+
+Fix the chiral basis $\gamma^0=\begin{pmatrix}0&\one\\\one&0
+\end{pmatrix}$, $\gamma^k=\begin{pmatrix}0&\sigma_k\\-\sigma_k&0
+\end{pmatrix}$, $\gamma^5=i\gamma^0\gamma^1\gamma^2\gamma^3
+=\mathrm{diag}(-\one,\one)$, which fix the Clifford signature
+$\{\gamma^\mu,\gamma^\nu\}=2\eta^{\mu\nu}$ with
+$\eta=\mathrm{diag}(+1,-1,-1,-1)$ --- every sign in
+\eqref{eq:fierz} below is sensitive to this choice --- and write a
+Dirac spinor as
+$\Psi=(\xi,\chi)$ with left- and right-handed Weyl components. Define
+the \emph{undotted partner} $\zeta$ of the right-handed component by
+\begin{equation}
+\chi = \zeta^c \equiv i\sigma_2\bar\zeta ,
+\label{eq:partner}
+\end{equation}
+so that, on the regular locus $\sip{\xi}{\zeta}\neq0$, a Dirac
+spinor defines an \emph{unnormalized spin frame} $(\xi,\zeta)$ in
+the sense of Section~\ref{sec:lorentz}; on the complementary locus
+$\sip{\xi}{\zeta}=0$ the pair is linearly dependent and is not a
+frame --- this is the rank-one degeneration analysed below.
+
+\begin{theorem}[Bracket identity]
+\label{thm:bracket}
+With $S:=\bar\Psi\Psi$ and $P:=\bar\Psi i\gamma^5\Psi$,
+\begin{equation}
+S + iP \;=\; 2\,\sip{\xi}{\zeta} .
+\label{eq:SP}
+\end{equation}
+Moreover both chiral flagpoles are computed by one and the same map:
+$l^\mu = \xi^\dagger\bar\sigma^\mu\xi$,
+$n^\mu = \zeta^\dagger\bar\sigma^\mu\zeta$ with
+$\bar\sigma^\mu=(\one,-\bm\sigma)$.
+\end{theorem}
+
+\begin{proof}
+With $\bar\Psi=\Psi^\dagger\gamma^0=(\chi^\dagger,\xi^\dagger)$ and
+$\gamma^5=\operatorname{diag}(-\one,\one)$,
+$S=\chi^\dagger\xi+\xi^\dagger\chi$ and
+$P=i(\xi^\dagger\chi-\chi^\dagger\xi)$, so
+$S+iP=2\,\chi^\dagger\xi$. By \eqref{eq:partner},
+$\chi^\dagger=(\epsilon\bar\zeta)^\dagger=\zeta^{T}\epsilon^{T}
+=-\zeta^{T}\epsilon$, hence
+$\chi^\dagger\xi=-\sip{\zeta}{\xi}=\sip{\xi}{\zeta}$ by antisymmetry
+of the bracket, which is \eqref{eq:SP}. For the flagpoles,
+$\bar\Psi\gamma^\mu\Psi=\xi^\dagger\bar\sigma^\mu\xi
++\chi^\dagger\sigma^\mu\chi$ in the chiral basis, and
+$\chi^\dagger\sigma^\mu\chi=\zeta^{T}(\epsilon^{T}\sigma^\mu\epsilon)\bar\zeta$
+with $\epsilon^{T}\sigma^0\epsilon=\one$ and
+$\epsilon^{T}\sigma_k\epsilon=-\sigma_k^{T}$ (the identity
+$\epsilon\sigma_k\epsilon^{-1}=-\sigma_k^{T}$), so
+$\chi^\dagger\sigma^\mu\chi=\zeta^\dagger\bar\sigma^\mu\zeta=n^\mu$:
+the right-handed leg is computed by the same $\bar\sigma$ map applied
+to $\zeta$, and $\bar\Psi\gamma^\mu\Psi=l^\mu+n^\mu$. The same block
+computation with $\gamma^\mu\gamma^5$ gives
+$\bar\Psi\gamma^\mu\gamma^5\Psi=n^\mu-l^\mu$; both are used in
+Proposition~\ref{prop:diagonals}.
+\end{proof}
+
+\begin{corollary}[Degeneracy locus]
+$S=P=0$ iff $\sip{\xi}{\zeta}=0$ iff the pair $(\xi,\zeta)$ has
+rank $<2$: when both spinors are non-zero this means their flagpole
+rays coincide, and the frame degenerates exactly on the parabolic
+(merged-sky-point) locus; the single-chirality configurations
+($\chi=0$ or $\xi=0$) are boundary points at which one of the two
+rays is absent rather than coincident.
+\end{corollary}
+
+The complex scalar invariant of the Dirac theory is thus the frame
+bracket: the quantity whose vanishing killed the $\C^\times$ pencil
+in Remark~\ref{rem:merged} is the quantity a mass term
+$m\bar\Psi\Psi$ is built from. We record this as structure, and
+deliberately draw no physical conclusion from it here.
+
+\subsection{Vector and axial invariants; the Fierz identities}
+
+\begin{proposition}[Wedge diagonals]
+\label{prop:diagonals}
+By the block computation in the proof of Theorem~\ref{thm:bracket},
+the vector and axial bilinears are the sum and
+difference of the two flagpoles,
+\begin{equation}
+j^\mu = \bar\Psi\gamma^\mu\Psi = l^\mu + n^\mu ,
+\qquad
+j_5^\mu = \bar\Psi\gamma^\mu\gamma^5\Psi = n^\mu - l^\mu :
+\end{equation}
+the two diagonals of the null wedge of the frame. Consequently $j$
+is future-causal for every $\Psi$ (Proposition~\ref{prop:future}
+applied twice), with
+$j\cdot j = 2\,l\cdot n = 4|\sip{\xi}{\zeta}|^2$: hence $j$ is
+null iff the pair $(\xi,\zeta)$ has rank $<2$ --- for non-zero
+spinors, iff the two flagpole rays coincide, $\zeta=c\,\xi$ ---
+equivalently iff $S=P=0$. Single-chirality configurations
+($\chi=0$ or $\xi=0$) are boundary cases of this null locus but do
+not exhaust it --- $\zeta=\xi$ has both chiral components non-zero
+and $j$ null. That configuration lies on the algebraic
+self-conjugate locus of the commuting $c$-number theory used in this
+section, and its classical current $j=2l$ need not vanish; this is
+not in tension with the familiar vanishing of the vector bilinear
+for a single Grassmann-odd Majorana field, since the exchange
+symmetries governing the bilinear identities change with Grassmann
+parity (Remark~\ref{rem:majorana}).
+The three current-sector Fierz identities used here are one-line
+corollaries of the bracket--flagpole relation
+\eqref{eq:bracketflag}:
+\begin{equation}
+j\cdot j = S^2+P^2,
+\qquad
+j_5\cdot j_5 = -(S^2+P^2),
+\qquad
+j\cdot j_5 = 0 .
+\label{eq:fierz}
+\end{equation}
+Geometrically these are the metric identities of the
+\emph{null-sided parallelogram} generated by $l$ and $n$ --- a
+pseudo-Euclidean rhombus only in the restricted sense
+$l\cdot l=n\cdot n=0$, a condition every pair of null vectors
+satisfies regardless of scale, so no Euclidean equality of side
+lengths is being asserted. Its diagonals are $j=l+n$ and
+$j_5=n-l$. Since $l\cdot l=n\cdot n=0$ they are
+\emph{Minkowski-orthogonal},
+\begin{equation}
+j\cdot j_5=n\cdot n-l\cdot l=0 ,
+\end{equation}
+while the bilinear parallelogram identity gives
+\begin{equation}
+j\cdot j+j_5\cdot j_5=2(l\cdot l+n\cdot n)=0 .
+\end{equation}
+Finally $j\cdot j=2\,l\cdot n=4|\sip{\xi}{\zeta}|^2=S^2+P^2$, so the
+two squared norms are equal and opposite with common absolute
+squared magnitude $S^2+P^2=4|\sip{\xi}{\zeta}|^2$ --- the square of
+the wedge opening, not the opening itself. In this frame
+representation the current-sector Fierz relations are not
+independent coincidences among bilinears but the metric identities
+of one pair of null legs. A geometric reading of the Fierz system in
+the same spirit is given by Dale, Herrero and Morales-Lladosa
+\cite{DaleHerreroMorales2023}, who organize the identities by the
+algebraic class of the spin two-form: when it is non-zero they follow
+from the eigenvector equations of that two-form --- the counterpart
+of \eqref{eq:tensoreigen} here --- and when it vanishes they reduce
+to exactly the three current-sector constraints above, stated there
+as orthogonality, equimodularity, and the timelike/spacelike
+character of the two currents. We claim no priority for the geometric
+content of these relations; what the present framework adds is that
+the same constraints are read off a single hinged frame.
+\end{proposition}
+
+\subsection{The tensor invariant is the pencil generator}
+
+\begin{theorem}[Principal directions of the tensor bilinear]
+\label{thm:tensor}
+Let $M^{\mu\nu}:=\bar\Psi\,\tfrac{i}{2}[\gamma^\mu,\gamma^\nu]\Psi$
+and let $\widetilde M$ be its Hodge dual, which we fix explicitly as
+\begin{equation}
+\widetilde M^{\mu\nu}
+:=\tfrac12\,\varepsilon^{\mu\nu\rho\sigma}M_{\rho\sigma},
+\qquad \varepsilon^{0123}=+1,
+\label{eq:dualconv}
+\end{equation}
+for $\eta=\mathrm{diag}(+1,-1,-1,-1)$; the opposite orientation
+convention interchanges the two eigenvalue signs below. The self-dual
+combination
+$M-i\widetilde M$, as a map on vectors, has the two flagpoles as
+eigenvectors with opposite eigenvalues proportional to the bracket:
+\begin{equation}
+(M-i\widetilde M)^{\mu}{}_{\nu}\, l^\nu = -2i\,\sip{\xi}{\zeta}\; l^\mu,
+\qquad
+(M-i\widetilde M)^{\mu}{}_{\nu}\, n^\nu = +2i\,\sip{\xi}{\zeta}\; n^\mu .
+\label{eq:tensoreigen}
+\end{equation}
+Equivalently, in exact form, \emph{on the nondegenerate locus}
+$q:=\sip{\xi}{\zeta}\neq0$: let $(o,\iota):=(\xi,\zeta/q)$ be the
+normalized dyad of the Dirac frame and
+$K=-o\,\sip{\iota}{\cdot}-\iota\,\sip{o}{\cdot}$ its pencil
+generator ($Ko=o$, $K\iota=-\iota$, Proposition~\ref{prop:cpencil}).
+In the lowering convention $a_B:=a^{C}\epsilon_{CB}$, this reads
+$K^{A}{}_{B}=-o^{A}\iota_{B}-\iota^{A}o_{B}$ and, lowering the first
+index, $K_{AB}=K^{C}{}_{B}\,\epsilon_{CA}=-2\,o_{(A}\iota_{B)}$, i.e.\
+\begin{equation}
+\xi_{(A}\zeta_{B)}=-\tfrac{q}{2}\,K_{AB},
+\qquad
+(M-i\widetilde M)^{\mu\nu}=2\,\sip{A^{\mu\nu}\xi}{\zeta}
+=q\,\operatorname{tr}\!\big(A^{\mu\nu}K\big),
+\label{eq:tensorK}
+\end{equation}
+with $A^{\mu\nu}$ the self-dual generators of the proof below: the
+self-dual tensor bilinear is the bracket times the components of the
+pencil generator in the self-dual generator basis. Writing
+$K=\kB\cdot\vs$ with $\kB\in\C^3$, $\kB\cdot\kB=1$ (the complex axis
+of the pencil), the components are
+\begin{equation}
+(M-i\widetilde M)^{0k}=-2i\,q\,k_k,
+\qquad
+(M-i\widetilde M)^{jk}=2\,q\,\varepsilon_{jkl}\,k_l .
+\label{eq:tensorKcomp}
+\end{equation}
+There the tensor invariant of a Dirac field is the infinitesimal
+screw of the frame it defines, weighted by its own scalar invariant
+$\tfrac12(S+iP)$, with every sign and factor fixed by
+\eqref{eq:tensorK}--\eqref{eq:tensorKcomp}. On
+the rank-one locus this normalized factorization is singular rather
+than vanishing: the two-ray pencil ceases to be defined, the
+normalized generator diverges at exactly the compensating rate
+(Remark~\ref{rem:merged}), and the unnormalized tensor bilinear may
+remain non-zero --- for $\zeta=\xi\neq0$ the bracket vanishes while
+$\xi_{(A}\zeta_{B)}=\xi_A\xi_B\neq0$. The displayed eigenvector
+relations above hold throughout; only the normalized pencil reading
+requires $\sip{\xi}{\zeta}\neq0$.
+\end{theorem}
+
+\begin{proof}
+In the chiral basis, $\sigma^{\mu\nu}:=\tfrac{i}{2}[\gamma^\mu,\gamma^\nu]$
+is block-diagonal,
+$\sigma^{\mu\nu}=\operatorname{diag}\big(A^{\mu\nu},(A^{\mu\nu})^\dagger\big)$
+with
+\begin{equation}
+A^{\mu\nu}:=\tfrac{i}{2}\big(\sigma^\mu\bar\sigma^\nu-\sigma^\nu\bar\sigma^\mu\big),
+\qquad \sigma^\mu=(\one,\vs),\quad \bar\sigma^\mu=(\one,-\vs).
+\end{equation}
+Hence $M^{\mu\nu}=Z^{\mu\nu}+\overline{Z^{\mu\nu}}$ with
+$Z^{\mu\nu}:=\chi^\dagger A^{\mu\nu}\xi$, and by \eqref{eq:partner}
+$\chi^\dagger=-\zeta^{T}\epsilon$ with $\epsilon=i\sigma_2$, so that
+$Z^{\mu\nu}=-\sip{\zeta}{A^{\mu\nu}\xi}=\sip{A^{\mu\nu}\xi}{\zeta}$.
+Direct evaluation gives $A^{0k}=-i\sigma_k$ and
+$A^{jk}=\varepsilon_{jkl}\sigma_l$, and against \eqref{eq:dualconv}
+one checks $\tfrac12\varepsilon^{\mu\nu\rho\sigma}A_{\rho\sigma}=+i\,A^{\mu\nu}$
+(for instance $\widetilde A^{03}=A_{12}=A^{12}=\sigma_3=iA^{03}$):
+the left-handed generator is \emph{self-dual} in the orientation
+fixed above. Therefore $\widetilde M=i(Z-\bar Z)$ and
+\begin{equation}
+(M-i\widetilde M)^{\mu\nu}\;=\;2\,Z^{\mu\nu}\;=\;2\,\sip{A^{\mu\nu}\xi}{\zeta}.
+\label{eq:selfdualZ}
+\end{equation}
+Since $\operatorname{tr}A^{\mu\nu}=0$, each matrix $\epsilon A^{\mu\nu}$
+is symmetric, so the right-hand side of \eqref{eq:selfdualZ} is
+symmetric under $\xi\leftrightarrow\zeta$: it is the symmetric spinor
+$\xi_{(A}\zeta_{B)}$ contracted with the self-dual generator, which
+is the two-spinor form asserted in the statement. Note also that
+\eqref{eq:selfdualZ} is $\C$-bilinear in $(\xi,\zeta)$, no conjugate
+appearing, whereas $l$ depends on $\xi$ alone and $n$ on $\zeta$
+alone. The exact form \eqref{eq:tensorK} follows: with
+$K^{A}{}_{B}=-(\xi^{A}\zeta_{B}+\zeta^{A}\xi_{B})/q$,
+$\operatorname{tr}(A^{\mu\nu}K)=-(\zeta_{B}A^{B}{}_{A}\xi^{A}
++\xi_{B}A^{B}{}_{A}\zeta^{A})/q
+=\big(\sip{A^{\mu\nu}\xi}{\zeta}+\sip{A^{\mu\nu}\zeta}{\xi}\big)/q
+=2\,\sip{A^{\mu\nu}\xi}{\zeta}/q$, using
+$\zeta_{B}A^{B}{}_{A}\xi^{A}=\sip{\zeta}{A\xi}=-\sip{A\xi}{\zeta}$
+and the $\xi\leftrightarrow\zeta$ symmetry just noted; and
+$K_{AB}=K^{C}{}_{B}\epsilon_{CA}=-(\xi_{A}\zeta_{B}+\zeta_{A}\xi_{B})/q$.
+The components \eqref{eq:tensorKcomp} are
+$\operatorname{tr}(A^{0k}K)=-2i k_k$ and
+$\operatorname{tr}(A^{jk}K)=2\varepsilon_{jkl}k_l$ from the explicit
+$A^{\mu\nu}$ above.
+
+For the eigenvector relations, contract \eqref{eq:selfdualZ} with
+$l_\nu=\eta_{\nu\rho}l^\rho$ and use the two rank-one identities
+\begin{equation}
+\sigma^\nu l_\nu=2\,\xi\xi^\dagger,
+\qquad
+\bar\sigma^\nu l_\nu=2\,\xi^c\xi^{c\,\dagger},
+\label{eq:rankone}
+\end{equation}
+which are the Pauli completeness relation
+$(\xi^\dagger\vs\xi)\cdot\vs=2\,\xi\xi^\dagger-\|\xi\|^2\one$ written
+for $l^\mu=\xi^\dagger\bar\sigma^\mu\xi$, together with
+$\xi\xi^\dagger+\xi^c\xi^{c\,\dagger}=\|\xi\|^2\one$. With
+$\xi^{c\,\dagger}\xi=0$ this gives
+\begin{equation}
+A^{\mu\nu}l_\nu\,\xi
+=\tfrac{i}{2}\big(\sigma^\mu\,\bar\sigma^\nu l_\nu-\sigma^\nu l_\nu\,\bar\sigma^\mu\big)\xi
+=\tfrac{i}{2}\big(2\,\sigma^\mu\xi^c\,(\xi^{c\,\dagger}\xi)-2\,\xi\,(\xi^\dagger\bar\sigma^\mu\xi)\big)
+=-i\,l^\mu\,\xi ,
+\end{equation}
+and therefore, by \eqref{eq:selfdualZ},
+$(M-i\widetilde M)^{\mu}{}_{\nu}\,l^\nu
+=2\,\sip{A^{\mu\nu}l_\nu\xi}{\zeta}
+=-2i\,l^\mu\,\sip{\xi}{\zeta}$, the first relation of
+\eqref{eq:tensoreigen}. The second follows from the
+$\xi\leftrightarrow\zeta$ symmetry of \eqref{eq:selfdualZ} and the
+antisymmetry of the bracket:
+$(M-i\widetilde M)^{\mu}{}_{\nu}\,n^\nu
+=2\,\sip{A^{\mu\nu}n_\nu\zeta}{\xi}
+=-2i\,n^\mu\sip{\zeta}{\xi}=+2i\,n^\mu\sip{\xi}{\zeta}$.
+Nothing above used $\sip{\xi}{\zeta}\neq0$, so both relations hold on
+the rank-one locus as well. Reversing the orientation in
+\eqref{eq:dualconv} replaces $+i$ by $-i$ in the self-duality of $A$,
+so that $M-i\widetilde M$ becomes $2\bar Z$ and the two eigenvalues
+are interchanged, as stated. The coefficient $-2i$ is thus the
+product of the $\tfrac{i}{2}$ in $\sigma^{\mu\nu}$, the $2$ in
+\eqref{eq:rankone}, and the $2$ in \eqref{eq:selfdualZ}.
+\end{proof}
+
+The bracket admits a reading in polar form, which completes the
+dictionary by interpreting $S$ and $P$ separately. Writing
+$\tfrac12(S+iP)=\sip{\xi}{\zeta}$ with the leg ordering fixed as
+above, the \emph{modulus} is the opening of the wedge --- the
+proper-time normalization of Lemma~\ref{lem:intervals}, unchanged by
+any rotation of either leg's decoration --- while the
+\emph{argument} is the relative twist of the two legs' decorations:
+rotating $\zeta\mapsto e^{i\alpha}\zeta$ advances it by exactly
+$\alpha$ and leaves the modulus fixed. In the dihedral rendering of
+Section~\ref{sec:dihedral} this argument is the marker difference
+read across the wedge, exactly as $\phi$ is the marker difference
+read within a single spinor. Both $S$ and $P$ are $\SL$ invariants,
+so the twist is a property of the frame and not of the observer,
+though it is parity-odd, $P$ being a pseudoscalar. This angle is the
+classical Yvon--Takabayasi angle of the hydrodynamic formulation of
+the Dirac field \cite{Yvon1940,Takabayasi1957}, here recovered as
+frame geometry; exchanging the two legs reverses the bracket by
+$\epsilon$-antisymmetry, so its sign is tied to the ordering
+convention and not intrinsic.
+
+All statements of this section are for commuting $c$-number
+spinors; ``Majorana'' below names a bilinear pattern, not a field,
+and for a single anticommuting Majorana field the vector current
+vanishes identically (Remark~\ref{rem:majorana}). With that scope,
+the degenerate locus $S=P=0$ of the preceding remarks --- the closed
+wedge, the merged hinge --- is, for $\Psi\neq0$, precisely the
+\emph{singular} sector of Lounesto's classification of spinor fields
+by their bilinear covariants \cite{Lounesto2001} (the zero spinor
+also has all bilinears zero and rank $0$, but is not one of the
+classified nonzero spinors). Lounesto's pseudoscalar is built from
+$\gamma_{0123}=\gamma_0\gamma_1\gamma_2\gamma_3$, which equals
+$i\gamma^5$ in the present basis, so it coincides with $P$ up to an
+overall sign that varies between sources; zero loci, hence the
+classification, are unaffected. Within the singular sector,
+Remark~\ref{rem:weyl} is the dipole class (vanishing tensor,
+nonvanishing axial), Remark~\ref{rem:majorana} the flagpole class
+(vanishing axial, nonvanishing tensor), and the generic merged-ray
+stratum $\zeta=c\xi$, $c\in\C^\times$, $|c|\neq1$ the flag-dipole
+class (both nonvanishing), completing the singular sector; away from
+this rank-one locus the generic Dirac spinor treated here is
+regular. A contemporary treatment of the same three singular
+classes, in the polar (hydrodynamic) formulation of the spinor
+field rather than through endpoint frames, is given by Fabbri
+\cite{Fabbri2026}; the stratification is the same, and what differs
+here is only that the three classes arise as the strata of the
+merged-ray parameter $c$ of a single degenerate frame.
+
+The five classical invariants are therefore a single geometric
+package: the bracket $\tfrac12(S+iP)$ is the frame normalization,
+its modulus the wedge opening and its argument the relative leg
+twist;
+on the nondegenerate locus $j$ and $j_5$ are respectively the
+timelike and spacelike diagonals of the null wedge, while on the
+singular rank-one locus their squared norms collapse to zero, with
+$j_5$ vanishing on the Majorana sublocus; and, on the nondegenerate
+locus, the self-dual combination $M-i\widetilde M$ is the wedge's own
+screw generator in the self-dual basis, scaled by the bracket,
+\eqref{eq:tensorK}. Conversely, the \emph{complete
+compatible} bilinear data --- not merely \eqref{eq:fierz},
+\eqref{eq:SP} and \eqref{eq:tensoreigen} --- reconstruct the
+classical Dirac spinor up to its overall phase, in the sense of the
+reconstruction theorem of Takahashi \cite{Takahashi1982}. Crawford
+gives a related factorization and inversion construction
+\cite{Crawford1985}; his particular factorization requires separate
+treatment when $S=P=0$, precisely the singular locus discussed above,
+so we do not use it as the singular-sector argument. In the present
+language the statement is simply that a decorated frame is its own
+data.
+
+\subsection{Scope: commuting fields and the Fierz variety}
+
+All fields in this section are commuting ($c$-number) sections. This
+covers, in the language of quantum field theory, the mode functions
+of a field expansion and external-leg spinors, and it applies to
+those one-particle configurations whose local bilinears factorize
+through a single $c$-number spinor wavefunction, which then carry the
+frame geometry above. Generic operator expectation values need not
+factorize in this way and need not lie on the pointwise rank-one
+Fierz variety considered here \cite{Takahashi1982,Takahashi1983,Crawford1985}. It does \emph{not} cover the
+operator-valued field itself, nor Grassmann-valued fields: for
+anticommuting spinors the rearrangement identities acquire sign
+changes relative to \eqref{eq:fierz}, and functional (Berezin)
+integration is an algebraic operation unrelated to the Pancharatnam
+overlap chains of Proposition~\ref{prop:chain}. We record one structural
+consequence of the boundary: the identities \eqref{eq:fierz},
+together with \eqref{eq:SP} and \eqref{eq:tensoreigen}, are
+relations obeyed on the image of the frame map and constitute the
+bilinear constraint package used here. We do not claim that this
+displayed subset generates the full defining ideal of that image;
+the completeness statement we rely on is the classical one, that
+compatible Fierz bilinear data determine the spinor up to overall
+phase, which is the content of the reconstruction theorem
+\cite{Takahashi1982,Takahashi1983,Crawford1985}.
+Bilinear expectation data of states outside the one-particle sector
+need not lie on this variety, and its defining equations then fail
+pointwise; the variety is thus the precise locus on which the
+geometric dictionary of this section is available.
+
+\subsection{Integrals of the invariants}
+
+Two of the invariants carry integral readings that we develop here:
+the vector current, whose flux through a hypersurface counts wedges
+crossing it, and the projected connection, whose loop integral is
+the Berry holonomy. We do not claim integral interpretations of
+comparable strength for $S$, $P$, $j_5$ and $M^{\mu\nu}$. The density $\Psi^\dagger\Psi = j^0$ is the
+time component of the flagpole sum, so on a constant-time slice
+$\int j^0\,d^3x$ is the corresponding current flux; invariantly,
+$Q_\Sigma=\int_\Sigma j^\mu\,d\Sigma_\mu$ is the flux of the two
+null-leg congruences through a spacelike hypersurface $\Sigma$.
+\emph{For fields satisfying the Dirac equation} --- or whenever
+$\partial_\mu j^\mu=0$ is imposed --- Stokes' theorem makes this
+flux invariant under deformations of $\Sigma$ with fixed boundary,
+so that integrals of $j$ count wedges crossing the slice. The
+conservation law is dynamical input, not a kinematic identity of an
+arbitrary commuting spinor section. Integrals of the projected connection
+(Proposition~\ref{prop:chain}) measure Berry holonomy, but only at
+the exponentiated level: for a surface $\Sigma$ spanning the closed
+curve $C$,
+choose a section of the pulled-back bundle over $\Sigma$ with local
+potential $a_\Sigma$. The two associated lines then carry
+\emph{opposite} holonomies:
+\begin{align}
+\operatorname{Hol}_{H}(C)
+&=\exp\Big(-i\oint_{\partial\Sigma} a_\Sigma\Big)
+=\exp\Big(-i\int_\Sigma f\Big)
+=e^{i\Phi_{\rm lift}},
+\label{eq:holH}\\
+\operatorname{Hol}_{H^*}(C)
+&=\exp\Big(+i\oint_{\partial\Sigma} a_\Sigma\Big)
+=\exp\Big(+i\int_\Sigma f\Big)
+=\lim_{N\to\infty}\frac{B_N}{|B_N|}
+=\operatorname{Hol}_{H}(C)^{-1}.
+\label{eq:stokesmod}
+\end{align}
+The first is the holonomy of the tautological Hopf line $H$ ---
+equivalently the phase accumulated by the Pancharatnam-horizontal
+spinor lift, $\Phi_{\rm lift}=-\tfrac12\Omega$ of
+Proposition~\ref{prop:rayloop}. The second is the holonomy of the
+dual line $H^*=L_H$ adopted above for degree bookkeeping, and is the
+continuum limit of the cyclic Bargmann overlap product,
+$+\tfrac12\Omega$. Both are independent of the chosen section, and
+each is defined modulo $2\pi$;
+Two spanning surfaces differ by a closed cycle, so their fluxes
+differ by $2\pi$ times the relevant first Chern number --- for the
+complementary caps of a latitude circle, by
+$\int_{S^2}f=2\pi$ exactly. The real-valued flux is therefore
+cap-dependent; the holonomy phase is not.
+At zeros of the field \emph{amplitude} the normalized ray data
+cease to be defined; any topological charge assigned to such
+punctures requires the relevant pullback bundle together with
+boundary and transition data, and is not implied by the zero alone.
+Bracket zeros separately mark the degeneration of the two-leg Dirac
+frame --- the field-theoretic face of the merged hinge that recurs in the
+obstructions of this paper (related through the same unipotent
+geometry, but distinct loci, Section~\ref{sec:lorentz}). Neither locus is itself
+the support of the Berry holonomy, and they obstruct different
+structures: amplitude zeros obstruct the normalized ray (decorated
+lift) structure, whereas bracket zeros obstruct the non-degenerate
+two-leg frame and its $\C^\times$ pencil, the underlying
+unnormalized field being able to pass smoothly through them --- as
+$\zeta=\xi\neq0$ does.
+
+\subsection{The pure-chirality limit}
+
+\begin{remark}[What a Weyl spinor is, geometrically]
+\label{rem:weyl}
+A pure left-handed spinor ($\chi=0$) is \emph{half a wedge}: a single
+decorated point of the wavefront --- one future-null flagpole, one
+tangent flag half-plane, and one orientation sign that the flag alone
+cannot carry. Its invariants record the collapse exactly: $S=P=0$ (it
+constitutes the degeneracy locus rather than approaching it),
+$M^{\mu\nu}=0$ identically (no wedge, no screw generator), and
+$j = l = -j_5$ (the two wedge diagonals merged into the single
+surviving null edge). Its exact-spinor stabilizer is the unipotent
+null-rotation subgroup $N\simeq(\C,+)$; if only the associated null
+ray is retained the stabilizer enlarges to the Borel subgroup
+$B\simeq\C^\times\ltimes\C$ of \eqref{eq:borel}. A Weyl spinor is
+thus precisely the data whose residual exact symmetry is the
+unipotent class that obstructed the constructions of
+Section~\ref{sec:lorentz}. Handedness lives entirely in the boost
+sector of the algebra: the two chiralities share their rotation
+generators and differ exactly in the sign of their boost generators
+(the infinitesimal form of \eqref{eq:rootcause}). The observable
+consequence at a fixed sky-point is, however, rotational: the two
+chiralities carry \emph{opposite spin along their common flagpole}
+(when the common flagpole is identified with the null momentum of an
+on-shell massless one-particle state, these are the opposite
+helicities $\mp\tfrac12$; for an arbitrary local Weyl field value the
+flagpole carries no such label), while the flagpole's own response to
+boosts --- Doppler dilation and aberration on the sky --- is
+chirality-blind, as it must be: a null momentum blueshifts under a
+boost toward it regardless of polarization. In particular a boost
+filters \emph{direction}, not chirality: acting on data carrying
+both chirality legs at a common forward sky-point it amplifies the
+two identically, so any chirality selection observed in the
+large-boost limit of a one-particle state is inherited from the
+spin's assignment of legs to poles, not from the boost itself.
+Finally, a single half-wedge cannot open a bracket: the scalar
+invariant is intrinsically a pairing of two sky-points, which is the
+geometric content of the statement that $\bar\Psi\Psi$ requires both
+chiralities.
+\end{remark}
+
+\begin{lemma}[Intervals from Weyl pairs]
+\label{lem:intervals}
+(i) A future lightlike interval is a single Weyl spinor paired with
+its own dotted conjugate, $x^{AA'}=\xi^A\bar\xi^{A'}$; the flag and
+phase are forgotten by the interval. (ii) A future timelike interval
+requires a second sky-point: for independent $\xi,\zeta$, the
+flagpole sum $\xi\bar\xi+\zeta\bar\zeta$ is future timelike with
+squared length $|\sip{\xi}{\zeta}|^2$ in the matrix normalization
+and $4|\sip{\xi}{\zeta}|^2$ for $j=l+n$, so the proper-time norm
+is $|\sip{\xi}{\zeta}|$ or $2|\sip{\xi}{\zeta}|$ respectively. (iii) Conversely,
+relative to a chosen Hermitian structure (equivalently, an
+observer's time axis), every future timelike vector with
+\emph{non-degenerate} spectrum admits a \emph{two-flagpole spectral
+decomposition} --- the eigen-decomposition of its
+positive Hermitian $2\times2$ matrix, unique up to individual phases
+and interchange \emph{among decompositions whose two spinor
+directions are orthogonal in that Hermitian structure}. No
+uniqueness is asserted among arbitrary decompositions of a timelike
+vector into two future-null vectors. At the degenerate rest
+locus $X\propto\one$ the spectral pair is not unique: every
+orthonormal pair splits it. The selection is observer-dependent ---
+spectral eigenvectors are canonical under unitary similarity, not
+under $\SL$ congruence --- and must not be confused with a
+Lorentz-covariant unique null-pair splitting; what is covariant is
+the correspondence itself: the map from suitably scaled pairs of
+distinct future-null flagpoles, modulo their spinorial phase
+decorations, onto future timelike intervals is surjective; the interval retains
+$|\sip{\xi}{\zeta}|$ and forgets both individual phases and
+$\arg\sip{\xi}{\zeta}$ (the $S$/$P$ mixing angle). (iv) The
+chirality of the added partner is immaterial: the conjugation map
+converts an opposite-chirality partner into $\zeta$, so opening a
+timelike interval and opening the pairing $\bar\Psi\Psi$ are the
+same geometric act, and the degeneration
+$\sip{\xi}{\zeta}\to0$ reaches the rank-one/light-cone locus: in its
+interior, with both spinors non-zero, the two sky rays merge (and the
+parabolic class arises there as a limit), while its projective
+closure also contains the two single-chirality Weyl boundaries, where
+one ray disappears rather than merging. In all cases the wedge closes
+and $S+iP\to0$.
+\end{lemma}
+
+\begin{remark}[The Majorana locus]
+\label{rem:majorana}
+The interior lightlike merged-ray locus $\zeta=c\,\xi$,
+$c\in\C^\times$, of the Lemma --- together with its projective Weyl
+boundaries $c\in\{0,\infty\}$ ---
+contains a stratum with a name: as shown below, its $|c|=1$ stratum
+--- and only that stratum --- is the Majorana condition up to
+overall phase. On
+two-component spinors conjugation is quaternionic,
+$(\xi^c)^c=-\xi$, hence fixed-point free (the antipodal map of
+Remark~\ref{rem:orientation}); on the four-component pair
+$(\xi,\chi)$ the two chiralities are exchanged, and the resulting
+Dirac conjugation
+\begin{equation}
+C:(\xi,\chi)\;\longmapsto\;(-\chi^c,\;\xi^c)
+\label{eq:diracconj}
+\end{equation}
+squares to $+1$, since
+$C^2(\xi,\chi)=(-(\xi^c)^c,\,(-\chi^c)^c)=(\xi,\chi)$: exchanging
+the slots converts the quaternionic structure into a \emph{real}
+one, which admits fixed points. The fixed points are $\chi=\xi^c$,
+and for them the partner spinor is the spinor itself, $\zeta=\xi$.
+The Majorana condition is therefore a \emph{proper sublocus} of the
+light-cone locus, and the latter stratifies. For $\xi,\zeta\neq0$
+the merged-ray \emph{interior} is $\zeta=c\,\xi$ with
+$c\in\C^\times$; its projective closure adds the Weyl boundaries
+$c=0$ and $c=\infty$, at which one chiral leg disappears rather than
+merging. Under an overall Dirac phase
+$\Psi\mapsto e^{i\delta}\Psi$ the coefficient transforms as
+$c\mapsto e^{-2i\delta}c$, so its phase is removable but its
+modulus is not. For $\xi,\zeta\neq0$ the rank-one locus is
+$\zeta=c\,\xi$ with $c\in\C^\times$; its projective closure adds
+the two single-chirality Weyl boundaries, $c=0$ (that is,
+$\zeta=0$) and $c=\infty$ (that is, $\xi=0$), the latter not being
+of the form $\zeta=c\xi$ for any finite $c$. The strata are: the
+Weyl boundaries $c\in\{0,\infty\}$, whose bilinear pattern is that
+of Lounesto's dipole class; the interior sublocus $|c|=1$, the
+charge-conjugation eigenspinors --- Majorana up to phase --- with
+the flagpole (class-5) bilinear pattern; and generic
+$c\in\C^\times$, $|c|\neq1$, with the \emph{flag-dipole}
+(class-4) pattern, $S=P=0$ and $j$ null but $j_5\neq0$ and tensor
+$\neq0$ \cite{Lounesto2001}. The identification is of bilinear
+patterns within this family: a Lounesto algebraic class is broader
+than any one physical species (Majorana and Elko fields, for
+instance, both realize class 5).
+For commuting components the Majorana bracket vanishes by
+$\epsilon$-antisymmetry: the frame is degenerate and the current
+null. For a single field, the standard Majorana mass bilinear is
+non-vanishing only for Grassmann-odd field components, and therefore
+lies outside the commuting $c$-number bilinear algebra used in this
+section,
+where the same antisymmetry that annihilated the bracket sustains
+it; it lies exactly outside the commuting scope of this section
+(scope remark above). For a single anticommuting Majorana field the
+survival pattern of the five bilinears, which follows at the matrix
+level from the symmetry or antisymmetry of $C\Gamma$ for each of the
+sixteen $\Gamma$, is: scalar, pseudoscalar, and axial
+survive; vector and tensor vanish identically.
+\end{remark}
+
+\section{Concluding remarks}
+
+\label{sec:conclusion}
+
+The results divide honestly into three tiers. \emph{Standard
+material, systematized}: the great majority of the paper --- the
+abelian connection and its holonomy
+\cite{Pancharatnam1956,Berry1984,Simon1983}; the endpoint reading of
+group elements \cite{Penrose1971,LivineTambornino2012,
+FreidelSpeziale2010}; the two-spinor and null-tetrad calculus,
+including the Lorentzian stabilizer no-gos and the dyad--tetrad
+(spinorial-lift) dictionary
+\cite{PenroseRindler1984,GHP1973,Weyl1929,FockIvanenko1929}; the
+frame reading of the Dirac bilinears with the Fierz identities,
+which is the Newman--Penrose reading assembled in one place,
+alongside the geometric organization of the Fierz system by
+spin-two-form class in \cite{DaleHerreroMorales2023}; and
+Theorem~\ref{thm:unique} itself, which is quaternion division.
+\emph{Elementary consequences that, within the finite literature
+survey performed for this work, we did not encounter stated in this
+form} --- absence from a finite survey being no proof of absence
+---: the tilt and angle laws (Proposition~\ref{prop:tilt}), the
+oriented clause of the hinge trichotomy, and the bracket
+coefficients of the holomorphic angle law (Theorem~\ref{thm:holo})
+--- claimed as minor. The square-root obstruction
+(Proposition~\ref{prop:nosqrt}) and the counting bookkeeping
+(Lemma~\ref{lem:counting}) belong to the first tier: they are
+specializations of Jordan-form and orbit--stabilizer arguments,
+recorded because the organization uses them.
+\emph{Contributions}: the application to transport of the dihedral
+representation of \cite{RigazziViz}
+(Section~\ref{sec:dihedral}), whose oriented
+markers carry the sign distinguishing $g$ from $-g$ --- the
+requirement itself being the standard $SU(2)\to SO(3)$ double cover,
+shown at each theorem to be needed to state the result
+(Remark~\ref{rem:orientation} and its recurrences); the organized single route from
+transport kinematics to the classical invariant dictionary; and the
+open problem of the conformal tilt analogue.
+
+The language of endpoint data and transport is, of course, native to
+gauge theory and to quantum geometry, where states are functionals
+of connections. An open Wilson transporter is gauge-covariant at its
+two endpoints and becomes part of a gauge-invariant observable only
+when its endpoint indices are appropriately dressed or contracted;
+the constructions here are to be understood in that kinematic sense
+--- as a metric, fully drawable organization of endpoint group data
+for the two fundamental cases $\SU$ and $\SL$, with the endpoint
+covariance \eqref{eq:endpointcov} as the rule under which the data
+transform --- and not as a reconstruction of a dynamical connection
+from its endpoint states. In the Dirac sector the added value is
+correspondingly not a new Fierz algebra but a common frame geometry
+in which the scalar bracket, the null legs, the current diagonals
+and the tensor principal directions arise from the same two-spinor
+data. Physical applications are deliberately left outside the scope
+of this paper.
+
+\begin{acknowledgments}
+The author conceived the idea of developing the link between spinors
+and differential geometry in a systematic way, and directed the
+course of the work. \emph{Use of AI tools.} Three large language
+models were used substantively: Anthropic's Claude, OpenAI's
+ChatGPT, and Google's Gemini; the accompanying supplementary file
+\texttt{AI\_TOOLS.txt} records the model versions as far as they are
+recoverable from the project record and marks explicitly those that
+are not. The nature of the assistance was (i) developing the
+concepts and their exposition into the present form under the
+author's direction, (ii) drafting and executing the symbolic and
+numerical regression suites that accompany the manuscript, and (iii)
+relating the results to existing approaches in the literature. The
+models were used in an adversarial arrangement in which one was
+tasked with constructing derivations and another with independently
+reviewing them; all results were then independently checked by the
+author, who takes full responsibility for the contents of this paper.
+The regression suites accompany the manuscript as supplementary
+material; they test the formulas, sign and orientation conventions
+and exceptional cases stated here and are executed in full for every
+revision, but they are consistency checks accompanying the analytic
+derivations and are not offered as evidence establishing the
+theorems. An archived, versioned public release of code and
+manuscript is in preparation and will be referenced here upon
+acceptance.
+\end{acknowledgments}
+
+\begin{thebibliography}{99}
+
+\bibitem{RigazziViz} A. Rigazzi,
+``Geometric visualization of two-dimensional spinors in $\R^3$,''
+companion paper (unpublished), available with the \texttt{spinor\_viz}
+package at \texttt{https://github.com/al-rigazzi/spinor\_viz}.
+
+\bibitem{Pancharatnam1956} S. Pancharatnam,
+``Generalized theory of interference, and its applications,''
+Proc.\ Indian Acad.\ Sci.\ A \textbf{44}, 247 (1956).
+
+\bibitem{Berry1984} M.~V. Berry,
+``Quantal phase factors accompanying adiabatic changes,''
+Proc.\ R.\ Soc.\ Lond.\ A \textbf{392}, 45 (1984).
+
+\bibitem{Simon1983} B. Simon,
+``Holonomy, the quantum adiabatic theorem, and Berry's phase,''
+Phys.\ Rev.\ Lett.\ \textbf{51}, 2167 (1983).
+
+\bibitem{AharonovAnandan1987} Y. Aharonov and J. Anandan,
+``Phase change during a cyclic quantum evolution,''
+Phys.\ Rev.\ Lett.\ \textbf{58}, 1593 (1987).
+
+\bibitem{Penrose1971} R. Penrose,
+``Angular momentum: an approach to combinatorial space-time,''
+in \emph{Quantum Theory and Beyond}, ed.\ T. Bastin
+(Cambridge University Press, 1971).
+
+\bibitem{LivineTambornino2012} E.~R. Livine and J. Tambornino,
+``Spinor representation for loop quantum gravity,''
+J.\ Math.\ Phys.\ \textbf{53}, 012503 (2012).
+
+\bibitem{FreidelSpeziale2010} L. Freidel and S. Speziale,
+``Twisted geometries: A geometric parametrisation of SU(2) phase
+space,'' Phys.\ Rev.\ D \textbf{82}, 084040 (2010).
+
+\bibitem{FreidelSpeziale2010b} L. Freidel and S. Speziale,
+``From twistors to twisted geometries,''
+Phys.\ Rev.\ D \textbf{82}, 084041 (2010).
+
+\bibitem{PenroseRindler1984} R. Penrose and W. Rindler,
+\emph{Spinors and Space-Time, Vol.\ 1} (Cambridge University Press,
+1984).
+
+\bibitem{PenroseRindler1986} R. Penrose and W. Rindler,
+\emph{Spinors and Space-Time, Vol.\ 2} (Cambridge University Press,
+1986).
+
+\bibitem{GHP1973} R. Geroch, A. Held, and R. Penrose,
+``A space-time calculus based on pairs of null directions,''
+J.\ Math.\ Phys.\ \textbf{14}, 874 (1973).
+
+\bibitem{Wigner1959} E.~P. Wigner,
+\emph{Group Theory and its Application to the Quantum Mechanics of
+Atomic Spectra} (Academic Press, 1959).
+
+\bibitem{Weyl1929} H. Weyl,
+``Elektron und Gravitation. I,''
+Z.\ Phys.\ \textbf{56}, 330--352 (1929),
+doi:10.1007/BF01339504.
+
+\bibitem{FockIvanenko1929} V. Fock and D. Ivanenko,
+``G\'eom\'etrie quantique lin\'eaire et d\'eplacement
+parall\`ele,'' C.\ R.\ Acad.\ Sci.\ Paris \textbf{188}, 1470--1472
+(1929).
+
+\bibitem{Fierz1937} M. Fierz,
+``Zur Fermischen Theorie des $\beta$-Zerfalls,''
+Z.\ Phys.\ \textbf{104}, 553--565 (1937).
+
+\bibitem{Hopf1931} H. Hopf,
+``\"Uber die Abbildungen der dreidimensionalen Sph\"are auf die
+Kugelfl\"ache,'' Math.\ Ann.\ \textbf{104}, 637--665 (1931),
+doi:10.1007/BF01457962.
+
+\bibitem{Chern1946} S.-S. Chern,
+``Characteristic classes of Hermitian manifolds,''
+Ann.\ Math.\ \textbf{47}, 85--121 (1946), doi:10.2307/1969037.
+
+\bibitem{Hamilton1853} W.~R. Hamilton,
+\emph{Lectures on Quaternions} (Hodges and Smith, Dublin, 1853).
+
+\bibitem{SimonMukundaSudarshan1989a} R. Simon, N. Mukunda and
+E.~C.~G. Sudarshan,
+``Hamilton's theory of turns generalized to $Sp(2,\R)$,''
+Phys.\ Rev.\ Lett.\ \textbf{62}, 1331--1334 (1989),
+doi:10.1103/PhysRevLett.62.1331.
+
+\bibitem{SimonMukundaSudarshan1989b} R. Simon, N. Mukunda and
+E.~C.~G. Sudarshan,
+``The theory of screws: a new geometric representation for the group
+$SU(1,1)$,'' J.\ Math.\ Phys.\ \textbf{30}, 1000--1006 (1989),
+doi:10.1063/1.528365.
+
+\bibitem{SimonMukundaSudarshan1989c} R. Simon, N. Mukunda and
+E.~C.~G. Sudarshan,
+``Hamilton's theory of turns and a new geometrical representation for
+polarization optics,'' Pramana J.\ Phys.\ \textbf{32}, 769--792
+(1989).
+
+\bibitem{SimonMukunda1992} R. Simon and N. Mukunda,
+``Hamilton's turns and geometric phase for two-level systems,''
+J.\ Phys.\ A: Math.\ Gen.\ \textbf{25}, 6135--6144 (1992).
+
+\bibitem{MukundaSimon1993} N. Mukunda and R. Simon,
+``Quantum kinematic approach to the geometric phase. I. General
+formalism,'' Ann.\ Phys.\ (N.Y.) \textbf{228}, 205--268 (1993),
+doi:10.1006/aphy.1993.1093.
+
+\bibitem{RabeiEtAl1999} E.~M. Rabei, Arvind, N. Mukunda and
+R. Simon, ``Bargmann invariants and geometric phases: A generalized
+connection,'' Phys.\ Rev.\ A \textbf{60}, 3397--3407 (1999),
+arXiv:quant-ph/9907080.
+
+\bibitem{SimonEtAlLorentzTurns2006} R. Simon, S. Chaturvedi,
+V. Srinivasan and N. Mukunda,
+``Hamilton's turns for the Lorentz group,''
+Int.\ J.\ Theor.\ Phys.\ \textbf{45}, 2051--2070 (2006),
+doi:10.1007/s10773-006-9171-7, arXiv:quant-ph/0601060.
+
+\bibitem{MukundaChaturvediSimon2010} N. Mukunda, S. Chaturvedi and
+R. Simon,
+``Hamilton's theory of turns revisited,''
+Pramana --- J.\ Phys.\ \textbf{74}, 1--10 (2010), arXiv:0904.4787
+[quant-ph].
+
+\bibitem{Minogin2011a} V.~G. Minogin,
+``Geometry of the electron local observables,''
+Ann.\ Phys.\ (N.Y.) \textbf{326}, 2773--2792 (2011),
+doi:10.1016/j.aop.2011.06.002.
+
+\bibitem{Minogin2012} V.~G. Minogin,
+``Identities for the electron forms 2 and their 3D representation,''
+Ann.\ Phys.\ (N.Y.) \textbf{327}, 823--840 (2012),
+doi:10.1016/j.aop.2011.12.001.
+
+\bibitem{DaleHerreroMorales2023} R. Dale, A. Herrero and
+J.~A. Morales-Lladosa,
+``Essential Fierz identities for a fermionic field,''
+Phys.\ Scr.\ \textbf{98}, 085302 (2023),
+doi:10.1088/1402-4896/ace1b3, arXiv:2206.00639.
+
+\bibitem{LawsonMichelsohn1989} H.~B. Lawson and M.-L. Michelsohn,
+\emph{Spin Geometry} (Princeton University Press, Princeton, 1989).
+
+\bibitem{Nakahara2003} M. Nakahara,
+\emph{Geometry, Topology and Physics}, 2nd ed.
+(Institute of Physics Publishing, Bristol, 2003).
+
+\bibitem{Yvon1940} J. Yvon,
+``\'Equations de Dirac--Madelung,''
+J.\ Phys.\ Radium \textbf{1}, 18--24 (1940).
+
+\bibitem{Takabayasi1957} T. Takabayasi,
+``Relativistic hydrodynamics of the Dirac matter. Part I. General
+theory,'' Prog.\ Theor.\ Phys.\ Suppl.\ \textbf{4}, 1--80 (1957),
+doi:10.1143/PTPS.4.2.
+
+\bibitem{Lounesto2001} P. Lounesto,
+\emph{Clifford Algebras and Spinors}, 2nd ed.
+(Cambridge University Press, Cambridge, 2001).
+
+\bibitem{Fabbri2026} L. Fabbri,
+``Spinors beyond Dirac, Weyl and Majorana: the flag-dipoles,''
+Adv.\ Appl.\ Clifford Algebras \textbf{36}, 38 (2026),
+doi:10.1007/s00006-026-01458-2, arXiv:2601.16867 [math-ph].
+
+\bibitem{Takahashi1982} Y. Takahashi,
+``Reconstruction of a spinor via Fierz identities,''
+Phys.\ Rev.\ D \textbf{26}, 2169--2171 (1982),
+doi:10.1103/PhysRevD.26.2169.
+
+\bibitem{Takahashi1983} Y. Takahashi,
+``The Fierz identities --- a passage between spinors and tensors,''
+J.\ Math.\ Phys.\ \textbf{24}, 1783--1790 (1983),
+doi:10.1063/1.525896.
+
+\bibitem{Crawford1985} J.~P. Crawford,
+``On the algebra of Dirac bispinor densities: factorization and
+inversion theorems,'' J.\ Math.\ Phys.\ \textbf{26}, 1439--1441
+(1985), doi:10.1063/1.526906.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,13 +1,14 @@
 # Spinor Visualization
 
-Interactive visualization of spinors using a **2D dihedral-line to 3D plane-dihedral construction**.
+Interactive visualization of spinors using the **dihedral representation**.
 
-This project provides tools to visualize and understand spinors — mathematical objects that represent quantum mechanical spin states and rotations in 3D space. The construction starts from a 2D dihedral-line precursor and promotes it to 3D plane-dihedral faces (inclined plane–sphere circle sections) to encode spinor components geometrically.
+This project provides tools to visualize and understand spinors — mathematical objects that represent quantum mechanical spin states and rotations in 3D space. The construction starts from half-angle chords in 2D and promotes them to two dihedral faces in 3D: circles on a sphere whose areas give the component weights and whose oriented markers give the component phases.
 
 ## Features
 
 - **Spinor Mathematics**: Core functions for spinor operations, Pauli matrices, and SU(2) rotations
-- **2D Visualization**: Planar dihedral-line precursor and 2D projections
+- **SU(2) Transport**: The unique transporter between two spinors, in-phase (Pancharatnam) lifts, and geometric phases
+- **2D Visualization**: Planar half-angle chords and 2D projections
 - **3D Visualization**: Interactive 3D plots showing the full spinor geometry
 - **Interactive Notebooks**: Jupyter notebooks with widgets to explore:
   - Rotation axis and angle controls
@@ -18,8 +19,8 @@ This project provides tools to visualize and understand spinors — mathematical
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/spinor-viz.git
-cd spinor-viz
+git clone https://github.com/al-rigazzi/spinor_viz.git
+cd spinor_viz
 
 # Create a virtual environment (recommended)
 python -m venv venv
@@ -51,9 +52,10 @@ jupyter lab notebooks/
 ```
 
 Available notebooks:
-1. **01_spinor_basics.ipynb** - Introduction to the 2D dihedral-line to 3D plane-dihedral construction
+1. **01_spinor_basics.ipynb** - Introduction to the dihedral representation
 2. **02_rotations.ipynb** - Interactive exploration of spinor rotations
 3. **03_animations.ipynb** - Animated spinor evolution under rotation
+4. **04_quantum_gates.ipynb** - Single-qubit gates and their action on spinors
 
 ## Mathematical Background
 
@@ -61,12 +63,28 @@ A spinor $\psi = \begin{pmatrix} \psi_\uparrow \\ \psi_\downarrow \end{pmatrix}$
 
 - $\theta/2$: Polar angle (determines ratio of up/down components)
 - $\phi/2$: Azimuthal angle (overall phase difference)
-- $\alpha/2$: Overall phase
+- $\alpha/2$: Overall phase, equal to $-\gamma$ where $\gamma$ is the mean of the two component phases
 
 The geometric construction maps these to objects on a sphere, where:
-- The equator circle represents the base sphere
-- Two inclined plane–sphere circle sections (plane-dihedral faces) encode the spinor components
-- Arrows on the circles show the complex values
+- The sphere has radius $u = \psi^\dagger\psi$, and its equator is the reference circle
+- The two dihedral faces are circles of radius $u\cos(\theta/2)$ and $u\sin(\theta/2)$, parallel to the bisector planes of the dihedral angle $\theta$ between the equator and the plane normal to the Bloch vector
+- Each face carries an arrow whose angle from the hinge is the argument of the matching component, so $\psi$ and $-\psi$ differ by a half-turn of both arrows
+
+Pass `placement="central"` to the plotting functions to draw both faces as great circles through the center instead. Face areas then no longer encode the component weights.
+
+## Transport Between Spinors
+
+```python
+from spinor_viz import Spinor, transporter, lift_phase
+
+a, b = Spinor.random(0), Spinor.random(1)
+g = transporter(a, b)          # the unique SU(2) matrix with g @ a = b
+
+# Geometric phase of a closed loop of latitude: minus half the solid angle
+theta = 1.1
+loop = [Spinor.from_angles(theta, 2 * np.pi * k / 400) for k in range(400)]
+print(lift_phase(loop), -np.pi * (1 - np.cos(theta)))
+```
 
 ## License
 

@@ -18,7 +18,7 @@ S_u:=\{\xx\in\Rt:\norm{\xx}=u\},\qquad u:=\ssp^\dagger\ssp=|\spu|^2+|\spd|^2.
 Given $\ssp$, the visualization proceeds in three stages:
 \begin{enumerate}
   \item \textbf{Extract} $(u,\theta,\phi,\gamma)$ from the spinor components, where $\theta$ controls magnitudes, $\phi$ is the relative phase, and $\gamma$ is a chosen Hopf-fiber (common) phase.
-  \item \textbf{Construct} the two plane-dihedral circles $c_\uparrow$ and $c_\downarrow$ as explicit plane--sphere intersections,
+  \item \textbf{Construct} the two face circles $c_\uparrow$ and $c_\downarrow$ as explicit plane--sphere intersections,
         with radii matching $u\cos(\theta/2)$ and $u\sin(\theta/2)$.
   \item \textbf{Encode phases} by drawing oriented diameter markers on each circle, determined by the component arguments $\arg(\spu)$ and $\arg(\spd)$.
 \end{enumerate}
@@ -84,27 +84,27 @@ P_\downarrow := -u\,\ee_r(\phi)\in e,
 \end{equation}
 which are the tangency points of $c_\uparrow$ and $c_\downarrow$ with the equator in the reference view.
 
-\paragraph{Plane-dihedral face normals and offsets.}
+\paragraph{Dihedral face normals and offsets.}
 Define the unit normals of the two \emph{offset} planes $U'$ and $L'$ by
 \begin{equation}
 \label{eq:algorithm_plane_normals}
 \hat{\nn}_\uparrow := \sin\thetaT\,\ee_r(\phi)+\cos\thetaT\,\eez,
 \qquad
-\hat{\nn}_\downarrow := \cos\thetaT\,\ee_r(\phi)-\sin\thetaT\,\eez.
+\hat{\nn}_\downarrow := -\cos\thetaT\,\ee_r(\phi)+\sin\thetaT\,\eez.
 \end{equation}
-These satisfy $\hat{\nn}_\uparrow\cdot\hat{\nn}_\downarrow=0$, hence $U'\perp L'$.
+These are the oriented bisector normals $\nn_\uparrow,\nn_\downarrow$ of Section~\ref{sec:hyperchords_faces}. They satisfy $\hat{\nn}_\uparrow\cdot\hat{\nn}_\downarrow=0$, hence $U'\perp L'$.
 The signed plane equations are chosen so that $P_\uparrow\in U'$ and $P_\downarrow\in L'$:
 \begin{equation}
 \label{eq:algorithm_plane_equations}
 U':\ \hat{\nn}_\uparrow\cdot \xx = d_\uparrow,
 \qquad
-L':\ \hat{\nn}_\downarrow\cdot \xx = -d_\downarrow,
+L':\ \hat{\nn}_\downarrow\cdot \xx = d_\downarrow,
 \end{equation}
 where
 \begin{equation}
 d_\uparrow:=\hat{\nn}_\uparrow\cdot P_\uparrow = u\sin\thetaT,
 \qquad
-d_\downarrow:=-(\hat{\nn}_\downarrow\cdot P_\downarrow)=u\cos\thetaT.
+d_\downarrow:=\hat{\nn}_\downarrow\cdot P_\downarrow=u\cos\thetaT.
 \end{equation}
 (These are exactly the offsets stated in Section~\ref{sec:hyperchords_faces}.)
 
@@ -115,7 +115,7 @@ Thus,
 C_\uparrow &= d_\uparrow\,\hat{\nn}_\uparrow, &
 r_\uparrow &= \sqrt{u^2-d_\uparrow^2}=u\cos\thetaT,
 \\
-C_\downarrow &= (-d_\downarrow)\,\hat{\nn}_\downarrow, &
+C_\downarrow &= d_\downarrow\,\hat{\nn}_\downarrow, &
 r_\downarrow &= \sqrt{u^2-d_\downarrow^2}=u\sin\thetaT.
 \end{align}
 Equivalently (using $\rho=\sqrt{u}$),
@@ -136,31 +136,31 @@ One checks directly that $Q\in U'\cap L'$ by dotting with $\hat{\nn}_\uparrow$ a
 
 \subsection{Parametric rendering of the inclined circles}
 To sample points on each circle, choose an orthonormal basis in each plane.
-A convenient choice is to reuse the azimuthal direction $\ee_\varphi(\phi)$, which is orthogonal to both $\ee_r(\phi)$ and $\eez$, hence lies in both planes:
+We reuse the azimuthal direction $\ee_\varphi(\phi)$, which is orthogonal to both $\ee_r(\phi)$ and $\eez$, hence lies in both planes. It is the \emph{directed hinge} $\eez\times\vv/\norm{\eez\times\vv}$, along the line where $E$ and $E'$ meet:
 \begin{equation}
 \bb := \ee_\varphi(\phi),\qquad
-\aaa_\uparrow := \bb\times \hat{\nn}_\uparrow,\qquad
-\aaa_\downarrow := \bb\times \hat{\nn}_\downarrow.
+\aaa_\uparrow := \hat{\nn}_\uparrow\times\bb,\qquad
+\aaa_\downarrow := \hat{\nn}_\downarrow\times\bb.
 \end{equation}
-Then $\{\aaa_\uparrow,\bb\}$ is an orthonormal basis of $U'$, and $\{\aaa_\downarrow,\bb\}$ is an orthonormal basis of $L'$.
+Then $\{\bb,\aaa_\uparrow\}$ is an orthonormal basis of the directions in $U'$, and $\{\bb,\aaa_\downarrow\}$ of those in $L'$, each positively oriented about its face normal.
 The circle parameterizations are
 \begin{align}
 \label{eq:algorithm_circle_param_up}
-\xx_\uparrow(t) &= C_\uparrow + r_\uparrow\bigl(\cos t\,\aaa_\uparrow+\sin t\,\bb\bigr),\qquad t\in[0,2\pi),
+\xx_\uparrow(t) &= C_\uparrow + r_\uparrow\bigl(\cos t\,\bb+\sin t\,\aaa_\uparrow\bigr),\qquad t\in[0,2\pi),
 \\
 \label{eq:algorithm_circle_param_down}
-\xx_\downarrow(t) &= C_\downarrow + r_\downarrow\bigl(\cos t\,\aaa_\downarrow+\sin t\,\bb\bigr),\qquad t\in[0,2\pi).
+\xx_\downarrow(t) &= C_\downarrow + r_\downarrow\bigl(\cos t\,\bb+\sin t\,\aaa_\downarrow\bigr),\qquad t\in[0,2\pi).
 \end{align}
 A renderer can discretize $t_k=2\pi k/N$ and draw the resulting polyline.
 
 \subsection{Phase markers}
 
 Each complex component defines an in-plane direction (a ``flag'' on the corresponding face).
-Using $\psi_\uparrow$ and $\psi_\downarrow$ from above, define the two diameter directions
+Using $\psi_\uparrow$ and $\psi_\downarrow$ from above, define the two marker directions, at the angles $\psi_\uparrow$ and $\psi_\downarrow$ from the directed hinge,
 \begin{equation}
-\dd_\uparrow := \cos\psi_\uparrow\,\aaa_\uparrow+\sin\psi_\uparrow\,\bb,
+\dd_\uparrow := \cos\psi_\uparrow\,\bb+\sin\psi_\uparrow\,\aaa_\uparrow,
 \qquad
-\dd_\downarrow := \cos\psi_\downarrow\,\aaa_\downarrow+\sin\psi_\downarrow\,\bb,
+\dd_\downarrow := \cos\psi_\downarrow\,\bb+\sin\psi_\downarrow\,\aaa_\downarrow,
 \end{equation}
 and render (for example) the oriented segments
 \begin{equation}
@@ -173,8 +173,12 @@ The \emph{relative} phase $\phi$ is visible as the relative rotation between the
 $\phi=\psi_\downarrow-\psi_\uparrow$.
 A common shift $\psi_\uparrow\mapsto\psi_\uparrow+\delta$ and $\psi_\downarrow\mapsto\psi_\downarrow+\delta$
 rotates both markers by the same amount in their respective faces; in terms of \eqref{eq:algorithm_phase_defs} this is precisely $\gamma\mapsto\gamma+\delta$ at fixed $\phi$.
+The markers must be arrows rather than undirected diameters: $\ssp$ and $-\ssp$ share both circles and differ exactly by a half-turn of both markers, which an undirected diameter would not show.
 
-If one prefers to display real/imaginary axes explicitly, draw two orthogonal arrows on each face along $\dd$ and $\dd^\perp$ with $\dd^\perp:=(-\sin\psi)\aaa+(\cos\psi)\bb$, optionally scaling them by $|\Re(\ssp_i)|$ and $|\Im(\ssp_i)|$ and encoding the sign by line style.
+\paragraph{Crossing a pole.}
+The hinge $\eez\times\vv$ reverses when the Bloch vector passes through $\pm\eez$. Along a path through $\theta=0$ the upper marker therefore reverses in space, although $\ssp$ and the angle between marker and hinge both vary continuously; the lower marker does the same at $\theta=\pi$. This reversal belongs to the reference direction and must not be read as the sign change of the spinor, which is a half-turn of both markers relative to an \emph{unchanged} hinge.
+
+The real and imaginary parts are the legs of a right triangle whose hypotenuse is the marker: on each face, draw $C\to C+r\cos\psi\,\bb$ and then $C+r\cos\psi\,\bb\to C+r\,\dd$. Their signed lengths are $\rho\,\Re(\ssp_i)$ and $\rho\,\Im(\ssp_i)$.
 
 \subsection{Complete scene assembly}
 A minimal visualization consists of:
@@ -185,3 +189,9 @@ A minimal visualization consists of:
   \item the phase markers \eqref{eq:algorithm_phase_markers}.
 \end{enumerate}
 Optional elements include the Bloch vector (computed from the normalized spinor) and a meridian arc through $P_\uparrow$ and $P_\downarrow$ to guide the eye.
+
+\paragraph{Central placement.}
+Dropping the offsets, i.e.\ setting $d_\uparrow=d_\downarrow=0$ and giving both circles the radius $u$, yields two great circles through the hinge with the same normals and markers.
+The values $u\cos\thetaT$ and $u\sin\thetaT$ then appear as the semi-minor axes of their orthogonal projections onto the \xyplane{} rather than as radii.
+Each great circle lies half above and half below the \xyplane{}, so we fade the lower half; dashing is reserved for negative real and imaginary parts.
+We use the offset placement throughout, because only there do the disk areas encode the Born weights (Section~\ref{sec:reading_probabilities}).

@@ -102,6 +102,7 @@ dmypy.json
 *.avi
 *.eps
 !docs/*.png
+!paper/Spinor_Transport/holonomy_loop.png
 *.aux
 *.bbl
 *.blg
@@ -110,6 +111,7 @@ dmypy.json
 *.fls
 *.gz
 *.fdb_latexmk
+paper/Spinor_Transport/*Notes.bib
 
 
 # OLD IMP

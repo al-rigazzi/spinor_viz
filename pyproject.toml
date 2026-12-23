@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "spinor-viz"
 version = "0.1.0"
-description = "Interactive visualization of spinors from 2D dihedrals to 3D plane dihedrals"
+description = "Interactive visualization of spinors using the dihedral representation"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
 authors = [
-    {name = "Your Name", email = "your.email@example.com"}
+    {name = "Alessandro Rigazzi"}
 ]
 keywords = ["spinor", "visualization", "quantum mechanics", "rotation", "SU(2)"]
 classifiers = [
@@ -45,8 +45,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/spinor-viz"
-Repository = "https://github.com/yourusername/spinor-viz"
+Homepage = "https://github.com/al-rigazzi/spinor_viz"
+Repository = "https://github.com/al-rigazzi/spinor_viz"
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -1,25 +1,25 @@
 This appendix provides complete pseudocode for the spinor visualization algorithm, consistent with the conventions of Section~\ref{sec:algorithm}. The pseudocode follows the structure of the reference Python implementation (the \texttt{spinor\_viz} package), which uses the symmetric phase parametrization adopted in the paper.
 
 \paragraph{Implementation note.}
-The reference Python implementation, available as an open-source package at \url{https://github.com/al-rigazzi/spinor_viz}, uses a colorblind-friendly palette (the Wong palette~\cite{wong2011points}) and distinct visual encodings to distinguish the two plane-dihedral circles.
+The reference Python implementation, available as an open-source package at \url{https://github.com/al-rigazzi/spinor_viz}, uses a colorblind-friendly palette (the Wong palette~\cite{wong2011points}) and distinct visual encodings to distinguish the two face circles.
 Specifically:
 \begin{itemize}
-    \item The \emph{upper plane-dihedral face} $c_\uparrow$ is drawn with a thicker line (linewidth~3.0) in teal/bluish-green (\texttt{\#009E73}), and its kissing point with the equator $P_\uparrow$ is marked with an upward-pointing triangle ($\blacktriangle$).
-    \item The \emph{lower plane-dihedral face} $c_\downarrow$ is drawn with a thinner line (linewidth~1.5) in orange (\texttt{\#E69F00}), and its kissing point with the equator $P_\downarrow$ is marked with a downward-pointing triangle ($\blacktriangledown$).
-    \item Phase-marker arrows use blue (\texttt{\#0072B2}) for the real part and vermillion (\texttt{\#D55E00}) for the imaginary part, with solid lines and arrowheads for positive values and dashed lines with filled circles for negative values.
+    \item The \emph{upper dihedral face} $c_\uparrow$ is drawn with a thicker line (linewidth~3.0) in teal/bluish-green (\texttt{\#009E73}), and its kissing point with the equator $P_\uparrow$ is marked with an upward-pointing triangle ($\blacktriangle$).
+    \item The \emph{lower dihedral face} $c_\downarrow$ is drawn with a thinner line (linewidth~1.5) in orange (\texttt{\#E69F00}), and its kissing point with the equator $P_\downarrow$ is marked with a downward-pointing triangle ($\blacktriangledown$).
+    \item Each phase marker is an arrow in the color of its face. The hinge diameter is drawn in black, with an open dot at the zero of the phase. The real and imaginary parts of the marker are drawn in blue (\texttt{\#0072B2}) and vermillion (\texttt{\#D55E00}), solid when positive and dashed when negative.
     \item The Bloch vector is drawn in reddish-purple (\texttt{\#CC79A7}).
 \end{itemize}
-These color and thickness choices ensure that the two plane-dihedral circles remain distinguishable both in color and in achromatic reproductions.
+These color and thickness choices ensure that the two face circles remain distinguishable both in color and in achromatic reproductions.
 
 
 \subsection{Main visualization routine}
 
-The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete plane-dihedral visualization.
+The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete dihedral visualization.
 
 \medskip
 \noindent\textbf{Procedure: PlotSpinor3D}\\
 \textbf{Input:} Spinor $\ssp = [\spu, \spd]^T$, view direction (optional)\\
-\textbf{Output:} 3D plot of plane-dihedral visualization
+\textbf{Output:} 3D plot of dihedral visualization
 
 \begin{enumerate}
 \item \textit{Extract parameters and phases:}
@@ -49,19 +49,19 @@ The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete
 \item \textit{Compute plane normals (Section~\ref{sec:algorithm}, Eq.~\eqref{eq:algorithm_plane_normals}):}
 \begin{itemize}
     \item $\hat{\nn}_\uparrow \gets s\,\ee_r + c\,\eez$
-    \item $\hat{\nn}_\downarrow \gets c\,\ee_r - s\,\eez$
+    \item $\hat{\nn}_\downarrow \gets -c\,\ee_r + s\,\eez$
 \end{itemize}
 
 \item \textit{Compute plane offsets (Eq.~\eqref{eq:algorithm_plane_equations}):}
 \begin{itemize}
     \item $d_\uparrow \gets \hat{\nn}_\uparrow\cdot P_\uparrow = u\,s$
-    \item $d_\downarrow \gets -(\hat{\nn}_\downarrow\cdot P_\downarrow)=u\,c$
+    \item $d_\downarrow \gets \hat{\nn}_\downarrow\cdot P_\downarrow=u\,c$
 \end{itemize}
 
 \item \textit{Compute circle centers and radii:}
 \begin{itemize}
     \item $C_\uparrow \gets d_\uparrow\,\hat{\nn}_\uparrow$
-    \item $C_\downarrow \gets (-d_\downarrow)\,\hat{\nn}_\downarrow$
+    \item $C_\downarrow \gets d_\downarrow\,\hat{\nn}_\downarrow$
     \item $r_\uparrow \gets \sqrt{u^2-d_\uparrow^2}=u\,c$
     \item $r_\downarrow \gets \sqrt{u^2-d_\downarrow^2}=u\,s$
 \end{itemize}
@@ -79,31 +79,31 @@ The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete
 
 \item \textit{Choose in-plane bases for parameterization:}
 \begin{itemize}
-    \item $\bb \gets \ee_\varphi$
-    \item $\aaa_\uparrow \gets \bb \times \hat{\nn}_\uparrow$ \quad (normalize if needed)
-    \item $\aaa_\downarrow \gets \bb \times \hat{\nn}_\downarrow$ \quad (normalize if needed)
+    \item $\bb \gets \ee_\varphi$ \quad (the directed hinge)
+    \item $\aaa_\uparrow \gets \hat{\nn}_\uparrow \times \bb$
+    \item $\aaa_\downarrow \gets \hat{\nn}_\downarrow \times \bb$
 \end{itemize}
 
-\item \textit{Draw upper plane-dihedral circle if $r_\uparrow>\epsilon$:}
+\item \textit{Draw upper face circle if $r_\uparrow>\epsilon$:}
 \begin{itemize}
-    \item Parameterize circle points $\xx_\uparrow(t)=C_\uparrow + r_\uparrow\bigl(\cos t\,\aaa_\uparrow+\sin t\,\bb\bigr)$ for $t\in[0,2\pi)$.
+    \item Parameterize circle points $\xx_\uparrow(t)=C_\uparrow + r_\uparrow\bigl(\cos t\,\bb+\sin t\,\aaa_\uparrow\bigr)$ for $t\in[0,2\pi)$.
     \item Draw $c_\uparrow$ in teal/bluish-green (thicker line).
     \item Mark equator contact point $P_\uparrow$ with an upward triangle ($\blacktriangle$).
-    \item Draw the upper phase marker (Step~11).
+    \item Draw the upper phase marker (Step~13).
 \end{itemize}
 
-\item \textit{Draw lower plane-dihedral circle if $r_\downarrow>\epsilon$:}
+\item \textit{Draw lower face circle if $r_\downarrow>\epsilon$:}
 \begin{itemize}
-    \item Parameterize circle points $\xx_\downarrow(t)=C_\downarrow + r_\downarrow\bigl(\cos t\,\aaa_\downarrow+\sin t\,\bb\bigr)$ for $t\in[0,2\pi)$.
+    \item Parameterize circle points $\xx_\downarrow(t)=C_\downarrow + r_\downarrow\bigl(\cos t\,\bb+\sin t\,\aaa_\downarrow\bigr)$ for $t\in[0,2\pi)$.
     \item Draw $c_\downarrow$ in orange (thinner line).
     \item Mark equator contact point $P_\downarrow$ with a downward triangle ($\blacktriangledown$).
-    \item Draw the lower phase marker (Step~11).
+    \item Draw the lower phase marker (Step~13).
 \end{itemize}
 
-\item \textit{Draw phase markers (diameter directions):}
+\item \textit{Draw phase markers:}
 \begin{itemize}
-    \item $\dd_\uparrow \gets \cos\psi_\uparrow\,\aaa_\uparrow+\sin\psi_\uparrow\,\bb$
-    \item $\dd_\downarrow \gets \cos\psi_\downarrow\,\aaa_\downarrow+\sin\psi_\downarrow\,\bb$
+    \item $\dd_\uparrow \gets \cos\psi_\uparrow\,\bb+\sin\psi_\uparrow\,\aaa_\uparrow$
+    \item $\dd_\downarrow \gets \cos\psi_\downarrow\,\bb+\sin\psi_\downarrow\,\aaa_\downarrow$
     \item Draw oriented segments:
     \[
       C_\uparrow \to C_\uparrow + r_\uparrow\,\dd_\uparrow,\qquad
@@ -132,8 +132,8 @@ The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete
 \item $\theta/2 \gets \arctan2(|\spd|,|\spu|)$,\qquad $\theta \gets 2(\theta/2)$
 \item If $|\spu|>0$, set $\psi_\uparrow\gets \arg(\spu)$; else set $\psi_\uparrow\gets 0$
 \item If $|\spd|>0$, set $\psi_\downarrow\gets \arg(\spd)$; else set $\psi_\downarrow\gets 0$
-\item $\phi \gets \psi_\downarrow-\psi_\uparrow \ (\mathrm{mod}\ 2\pi)$
-\item $\gamma \gets \tfrac12(\psi_\uparrow+\psi_\downarrow)\ (\mathrm{mod}\ 2\pi)$
+\item If both components are nonzero, set $\phi \gets \psi_\downarrow-\psi_\uparrow \ (\mathrm{mod}\ 2\pi)$ and $\gamma \gets \tfrac12(\psi_\uparrow+\psi_\downarrow)\ (\mathrm{mod}\ 2\pi)$
+\item Otherwise set $\phi\gets 0$ and $\gamma$ to the argument of the nonzero component
 \item Return $(\theta,\phi,\gamma,\psi_\uparrow,\psi_\downarrow,u,\rho)$
 \end{enumerate}
 

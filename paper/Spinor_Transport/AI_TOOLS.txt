@@ -1,0 +1,20 @@
+AI_TOOLS.txt -- model/version record for the APS AI-use disclosure (r29)
+Referenced from the acknowledgments of spinor_transport_production.tex, which says
+this file records the model versions AS FAR AS THEY ARE RECOVERABLE FROM THE PROJECT
+RECORD and marks explicitly those that are not.  That is what follows.
+
+RECOVERABLE (from this package's own record):
+  Construction rounds r25, r26, r27, r28, r29 (2026-08-27): Anthropic Claude,
+      model "Claude Fable 5" (claude.ai), "Red" role: derivation, patching, gate
+      suites, packaging.
+  Adversarial reviews R24b, R25, R27, R28 (2026-08-26/27): OpenAI ChatGPT.  Basis:
+      "utm_source=chatgpt.com" tags on the R24b ruling's citation URLs and the
+      ChatGPT-style citation tokens in the later rulings.  This identifies the
+      product, not the exact model version.
+
+NOT RECOVERABLE from the record available to the sealing agent (author to
+complete from session records if desired; otherwise this statement stands):
+  Exact OpenAI model versions behind the reviews above.
+  Model versions for rounds r1 .. r24b (2026-07 .. 2026-08), Anthropic Claude
+      (Red), OpenAI ChatGPT (Blue), Google Gemini (expository/editorial review).
+Nothing above is guessed.
