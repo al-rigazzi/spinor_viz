@@ -9,6 +9,7 @@ This Python project provides interactive visualization of spinors using the dihe
   - `geometry.py` - Dihedral faces and phase markers
   - `transport.py` - SU(2) transporters and geometric phases
   - `momentum.py` - Momenta as pairs of null vectors, propagator poles
+  - `compton.py` - Compton scattering and its hyperbolic triangle
   - `visualization.py` - 2D and 3D plotting utilities
   - `utils.py` - Helper functions
 - `notebooks/` - Interactive Jupyter notebooks

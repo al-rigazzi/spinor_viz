@@ -170,6 +170,21 @@ def splitting_surface(
     )
 
 
+def spin_axis(Q: np.ndarray) -> np.ndarray:
+    """
+    Return the spin axis selected by a splitting of a timelike momentum.
+
+    It is the four-vector ``S = (k₁ - k₂) / √p²``, with ``S² = -1`` and
+    ``S·p = 0``. In the rest frame it is a unit three-vector.
+    """
+    Q = np.asarray(Q, dtype=complex)
+    w = abs(np.linalg.det(Q))
+    if w < _TOL:
+        raise ValueError("A lightlike momentum has no rest frame")
+    k1, k2 = null_momentum(Q[:, 0]), null_momentum(Q[:, 1])
+    return np.append(np.linalg.norm(k1) - np.linalg.norm(k2), k1 - k2) / w
+
+
 def slash(energy: float, momentum: np.ndarray) -> np.ndarray:
     """Return ``γ·p`` in the chiral basis, metric ``(+,-,-,-)``."""
     energy, p = _momentum(energy, momentum)

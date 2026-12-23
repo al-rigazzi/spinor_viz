@@ -21,6 +21,7 @@ from spinor_viz.core import (
     rotate_vector_around_axis,
 )
 from spinor_viz.geometry import DihedralFace, dihedral_geometry
+from spinor_viz.compton import compton_momenta
 from spinor_viz.momentum import (
     null_momentum,
     pole_weights,
@@ -1130,4 +1131,57 @@ def plot_pole_weights(
     ax.legend(loc='upper left', frameon=False)
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
+    return ax
+
+
+def plot_compton_triangle(
+    theta: float, omega: float = 1.0, mass: float = 1.0, ax: Optional[plt.Axes] = None
+) -> plt.Axes:
+    """
+    Draw the triangle of Compton scattering in the Poincaré disk.
+
+    The initial electron is at rest, at the center. The circle is at infinity
+    and holds the two photon directions, ``theta`` apart.
+
+    Parameters
+    ----------
+    theta : float
+        Scattering angle in the rest frame of the electron, in (0, π].
+    omega, mass : float
+        Photon energy and electron mass; they place the outgoing electron.
+    ax : plt.Axes, optional
+        Axes to draw on.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 5))
+    _, k, p_out, k_out = compton_momenta(omega, theta, mass)
+    ends = [k[1:3] / k[0], k_out[1:3] / k_out[0]]
+    # Geodesic between the points at infinity: a circle meeting the disk at
+    # right angles, centered where the two tangents cross
+    if np.pi - theta > 1e-6:
+        center = np.array([np.cos(theta / 2), np.sin(theta / 2)]) / np.cos(theta / 2)
+        sweep = theta / 2 + np.pi + np.linspace(1, -1, 100) * (np.pi - theta) / 2
+        far = center + np.tan(theta / 2) * np.column_stack([np.cos(sweep), np.sin(sweep)])
+        if np.linalg.norm(far[0] - ends[0]) > np.linalg.norm(far[-1] - ends[0]):
+            far = far[::-1]
+    else:
+        far = np.array(ends)
+    outline = np.vstack([[0, 0], far, [0, 0]])
+    ax.fill(*outline.T, color=COLOR_SURFACE, alpha=0.25, linewidth=0)
+    ax.plot(*far.T, color=COLOR_SURFACE, linewidth=1.5)
+    ax.add_patch(Circle((0, 0), 1, fill=False, color='black', linewidth=1.2))
+    for end, color in zip(ends, COLOR_NULL):
+        ax.plot([0, end[0]], [0, end[1]], color=color, linewidth=2)
+        ax.plot(*end, 'o', color=color, markersize=8, zorder=4)
+    ax.plot(0, 0, 'o', color='black', markersize=7, zorder=5)
+    recoil = p_out[1:3] / (mass + p_out[0])
+    ax.plot(*recoil, 'o', color='white', markeredgecolor='black', markersize=7, zorder=5)
+    ax.set_xlim(-1.12, 1.12)
+    ax.set_ylim(-1.12, 1.12)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
     return ax

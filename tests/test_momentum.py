@@ -13,6 +13,7 @@ from spinor_viz.momentum import (
     null_momentum,
     pole_weights,
     slash,
+    spin_axis,
     split_momentum,
     splitting_surface,
 )
@@ -114,3 +115,24 @@ def test_plots_run(energy):
     ax = plot_pole_weights(1.0, p_squared=energy**2 - 1)
     ax.figure.canvas.draw()
     plt.close("all")
+
+
+@pytest.mark.parametrize("energy, p", [x for x in MOMENTA if x[0] > np.linalg.norm(x[1])])
+def test_splitting_is_a_spin_axis(energy, p):
+    gamma5 = np.diag([-1, -1, 1, 1])
+    w = np.sqrt(energy**2 - p @ p)
+    for t, a in RNG.uniform(0, 3, size=(3, 2)):
+        Q, _ = split_momentum(energy, p, t, a)
+        S = spin_axis(Q)
+        assert_allclose(S[0] ** 2 - S[1:] @ S[1:], -1, atol=1e-10)
+        assert_allclose(S[0] * energy - S[1:] @ p, 0, atol=1e-10)
+        if np.linalg.norm(p) > 0:  # the parameter is the rest-frame angle to p
+            along = S[1:] @ p / np.linalg.norm(p)
+            assert_allclose(along * w / energy, np.cos(t), atol=1e-10)
+        # Spin up and down: right-handed parts ξ and ζ
+        s_slash = slash(abs(S[0]), np.sign(S[0] or 1) * S[1:]) * np.sign(S[0] or 1)
+        u = np.vstack([w * np.linalg.inv(Q).conj().T, Q])
+        assert_allclose(slash(energy, p) @ u, w * u, atol=1e-10)
+        assert_allclose(gamma5 @ s_slash @ u, u @ np.diag([1, -1]), atol=1e-10)
+        ubar = u.conj().T @ slash(1.0, np.zeros(3))
+        assert_allclose(u @ ubar, slash(energy, p) + w * np.eye(4), atol=1e-10)
