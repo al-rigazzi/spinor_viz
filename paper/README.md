@@ -64,3 +64,14 @@ things changed, so its hash differs from the one pinned in the r29 package:
   number material moved to an appendix, and the discussion of boosts of Weyl
   spinors dropped.
 - The author block has a new affiliation line and contact address.
+- Unified section-scoped numbering for theorems, lemmas, propositions,
+  corollaries, definitions and remarks; reorganized Section III (hinge
+  characterization placed before tilt and angle laws), Section IV (discrete
+  $O(N^{-2})$ Pancharatnam overlap chains and $H$ versus $H^*$ holonomies
+  grouped with closed ray-loop holonomy), Section V (timelike Weyl-pair
+  intervals and the unequal-length ellipsoid placed ahead of the two-spin
+  transporter subsection), and Section VI (streamlined Dirac frame, Fierz
+  null-parallelogram, and Lounesto singular-strata dictionary); cleaned up
+  Fig. 2 (`make_holonomy_figure.py`) and tightened the abstract and
+  introduction while keeping every verification gate (`verify_*.py`,
+  `blue_checks_gate.py`, and `gate_tex_xref.py --release`) green.

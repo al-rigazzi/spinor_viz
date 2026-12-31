@@ -38,46 +38,28 @@ a metric construction}
 \date{\today}
 
 \begin{abstract}
-We give a unified geometric account of two-component spinors as
-endpoint data for group transport. In a common trivialization, two
-unit spinors with their phases retained (\emph{decorated} spinors)
-determine a unique $\SU$ element carrying one to the other, with an
-explicit closed form whose scalar and vector parts are the standard
-spinor bilinears; passage to projective spinors leaves a $U(1)$
-family. We describe this family as a pencil of rotation planes hinged
-on the chord joining the endpoint Bloch vectors, derive explicit tilt
-and rotation-angle laws, characterize the geodesic (Pancharatnam)
-representative, show that each transporter carries the endpoint along a
-circular arc that leaves the geodesic at the phase of the spinor
-overlap, and establish a midpoint factorization. The
-associated moving-frame form is pure gauge; its Hopf-line projection
-gives the Pancharatnam--Berry connection and curvature, with the
-$4\pi$ spinor periodicity as the monodromy of $SU(2)\to SO(3)$. These
-endpoint elements are kinematic, transform covariantly under
-independent changes of endpoint frame, and are not the holonomy of an
-independently specified connection. For $\SL$ a single spinor no
-longer determines the transporter, because of its null-rotation
-stabilizer; a normalized spin frame restores uniqueness, and reduction
-to its ordered pair of celestial rays leaves a $\C^\times$ screw
-pencil obeying a holomorphic angle law whose coefficients are
-cross-end frame brackets, with the Euclidean laws as its elliptic
-slice. A pure state of two spins is itself such an element: a maximally
-entangled state is an $\SU$ transporter, and partial entanglement adds a
-boost whose rapidity $\omega$ gives the concurrence, $1/\cosh\omega$.
-Finally, writing a classical commuting Dirac spinor as a pair
-of Weyl legs identifies $S+iP$ with their spinor bracket, the vector
-and axial currents with the diagonals of the corresponding null
-wedge, and, on the nondegenerate frame locus, the self-dual tensor
-bilinear with the bracket-weighted generator of the frame's own
-$\C^\times$ pencil; the current-sector Fierz identities then follow from the
-null-wedge metric identities, and the singular Lounesto sector is the
-rank-one degeneration of the frame. We also give an explicit
-$O(N^{-2})$ error bound for Pancharatnam overlap chains sampled from a
-$C^2$ regular Bloch-sphere loop. The work is primarily a
-systematization of standard spinor geometry around a common
-endpoint-transport viewpoint; its additional elements are
-several explicit consequences of the ray-reduced and Lorentzian
-constructions.
+We treat two-component spinors as kinematic endpoint data for group
+transport. Two unit spinors with phases retained (\emph{decorated}
+spinors) determine a unique $\SU$ transporter whose scalar and vector
+parts are the standard spinor bilinears and which transforms covariantly
+under independent endpoint frame changes. Passing to rays leaves a
+$U(1)$ pencil of rotation planes hinged on the Bloch chord: we
+characterize the geodesic (Pancharatnam) hinge representative, derive
+explicit plane-tilt and rotation-angle laws, show that each transporter
+carries the initial Bloch vector along a circular arc departing the
+geodesic at the overlap phase, and establish midpoint factorization. The
+moving-frame form is pure gauge, while its Hopf projection yields the
+Pancharatnam--Berry connection, $4\pi$ double-cover monodromy, and an
+$O(N^{-2})$ error bound for discrete overlap chains on $C^2$ regular
+loops. In $\SL$, single spinors leave a null-rotation ambiguity resolved
+by normalized spin frames; ray-pair reduction gives a $\C^\times$ screw
+pencil obeying a holomorphic angle law, while two-spin pure states act
+as $\SL$ transporters whose boost rapidity $\omega$ sets the concurrence
+$1/\cosh\omega$. Finally, a classical Dirac spinor forms an unnormalized
+spin frame whose bracket gives $S+iP$, null-wedge diagonals give the
+vector and axial currents (yielding the current-sector Fierz
+identities), self-dual tensor bilinear gives the bracket-weighted pencil
+generator, and rank-one degeneration gives Lounesto's singular classes.
 \end{abstract}
 
 \maketitle
@@ -86,178 +68,93 @@ constructions.
 \label{sec:intro}
 
 A two-component spinor is conventionally introduced as a vector in an
-abstract representation space, with its geometric content --- the
-half-angle response to rotations, the sign change under $2\pi$, the
-projective Bloch-sphere shadow --- derived afterwards. This paper takes
-the opposite route. We treat spinors as \emph{endpoint data}: the
-boundary decorations of a transport process, in the same sense
-in which the endpoints of a Wilson line in the fundamental
-representation transform under the gauge group at each end. The
-transport element itself --- a group element, not a connection one-form;
-the distinction matters and we maintain it strictly --- is then
-\emph{determined} by the endpoint data, and the classical
-apparatus of spinor geometry (bilinears, Bloch vectors, Berry phases,
-flag structures) emerges as the bookkeeping of that determination.
-Throughout the finite-dimensional constructions below, ``endpoint
-transporter'' means the unique group element relating the endpoint
-data \emph{after both endpoint fibres have been expressed in chosen
-frames}, i.e.\ in a common trivialization. Under independent changes
-of endpoint frame, $\varphi\mapsto h_0\varphi$, $\psi\mapsto h_1\psi$,
-the element determined by Theorem~\ref{thm:unique} below transforms
-covariantly,
+abstract representation space, with its geometric content --- half-angle
+rotations, sign reversal under $2\pi$, and projective Bloch shadow ---
+derived afterwards. Here we take the converse route, treating spinors as
+\emph{endpoint data} that fix a group transport element (not a
+connection one-form) once both endpoint fibres are expressed in chosen
+frames. Under independent changes of endpoint frame,
+$\varphi\mapsto h_0\varphi$ and $\psi\mapsto h_1\psi$, the transporter
+of Theorem~\ref{thm:unique} transforms covariantly like an open Wilson
+line,
 \begin{equation}
 g(h_0\varphi,\,h_1\psi)\;=\;h_1\,g(\varphi,\psi)\,h_0^{-1},
 \label{eq:endpointcov}
 \end{equation}
-exactly as an open Wilson line does at its two ends. It is therefore
-gauge-covariant endpoint data, not a gauge-invariant quantity, and
-not a reconstruction of the path-dependent holonomy of an
-unspecified connection: two spinors sitting in unrelated fibres over
-two points of a manifold do not by themselves determine the parallel
-transport of any connection between those points.
+representing kinematic, gauge-covariant endpoint data rather than the
+path-dependent holonomy of an external connection.
 
-Five strands of existing work border this program, and we state our
-relation to each at the outset. First, the abelian part of the
-differential limit is classical: the phase $\arg\ip{\psi}{\psi+d\psi}$
-integrated along a path is the Pancharatnam connection
-\cite{Pancharatnam1956}, whose holonomy is the geometric phase of Berry
-\cite{Berry1984} in the fibre-bundle formulation of Simon
-\cite{Simon1983}; see also \cite{AharonovAnandan1987}. Our
-Section~\ref{sec:differential} recovers this structure, embedded in its
-non-abelian $\mathfrak{su}(2)$-valued completion, and adds a metric
-rendering of it. Second, the idea that group elements carry spinorial
-data at their two ends is the open edge of a spin network
-\cite{Penrose1971}, and has been developed extensively in the spinorial
-and twistorial formulations of loop quantum gravity
-\cite{LivineTambornino2012,FreidelSpeziale2010,FreidelSpeziale2010b}.
-We claim no priority for the endpoint picture itself; what we supply
-is the systematic elementary development of the endpoint reading,
-with a small number of apparently unrecorded consequences flagged as
-such below. Third, the
-Lorentzian material of Section~\ref{sec:lorentz} lives inside the
-two-spinor calculus of Penrose and Rindler
-\cite{PenroseRindler1984,PenroseRindler1986}, whose index and flag
-conventions we follow, with the flagpole normalization
-stated at \eqref{eq:bracketflag}. The flag and flagpole structure, the null
-tetrad, and
-the celestial sphere are theirs. What we add there is organization: the no-go statements assemble
-standard facts (parabolic stabilizers, orthochronicity) around a
-single counting bookkeeping, and the dyad--tetrad dictionary is
-classical. A fourth strand is the closest prior art to the drawable-group-geometry
-aspect of this paper, and we state the relation explicitly. Hamilton's
-\emph{theory of turns} \cite{Hamilton1853} represents elements of
-$\SU$ as equivalence classes of directed great-circle arcs on $S^2$,
-composing by a parallelogram law --- manifestly the same circle of
-ideas as the rhombus reading of Theorem~\ref{thm:unique} and the
-chord/hinge constructions of Section~\ref{sec:transporter}. The
-construction was generalized to the noncompact groups
-$SU(1,1)\simeq Sp(2,\R)$ by Simon, Mukunda and Sudarshan
-\cite{SimonMukundaSudarshan1989a,SimonMukundaSudarshan1989b}, applied
-to polarization optics \cite{SimonMukundaSudarshan1989c}, revisited
-via binary rotations \cite{MukundaChaturvediSimon2010}, and extended
-to $\SL$ itself --- the double cover of $SO(3,1)$ --- by Simon,
-Chaturvedi, Srinivasan and Mukunda \cite{SimonEtAlLorentzTurns2006}.
-Closest of all to the present combination of ingredients, Simon and
-Mukunda \cite{SimonMukunda1992} treat the geometric phase of
-two-level systems \emph{within} the turns picture, which is
-precisely the pairing --- drawable $\SU$ geometry together with
-Pancharatnam--Berry holonomy --- that
-Sections~\ref{sec:transporter} and \ref{sec:differential} develop here.
-The subsequent quantum-kinematic formulation of Mukunda and Simon
-\cite{MukundaSimon1993} develops the ray-space geometric phase of an
-arbitrary open curve, in which the special roles of geodesics and
-of Bargmann invariants emerge; the connection between Bargmann
-invariants and geometric phases was subsequently generalized,
-through the notion of null-phase curves, by Rabei, Arvind, Mukunda
-and Simon \cite{RabeiEtAl1999}. These are the closest antecedents of the
-cyclic-overlap (Bargmann-product) constructions used in
-Section~\ref{sec:fields}: the exact identity between a cyclic
-overlap product and the geodesic-polygon flux is theirs, and what
-Proposition~\ref{prop:chain} adds is only the discretization
-estimate for a regular loop.
-Any claim of geometric novelty for a picture of $\SU$ or $\SL$
-elements as arc-like objects composing by a parallelogram rule must
-therefore be referred to that literature, and we make none. What
-differs here is the \emph{data carried at the ends}: a turn
-is free to slide along its great circle and singles out no states,
-whereas the present construction fixes the element by two \emph{decorated} spinors and
-derives its uniqueness from that decoration, which is what the
-orientation-necessity results of this paper are about. The specific
-tilt and angle laws, the oriented hinge clause, the holomorphic
-bracket coefficients and the dihedral marker construction were not
-found in the turns literature surveyed, but the boundary is a matter
-of degree rather than of kind, and we record it here rather than in a
-novelty claim. A fifth strand is the classical algebra
-of Dirac bilinear covariants and its inversion
-\cite{Fierz1937,Takahashi1982,Crawford1985}, including Minogin's
-geometric analysis of the electron's local observables and their
-second-power identities \cite{Minogin2011a,Minogin2012}; it is
-engaged in Section~\ref{sec:fields}, where the covariants are shown
-to be pointwise readouts of the frame structure, with the familiar
-Fierz relations appearing among the algebraic constraints obeyed by
-the image of the frame map.
+This work is primarily a systematizing and pedagogical development at
+the intersection of five established strands. (1)~In the differential
+limit, the abelian projection $\arg\ip{\psi}{\psi+d\psi}$ is the
+Pancharatnam connection \cite{Pancharatnam1956}, whose holonomy is
+Berry's geometric phase \cite{Berry1984} in Simon's bundle formulation
+\cite{Simon1983} (see also \cite{AharonovAnandan1987}), recovered here
+inside its flat $\mathfrak{su}(2)$ moving-frame completion. (2)~Group
+elements dressed by spinorial endpoint data form the open edges of spin
+networks \cite{Penrose1971} and twisted geometries in loop quantum
+gravity \cite{LivineTambornino2012,FreidelSpeziale2010,FreidelSpeziale2010b}.
+(3)~The Lorentzian constructions follow the two-spinor calculus, null
+tetrad, and celestial-sphere geometry of Penrose and Rindler
+\cite{PenroseRindler1984,PenroseRindler1986} (with flagpole
+normalization \eqref{eq:bracketflag}), organizing parabolic-stabilizer
+and orthochronicity obstructions under a common dimension count.
+(4)~For drawable group geometry, Hamilton's \emph{theory of turns}
+\cite{Hamilton1853} --- generalized to $SU(1,1)\simeq Sp(2,\R)$ and
+polarization optics by Simon, Mukunda and Sudarshan
+\cite{SimonMukundaSudarshan1989a,SimonMukundaSudarshan1989b,SimonMukundaSudarshan1989c},
+revisited via binary rotations \cite{MukundaChaturvediSimon2010},
+extended to $\SL$ \cite{SimonEtAlLorentzTurns2006}, and paired with
+two-level geometric phase \cite{SimonMukunda1992}, quantum-kinematic
+Bargmann invariants \cite{MukundaSimon1993}, and null-phase curves
+\cite{RabeiEtAl1999} --- represents group elements by sliding arcs
+composing via a parallelogram rule. Whereas a turn slides freely along
+its great circle without singling out states, our transporter is pinned
+at both ends by \emph{decorated} spinors, making the double-cover sign
+between $g$ and $-g$ structurally indispensable
+(Remark~\ref{rem:orientation}). (5)~In the field sector, the algebra and
+inversion of Dirac bilinear covariants
+\cite{Fierz1937,Takahashi1982,Crawford1985} and local electron
+observables \cite{Minogin2011a,Minogin2012} emerge as pointwise readouts
+of a single two-leg spin frame.
 
-This paper should be read for what it is: a \emph{systematizing and
-largely expository} development. The great majority of its content
-consists of elementary consequences of standard two-spinor structure
---- Theorem~\ref{thm:unique}, for instance, is quaternion division in
-bilinear dress --- organized around the transport reading; the analytic derivations
-are accompanied by randomized numerical regression suites that test
-the formulas, the sign and orientation conventions, and the
-exceptional cases. Several elementary formulas useful to this
-organization were not encountered in the finite literature survey
-performed for this work, and are claimed only as such: the tilt and
-angle laws of the ray-reduced pencil (Proposition~\ref{prop:tilt});
-the oriented clause of the hinge trichotomy
-(Theorem~\ref{prop:hinge}); the explicit bracket coefficients
-of the holomorphic angle law (Theorem~\ref{thm:holo}); and the reading
-of the overlap phase as the departure angle of an arc
-(Proposition~\ref{prop:departure}), the formula for that phase and its
-construction from the areas of two spherical triangles being known in
-polarization optics. The
-square-root obstruction on $(-1)\times$parabolic elements
-(Proposition~\ref{prop:nosqrt}) and the counting bookkeeping
-(Lemma~\ref{lem:counting}) are elementary consequences of Jordan
-form and orbit--stabilizer counting respectively, useful here for
-organization, and we attach no priority language to them. What we regard
-as the paper's actual contributions are: (a) a drawable form of the
-transporter, as a directed arc between two decorated endpoints
-(Section~\ref{sec:arcs}), together with the demonstration that the sign
-distinguishing $g$ from $-g$, i.e.\ the kernel of $SU(2)\to SO(3)$, is
-needed to state the results (Remark~\ref{rem:orientation} and its
-recurrences) --- the sign itself being standard double-cover structure;
-(b) the single organized route from
-endpoint transport to the classical Dirac dictionary; and (c) one
-honestly open problem (the conformal analogue of the tilt law). The
-intended audience is pedagogical and methodological.
+Within this unified route from endpoint kinematics to the Dirac
+dictionary, several explicit formulas were not encountered in our
+literature survey and are recorded on that footing: the oriented hinge
+trichotomy (Theorem~\ref{prop:hinge}), the plane-tilt and angle laws of
+the ray-reduced pencil (Proposition~\ref{prop:tilt}), the reading of the
+overlap phase as the endpoint departure angle of the transport arc
+(Proposition~\ref{prop:departure}; its wave-plate formula and
+two-triangle area construction are known in polarization optics), the
+$O(N^{-2})$ discretization bound for regular Pancharatnam overlap chains
+(Proposition~\ref{prop:chain}), and the cross-end bracket coefficients
+of the holomorphic angle law (Theorem~\ref{thm:holo}). The conformal
+Lorentzian analogue of the metric tilt law remains an open problem.
+Analytic derivations are paired with automated symbolic and numerical
+regression suites checking all conventions and degenerate strata.
 
-Two pictures are used. A single spinor is drawn by the \emph{dihedral
-representation} of the companion paper \cite{RigazziViz}, restated in
-Section~\ref{sec:dihedral}: a hinged pair of oriented plane elements
-(circles with arrow markers) that encodes moduli, relative phase and
-global phase. The transporter between two spinors is drawn by its arc on
-the sphere, Section~\ref{sec:arcs}.
-
-The paper is organized as follows. Section~\ref{sec:prelim} fixes
-notation and recalls the Hopf-fibration parametrization.
-Section~\ref{sec:transporter} contains the core results: the
-uniqueness/decoration theorem, the master bilinear identities, the
-pencil lemma, the tilt and angle laws, the hinge (Pancharatnam)
-characterization, the arc picture of the transporter with its
-response to frame twists and reversal, and the midpoint
-factorization.
-Section~\ref{sec:differential} passes to the differential limit and
-holonomy. Section~\ref{sec:lorentz} develops the Lorentzian case: the
-null-rotation obstruction, the spin-frame resolution, the explicit
-transporter, time orientation, the failure of midpoint factorization,
-the complexified ($\C^\times$) pencil with its holomorphic angle
-law and Euclidean reduction, and the pure states of two spins, read as
-transporters whose boost measures the entanglement. Section~\ref{sec:fields} distributes the
-endpoint data over a base manifold and reads the classical Dirac
-invariants --- scalar, pseudoscalar, vector, axial, tensor --- as
-pointwise geometry of the resulting frame field, with the Fierz
-identities as corollaries and Berry holonomies realized as limits of
-Pancharatnam overlap chains. Section~\ref{sec:conclusion} concludes.
+Two complementary visual encodings are employed: a single decorated
+spinor is rendered by the \emph{dihedral representation} of the
+companion paper \cite{RigazziViz} (Section~\ref{sec:dihedral}), while
+the transporter between two spinors is rendered by its directed surface
+arc on $S^2$ (Section~\ref{sec:arcs}). Section~\ref{sec:prelim} sets up
+the Hopf parametrization and central dihedral rendering.
+Section~\ref{sec:transporter} establishes $\SU$ transporter uniqueness,
+master bilinear identities, the chord pencil, the Pancharatnam hinge
+trichotomy, tilt and angle laws, the surface-arc and frame-twist
+geometry, and midpoint factorization. Section~\ref{sec:differential}
+treats the flat moving-frame limit, Hopf projection to Berry holonomy,
+$O(N^{-2})$ convergence of discrete overlap chains, and $4\pi$
+monodromy. Section~\ref{sec:lorentz} develops $\SL$ spin frames,
+timelike Weyl-pair intervals and unequal-length ellipsoids
+(Section~\ref{sec:unequal}), the $\C^\times$ holomorphic screw pencil
+(Section~\ref{sec:complexpencil}), the $-N_b$ square-root obstruction
+(Proposition~\ref{prop:nosqrt}), and two-spin pure states as
+transporters (Section~\ref{sec:pair}). Section~\ref{sec:fields} derives
+the Dirac bilinear dictionary, Fierz parallelogram identities, and
+Lounesto singular strata. Section~\ref{sec:conclusion} concludes, and
+Appendix~\ref{app:chern} fixes Hopf--Chern sign conventions and zero
+loci.
 
 \section{Preliminaries}
 \label{sec:prelim}
@@ -1936,28 +1833,15 @@ whole $\C^\times$.
 \begin{remark}[Parabolic degeneration as merged sky-points]
 \label{rem:merged}
 The pencil \eqref{eq:Dw} exists iff the two sky-points are distinct.
-As they merge, the normalization $\sip{o}{\iota}=1$ forces the frame
---- and $K$ --- to diverge. In the affine chart $o=e_1$,
-$\iota_{\rm raw}=e_1+\epsilon\,e_2$, with
-$\iota=\iota_{\rm raw}/\sip{o}{\iota_{\rm raw}}$ and the standard
-Frobenius norm, the normalized generator has exactly
-$\|K\|_F=\sqrt{2+4/|\epsilon|^2}\sim 2/|\epsilon|$. Neither
-$\|\cdot\|_F$ nor the affine coordinate $\epsilon$ is
-$\SL$-invariant, so this is a \emph{coordinate diagnostic} rather
-than an intrinsic scalar; the invariant content is that normalizing a
-pair whose bracket tends to zero makes the pencil generator singular,
-at rate $O(|\sip{o}{\iota_{\rm raw}}|^{-1})$ in a fixed regular
-gauge. In that sense $K$ is an
-intrinsically ill-conditioned coordinate near the merged-ray locus
---- any numerical use of the pencil there requires either a
-thresholded parabolic representation or reformulation in
-merger-regular variables; this is a conditioning property of the
-normalization, not an error amplification of the underlying
-geometry. The stabilizer structure must be stated carefully, since
-three different groups are in play. For two \emph{distinct} ordered
-sky rays the common stabilizer is the semisimple torus $\C^\times$.
-When the rays merge, the stabilizer of the single remaining ray is
-\emph{larger}, not smaller: it is the Borel subgroup
+As they merge, enforcing $\sip{o}{\iota}=1$ makes $K$ diverge at rate
+$O(|\sip{o}{\iota_{\rm raw}}|^{-1})$ in any fixed regular gauge (e.g.\
+for $o=e_1$, $\iota_{\rm raw}=e_1+\epsilon e_2$, the coordinate
+diagnostic $\|K\|_F=\sqrt{2+4/|\epsilon|^2}\sim 2/|\epsilon|$ reflects
+ill-conditioning of the normalized parametrization rather than singular
+underlying geometry). Three stabilizers must be distinguished. For two
+\emph{distinct} ordered sky rays the common stabilizer is the torus
+$\C^\times$. When the rays merge, the stabilizer of the single ray
+enlarges to the Borel subgroup
 \begin{equation}
 \operatorname{Stab}([o])
 =\Big\{\begin{pmatrix}\lambda&b\\0&\lambda^{-1}\end{pmatrix}
@@ -1965,19 +1849,14 @@ When the rays merge, the stabilizer of the single remaining ray is
 \;\simeq\;\C^\times\ltimes\C .
 \label{eq:borel}
 \end{equation}
-The unipotent group $N_b\simeq\C$ of null rotations is its subgroup
-$\lambda=1$, and is the stabilizer of the \emph{decorated spinor}
-fixed exactly (Theorem~\ref{thm:nogo}); it also arises as the
-parabolic limit of suitably rescaled members of the distinct-ray
-pencil as the two fixed points coalesce. The parabolic class thus
-acquires a geometric face through that limit --- it is not the
-stabilizer of the merged ray. The three obstructions of this section
---- single-spinor nonuniqueness (Theorem~\ref{thm:nogo}), the frame's
-residual freedom, and the failure of square roots
-(Proposition~\ref{prop:nosqrt}) --- share the same unipotent
-subgroup $N_b$ rather than the same domain of occurrence: the
-single-spinor ambiguity is present whenever only one exact spinor is
-supplied, not only at coalescence.
+Its unipotent subgroup $N_b\simeq\C$ ($\lambda=1$) is the stabilizer of
+the \emph{exact decorated spinor} (Theorem~\ref{thm:nogo}) and also
+arises as a rescaled parabolic limit of the distinct-ray pencil as the
+fixed points coalesce. Single-spinor nonuniqueness
+(Theorem~\ref{thm:nogo}), frame residual freedom, and the square-root
+obstruction (Proposition~\ref{prop:nosqrt}) thus share the unipotent
+subgroup $N_b$, though single-spinor nonuniqueness holds everywhere
+rather than only at ray merger.
 \end{remark}
 
 The chord-and-hinged-pencil geometry of
@@ -2029,21 +1908,11 @@ projectivization, in keeping with the theme of this paper --- and
 the collapse of the wedge on the light cone (a statement about
 sky-points) is a related but distinct phenomenon.
 
-\begin{sloppypar}
-Algebraic midpoint (square-root) interpolation of transporters --- no
-metric or exponential-geodesic structure on $\SL$ is invoked here ---
-therefore meets an
-\emph{exceptional parabolic locus} in the Lorentzian case, the set
-of $(-1)\times$(parabolic) elements, which is positive-dimensional
-but of positive codimension in $\SL$ --- $\operatorname{tr}g=-2$ is
-one complex, hence two real, conditions. A generic unconstrained real
-one-parameter path therefore \emph{avoids} it. In a constrained
-family for which the exceptional condition is forced, intersections
-may be isolated in the family parameter; ambient transversality is
-not available to a one-real-dimensional path against a
-real-codimension-two locus (a two-real-dimensional family meets it
-transversally in isolated points).
-\end{sloppypar}
+Algebraic square-root interpolation in $\SL$ thus meets the
+$(-1)\times$(parabolic) locus, which has real codimension two
+($\operatorname{tr}g=-2$): generic unconstrained one-parameter paths
+avoid it, whereas two-parameter families intersect it at isolated
+points.
 
 \subsection{Two spins: the pair state as a transporter}
 \label{sec:pair}
