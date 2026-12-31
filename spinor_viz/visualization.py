@@ -419,9 +419,11 @@ def plot_spinor_2d(
     ax : plt.Axes, optional
         Existing axes to plot on. If None, creates new figure.
     show_ellipses : bool
-        If True, shows the projected ellipses (default).
+        If True (default), draws the faces as they project onto the plane.
     show_circles : bool
-        If True, shows undistorted circles (2D representation).
+        If True, draws the faces laid flat, as tangent circles with their true
+        radii. The two flags are independent: for the circles alone, also pass
+        ``show_ellipses=False``.
     figsize : Tuple[int, int]
         Figure size if creating new figure.
     placement : {'offset', 'central'}
