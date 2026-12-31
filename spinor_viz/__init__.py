@@ -27,10 +27,22 @@ from spinor_viz.compton import (
     compton_triangle,
     minkowski,
 )
+from spinor_viz.dirac import (
+    DiracBilinears,
+    dirac_bilinears,
+    dirac_frame,
+    dirac_matrix,
+    dirac_spinor,
+    lounesto_class,
+)
 from spinor_viz.lorentz import (
     frame_transporter,
+    lorentz_generator,
     lorentz_matrix,
     lorentz_screw,
+    screw_generator,
+    screw_matrix,
+    screw_trace,
     spin_frame,
 )
 from spinor_viz.momentum import (
@@ -121,8 +133,10 @@ from spinor_viz.visualization import (
     plot_ray_side,
     plot_rings,
     plot_simplex,
+    plot_sky,
     plot_splitting_3d,
     plot_splitting_section,
+    plot_wedge,
 )
 
 __version__ = "0.1.0"
@@ -155,9 +169,19 @@ __all__ = [
     "compton_trace",
     "compton_triangle",
     "minkowski",
+    "DiracBilinears",
+    "dirac_bilinears",
+    "dirac_frame",
+    "dirac_matrix",
+    "dirac_spinor",
+    "lounesto_class",
     "frame_transporter",
+    "lorentz_generator",
     "lorentz_matrix",
     "lorentz_screw",
+    "screw_generator",
+    "screw_matrix",
+    "screw_trace",
     "spin_frame",
     "antisymmetric_state",
     "breaking_points",
@@ -226,6 +250,8 @@ __all__ = [
     "plot_ray_side",
     "plot_rings",
     "plot_simplex",
+    "plot_sky",
     "plot_splitting_3d",
     "plot_splitting_section",
+    "plot_wedge",
 ]

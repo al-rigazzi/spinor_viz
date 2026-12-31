@@ -9,7 +9,8 @@ This Python project provides interactive visualization of spinors using the dihe
   - `geometry.py` - Dihedral faces and phase markers
   - `transport.py` - SU(2) transporters and geometric phases
   - `momentum.py` - Momenta as pairs of null vectors, propagator poles
-  - `lorentz.py` - Spin frames, their transporter, and Lorentz transformations
+  - `lorentz.py` - Spin frames, their transporter, Lorentz transformations, and screws around two light rays
+  - `dirac.py` - Dirac spinors as pairs of light rays, their bilinears and Lounesto classes
   - `compton.py` - Compton scattering and its hyperbolic triangle
   - `paths.py` - The 3D Euclidean propagator as a sum over spinor chains
   - `pairs.py` - Pairs of spins, entanglement as a transporter, joint probabilities

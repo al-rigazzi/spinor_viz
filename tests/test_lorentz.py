@@ -5,13 +5,30 @@ Tests for spinor_viz.lorentz module.
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
+from scipy.integrate import solve_ivp
+from scipy.linalg import expm
 
 from spinor_viz.compton import compton_momenta
 from spinor_viz.core import pauli
-from spinor_viz.lorentz import frame_transporter, lorentz_matrix, lorentz_screw, spin_frame
+from spinor_viz.lorentz import (
+    frame_transporter,
+    lorentz_generator,
+    lorentz_matrix,
+    lorentz_screw,
+    screw_generator,
+    screw_matrix,
+    screw_trace,
+    spin_frame,
+)
 from spinor_viz.momentum import momentum_matrix, null_momentum, split_momentum
 from spinor_viz.pairs import spin_direction
-from spinor_viz.transport import charge_conjugate, su2_axis_angle, transporter
+from spinor_viz.transport import (
+    charge_conjugate,
+    pencil_angle,
+    ray_transporter,
+    su2_axis_angle,
+    transporter,
+)
 
 METRIC = np.diag([1, -1, -1, -1])
 
@@ -189,7 +206,123 @@ def test_screw_of_simple_cases():
         assert rapidity == angle == 0 and not rays.any()
 
 
+def test_columns_are_the_tetrad_of_the_frame():
+    """t, x, y, z from the null vectors l = oō, n = ιῑ, m = oῑ, as in the paper."""
+    rng = np.random.default_rng(10)
+    sigma = [pauli(k) for k in range(4)]
+    for _ in range(20):
+        o, i = spin_frame(random_matrix(rng)).T
+        l, n, m = (np.array([a.conj() @ s @ b for s in sigma]) for a, b in ((o, o), (i, i), (o, i)))
+        tetrad = np.column_stack([(l + n) / 2, m.real, -m.imag, (l - n) / 2])
+        assert_allclose(lorentz_matrix(np.column_stack([o, i])), tetrad, atol=1e-12 * np.abs(tetrad).max())
+
+
+def test_screw_generator_is_the_formula_of_the_paper():
+    """K = -o<ι, ·> - ι<o, ·>, with K² = 1 and no trace."""
+    rng = np.random.default_rng(11)
+    for _ in range(30):
+        frame = spin_frame(random_matrix(rng))
+        o, i = frame.T
+        k = screw_generator(frame)
+        for x in (o, i, random_spinor(rng)):
+            assert_allclose(k @ x, -o * bracket(i, x) - i * bracket(o, x), atol=1e-10)
+        assert_allclose(k @ k, np.eye(2), atol=1e-9)
+        assert_allclose(np.trace(k), 0, atol=1e-10)
+        scaled = frame @ np.diag(random_spinor(rng))
+        assert_allclose(screw_generator(scaled), k, atol=1e-9)
+
+
+def test_screws_form_a_group_with_the_given_boost_and_turn():
+    rng = np.random.default_rng(12)
+    for _ in range(50):
+        frame = random_matrix(rng)
+        v, w = rng.uniform(-1, 1, 2) + 1j * rng.uniform(-1, 1, 2)
+        product = screw_matrix(frame, v) @ screw_matrix(frame, w)
+        assert_allclose(product, screw_matrix(frame, v + w), atol=1e-9)
+        assert_allclose(screw_matrix(frame, w + 2j * np.pi), -screw_matrix(frame, w), atol=1e-9)
+        w = abs(w.real) + 1j * w.imag
+        rapidity, angle, rays = lorentz_screw(screw_matrix(frame, w))
+        assert_allclose([rapidity, angle], [w.real, -w.imag], atol=1e-9)
+        assert_allclose(rays, [spin_direction(s) for s in frame.T], atol=1e-8)
+
+
+def test_all_transformations_between_two_pairs_of_rays():
+    """g D_w carries rays to rays, and nothing else does."""
+    rng = np.random.default_rng(13)
+    for _ in range(30):
+        start, end = random_matrix(rng), random_matrix(rng)
+        w = complex(*rng.normal(size=2))
+        moved = frame_transporter(start, end) @ screw_matrix(start, w) @ start
+        for a, b in zip(moved.T, end.T):
+            assert_allclose(spin_direction(a), spin_direction(b), atol=1e-9)
+        # Any other choice of sizes and phases is a member of the family
+        other = frame_transporter(start, end @ np.diag(np.exp(random_spinor(rng))))
+        rest = np.linalg.inv(frame_transporter(start, end)) @ other
+        w = 2 * np.log((rest @ start[:, 0])[0] / start[0, 0])
+        assert_allclose(rest, screw_matrix(start, w), atol=1e-9)
+
+
+def test_angle_law():
+    rng = np.random.default_rng(14)
+    for _ in range(50):
+        start, end = random_matrix(rng), random_matrix(rng)
+        w = complex(*rng.normal(size=2))
+        a, b = screw_trace(start, end)
+        rapidity, angle, _ = lorentz_screw(frame_transporter(start, end) @ screw_matrix(start, w))
+        law = a * np.cosh(w / 2) + b * np.sinh(w / 2)
+        found = np.cosh((rapidity - 1j * angle) / 2)
+        assert min(abs(law - found), abs(law + found)) < 1e-9 * max(1, abs(law))
+        o, i, o2, i2 = *spin_frame(start).T, *spin_frame(end).T
+        assert_allclose([a, b], [(bracket(o, i2) - bracket(i, o2)) / 2,
+                                 -(bracket(o, i2) + bracket(i, o2)) / 2])
+
+
+def test_turns_of_rotations_are_the_pencil_of_su2():
+    """For unit spinors, w = 2iβ is the family of ray_transporter, and B is imaginary."""
+    rng = np.random.default_rng(15)
+    for _ in range(30):
+        s, t = random_spinor(rng), random_spinor(rng)
+        t = t * np.exp(-1j * np.angle(np.vdot(s, t)))
+        start, end = (np.column_stack([x, -charge_conjugate(x)]) for x in (s, t))
+        beta = rng.uniform(-3, 3)
+        turned = frame_transporter(start, end) @ screw_matrix(start, 2j * beta)
+        assert_allclose(turned, ray_transporter(s, t, beta), atol=1e-12)
+        a, b = screw_trace(start, end)
+        assert_allclose([a, b], [np.vdot(s, t).real, 0], atol=1e-12)
+        between = np.arccos(np.clip(spin_direction(s) @ spin_direction(t), -1, 1))
+        assert_allclose(np.cos(pencil_angle(between, beta) / 2), a.real * np.cos(beta), atol=1e-9)
+
+
+def test_generator_of_a_field_moves_a_charge():
+    """The exponential of ½(E + iB)·σ solves the equation of motion."""
+    rng = np.random.default_rng(16)
+    for _ in range(10):
+        electric, magnetic = rng.normal(size=(2, 3)) / 2
+        field = np.zeros((4, 4))
+        field[1:, 0] = electric
+        field[1, 2], field[2, 3], field[3, 1] = -magnetic[2], -magnetic[0], -magnetic[1]
+        field = field - field.T
+        a = lorentz_generator(field)
+        assert_allclose(a, sum((e + 1j * b) * pauli(k + 1) / 2
+                               for k, (e, b) in enumerate(zip(electric, magnetic))))
+        assert_allclose(lorentz_matrix(expm(a)), expm(field @ METRIC), atol=1e-10)
+
+        def force(_, u):
+            return np.append(electric @ u[1:], u[0] * electric + np.cross(u[1:], magnetic))
+
+        velocity = rng.normal(size=3)
+        start = np.append(np.sqrt(1 + velocity @ velocity), velocity)
+        end = solve_ivp(force, (0, 1.5), start, rtol=1e-10, atol=1e-12).y[:, -1]
+        assert_allclose(lorentz_matrix(expm(1.5 * a)) @ start, end, rtol=1e-7, atol=1e-7)
+
+
 def test_invalid_input():
+    with pytest.raises(ValueError):
+        lorentz_generator(np.eye(4))
+    with pytest.raises(ValueError):
+        lorentz_generator(np.zeros((3, 3)))
+    with pytest.raises(ValueError):
+        screw_matrix(np.ones((2, 2)), 1.0)
     for bad in (np.ones((2, 2)), np.zeros((2, 2)), np.ones(4), np.eye(3)):
         with pytest.raises(ValueError):
             spin_frame(bad)

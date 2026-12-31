@@ -22,6 +22,8 @@ from spinor_viz.core import (
 )
 from spinor_viz.geometry import DihedralFace, dihedral_geometry
 from spinor_viz.compton import compton_momenta
+from spinor_viz.dirac import dirac_bilinears
+from spinor_viz.lorentz import lorentz_screw, screw_matrix, spin_frame
 from spinor_viz.networks import breaking_points, link_strength, linked_sets, simplex_outcomes
 from spinor_viz.momentum import (
     null_momentum,
@@ -29,6 +31,7 @@ from spinor_viz.momentum import (
     split_momentum,
     splitting_surface,
 )
+from spinor_viz.pairs import axis_spinors, spin_direction
 
 # Colorblind-friendly palette (Wong palette)
 # https://www.nature.com/articles/nmeth.1618
@@ -43,6 +46,8 @@ COLOR_NULL = ('#0072B2', '#D55E00')
 COLOR_POLES = ('#009E73', '#CC79A7')
 COLOR_SURFACE = '#8C8C8C'
 COLOR_RINGS = ('#0072B2', '#D55E00', '#009E73')
+COLOR_FLOW = '#0072B2'    # Lines along which light rays move
+COLOR_FIXED = '#D55E00'   # Light rays that stay in place
 
 # Line widths
 LINEWIDTH_UP = 3.0        # Thicker for c_up
@@ -1560,6 +1565,172 @@ def plot_simplex(
     ax.set_ylim(-0.95, 1.45)
     ax.set_aspect('equal')
     ax.set_axis_off()
+    return ax
+
+
+def _sky_paths(g: np.ndarray) -> Tuple[np.ndarray, np.ndarray, bool]:
+    """
+    Return how ``g``, applied little by little, moves light rays.
+
+    The first value has shape (lines, 801, 3), the second holds the rays that
+    stay in place, and the third tells whether the lines are closed.
+    """
+    rapidity, angle, rays = lorentz_screw(g)
+    if not rays.any():
+        return np.zeros((0, 801, 3)), rays[:0], False
+    closed = False
+    if np.array_equal(*rays):
+        # A null rotation is ±(1 + N) with N² = 0, and 1 + tN if applied t times
+        g = spin_frame(g)
+        step = g / (np.trace(g) / 2) - np.eye(2)
+        times = np.tan(np.linspace(-1.54, 1.54, 801)) / np.linalg.norm(step)
+        moves = np.eye(2) + times[:, None, None] * step
+        opposite = axis_spinors(rays[0])[:, 1]
+        across = normalize(spin_direction(opposite + 1e-3 * step @ opposite) + rays[0])
+        count = 10
+    else:
+        across = normalize(rays[1] - rays[0])
+        closed = rapidity < 1e-9
+        ratio = abs(angle) / max(rapidity, 1e-9)
+        end = np.pi / abs(angle) if closed else min(6, 8 * np.pi / max(ratio, 1e-9)) / rapidity
+        frame = np.column_stack([axis_spinors(ray)[:, 0] for ray in rays])
+        moves = np.array([screw_matrix(frame, t * (rapidity - 1j * angle))
+                          for t in np.linspace(-end, end, 801)])
+        count = max(2, round(10 / max(1, ratio)))
+    if closed:
+        # Circles around the two rays, spread evenly over the longer way between them
+        far = _leaning_frame(-(rays[0] + rays[1]), across)[0]
+        half = np.pi - _angle_between(*rays) / 2
+        t = half * np.linspace(-1, 1, 11)[1:-1, None]
+        starts = np.cos(t) * far + np.sin(t) * across
+    else:
+        # Lines from ray to ray, spread evenly over the circle halfway
+        up = _leaning_frame(np.array([0.0, 0, 1]), across)[0]
+        t = 2 * np.pi * (np.arange(count)[:, None] + 0.5) / count
+        starts = np.cos(t) * up + np.sin(t) * np.cross(across, up)
+    spinors = np.array([axis_spinors(normalize(start))[:, 0] for start in starts])
+    a, b = np.moveaxis(np.einsum('tij,sj->sti', moves, spinors), -1, 0)
+    mixed = 2 * a.conj() * b
+    paths = np.stack([mixed.real, mixed.imag, abs(a) ** 2 - abs(b) ** 2], axis=-1)
+    return paths / (abs(a) ** 2 + abs(b) ** 2)[..., None], rays, closed
+
+
+def plot_sky(
+    g: np.ndarray,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (18, 12),
+) -> 'Axes3D':
+    """
+    Draw how a Lorentz transformation moves the directions of light rays.
+
+    The lines are the paths of light rays if the transformation is applied
+    little by little. The dots are the rays that stay in place. Lines behind the
+    sphere are faint. The sphere stays empty if every ray stays in place.
+
+    Parameters
+    ----------
+    g : np.ndarray
+        Any invertible 2×2 matrix, see :func:`spinor_viz.lorentz.lorentz_matrix`.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    ax = plot_directions(np.zeros((0, 3)), (), ax=ax, view_angles=view_angles)
+    tilt, turn = np.radians(view_angles)
+    viewer = np.array([np.cos(tilt) * np.cos(turn), np.cos(tilt) * np.sin(turn), np.sin(tilt)])
+    paths, rays, closed = _sky_paths(g)
+    for path in paths:
+        facing = path @ viewer
+        for part, alpha in ((facing > 0, 1), (facing <= 0, ALPHA_BELOW)):
+            ax.plot(*np.where(part[:, None], path, np.nan).T, color=COLOR_FLOW,
+                    linewidth=1.4, alpha=alpha)
+        at = int(np.clip(np.argmax(facing), 1, 799)) if closed else 400
+        if facing[at] > 0:
+            ahead = normalize(path[at + 1] - path[at - 1])
+            ax.quiver(*path[at], *(0.2 * ahead), color=COLOR_FLOW, linewidth=1.6,
+                      arrow_length_ratio=0.9)
+    if len(rays):
+        ax.scatter(*(1.02 * rays).T, s=70, color=COLOR_FIXED, depthshade=False)
+    return ax
+
+
+def plot_wedge(
+    psi: np.ndarray,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (12, -65),
+) -> 'Axes3D':
+    """
+    Draw the two light rays of a Dirac spinor as a wedge in the light cone.
+
+    The vertical direction is energy. The other two span the plane of the two
+    rays. The current ``j`` is one diagonal of the wedge, and ``j₅`` is the
+    other one, from the tip of ``l`` to the tip of ``n``. The size is chosen so
+    that ``j`` has the same height for all spinors. If the wedge is closed,
+    ``n`` starts at the tip of ``l``, and ``j₅`` is left out.
+
+    Parameters
+    ----------
+    psi : np.ndarray
+        The four components, see :mod:`spinor_viz.dirac`.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
+    b = dirac_bilinears(psi)
+    l, n = (b.vector - b.axial) / (2 * b.vector[0]), (b.vector + b.axial) / (2 * b.vector[0])
+    first, second = (ray[1:] / ray[0] if ray[0] > 1e-12 else None for ray in (l, n))
+    first, second = (second if first is None else first), (first if second is None else second)
+    # Horizontal axes: across the wedge, and along the direction halfway between the rays
+    across, along = second - first, second + first
+    if np.linalg.norm(across) < 1e-9:
+        across = np.cross(along, np.eye(3)[np.argmin(np.abs(along))])
+    across = normalize(across)
+    if np.linalg.norm(along) < 1e-9:
+        along = np.cross(across, np.eye(3)[np.argmin(np.abs(across))])
+    along = normalize(along)
+    l, n = (np.array([v[1:] @ across, v[1:] @ along, v[0]]) for v in (l, n))
+
+    ax.computed_zorder = False
+    height, turn = np.array([[0.0], [1.0]]), np.linspace(0, 2 * np.pi, 61)
+    ax.plot_surface(height * np.cos(turn), height * np.sin(turn), height * np.ones_like(turn),
+                    color=COLOR_SURFACE, alpha=0.13, linewidth=0, zorder=1)
+    ax.plot(np.cos(turn), np.sin(turn), 1, color=COLOR_SURFACE, linewidth=0.8, zorder=1)
+    ax.add_collection3d(Poly3DCollection([[np.zeros(3), l, l + n, n]], color=COLOR_SURFACE,
+                                         alpha=0.25, linewidth=0, zorder=2))
+    # A closed wedge is a single line: draw n from the tip of l, and j as a pale line below
+    closed = np.linalg.norm(np.cross(l, n)) < 1e-9
+    zero, side, above = np.zeros(3), np.array([0.13, 0, 0]), np.array([0, 0, 0.1])
+    arrows = [
+        ('j', zero, l + n, COLOR_POLES[0], l + n + above),
+        ('l', zero, l, COLOR_NULL[0], l / 2 - side if closed else 1.1 * l + above),
+        ('n', l if closed else zero, n, COLOR_NULL[1], l + n / 2 + side if closed else 1.1 * n + above),
+        ('j₅', l, n - l, COLOR_POLES[1], l + (n - l) / 4 + above),
+    ]
+    for label, start, vector, color, place in arrows[:3] if closed else arrows:
+        size = np.linalg.norm(vector)
+        if size < 1e-9:
+            continue
+        pale = closed and label == 'j'
+        ax.quiver(*start, *vector, color=color, linewidth=9 if pale else 2.4, zorder=3,
+                  alpha=0.35 if pale else 1, arrow_length_ratio=0 if pale else 0.07 / size)
+        ax.text(*place, label, color=color, fontsize=13, ha='center', va='center', zorder=4)
+    for setter, limits in ((ax.set_xlim, (-1, 1)), (ax.set_ylim, (-1, 1)), (ax.set_zlim, (0, 1.1))):
+        setter(*limits)
+    ax.set_box_aspect((2, 2, 1.1), zoom=1.35)
+    ax.set_axis_off()
+    ax.view_init(*view_angles)
     return ax
 
 
