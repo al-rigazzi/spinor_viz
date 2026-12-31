@@ -1,43 +1,23 @@
 \section{\label{sec:introduction} Introduction}
 
-Spinors were discovered by {\'E}lie Cartan \cite{Cartan1913groupes}
-while he was working on the linear representation of simple groups.
-They are the most basic representation of the
-rotation and Lorentz groups and all other representations can be obtained
-as tensor products of spinors \cite{cartan2012theory}.
-For this reason, they are often loosely described as the square
-roots of Euclidean (or Minkowskian) vectors \cite{farmelo2009strangest}.
-Spinors are difficult to picture not only because
-their components are in general complex, but also because when the Euclidean space
-is rotated by an angle of $2\pi$, they do not return to their initial state (like vectors do),
-but acquire a multiplicative phase of $-1$. Only rotations
-of multiples of $4\pi$ are thus equivalent to the identity operator on spinors.
+Spinors were discovered by {\'E}lie Cartan~\cite{Cartan1913groupes}
+in his classification of the linear representations of simple Lie groups.
+They form the fundamental representation of the
+rotation and Lorentz groups, from whose tensor products all higher-spin representations are built~\cite{cartan2012theory},
+and are accordingly often described as ``square roots'' of Euclidean or Minkowskian vectors~\cite{farmelo2009strangest}.
+Despite their ubiquity in describing $\half$ quantum systems~\cite{hladik1996spineurs,schwichtenberg2015physics}
+and their rich links to quaternions, the Hopf fibration, stereographic projection, and M\"obius transformations~\cite{hanson2006visualizing,penrose1984spinors,needham2021visual},
+spinors remain notoriously difficult to picture: their components are complex, and a $2\pi$ spatial rotation multiplies a spinor by $-1$, requiring a full $4\pi$ rotation to restore the state.
 
-The standard approach for visualizing the state of a two-level quantum system is the Bloch sphere representation. While powerful and widely used, the Bloch sphere has a fundamental limitation: it represents only the \emph{direction} associated with a spinor (via the Bloch vector $\vv$), collapsing the global phase information. Furthermore, the Bloch sphere does not make explicit how the individual spinor components contribute to the overall state.
+The standard visualization of a two-level pure state is the Bloch sphere. While indispensable, the projective map $\mathbb{C}^2\setminus\{0\}\to\mathbb{C}P^1\simeq S^2$ collapses the global $U(1)$ fiber, identifies $\ssp$ with $-\ssp$, and hides the individual spin-up and spin-down complex amplitudes into a single unit direction $\vv$.
 
-Spinors are not only intimately related to several group-theoretical
-and geometrical objects, such as quaternions, Hopf fibrations,
-stereographic projections, and M\"obius transformations
-\cite{hanson2006visualizing,penrose1984spinors,needham2021visual},
-but also of great importance for physics, as they are needed
-to correctly describe the wavefunction of $\half$ particles
-\cite{hladik1996spineurs,schwichtenberg2015physics}.
-
-In this work, we develop a geometric representation of
-two-dimensional spinors that overcomes these limitations.
-Starting from simple considerations about vectors, reference
-frames, and half-angle constructions, we build a visualization
-where:
+In this paper we construct the \emph{dihedral representation}, an embedding of a two-component spinor into $\Rt$ relative to a chosen computational reference plane that retains every real degree of freedom:
 \begin{itemize}
-    \item The \emph{moduli} of the spinor components are encoded as the radii of two circle sections on a sphere;
-    \item The \emph{relative phase} between components appears as the difference between two marker angles, one on each circle;
-    \item The \emph{global phase} appears as a common rotation of the two markers;
-    \item The characteristic $4\pi$-periodicity of spinors is made visually manifest.
+    \item The \emph{squared moduli} (Born weights) of the two components appear directly as the areas of two offset circular sections on a sphere;
+    \item The \emph{component phases} appear as oriented radius markers measured from a common hinge line, so their relative angle gives the azimuthal phase $\phi$ and their common shift gives the Hopf-fiber phase $\gamma$;
+    \item The sign flip $\ssp\mapsto-\ssp$ under a $2\pi$ physical rotation appears manifestly as a simultaneous half-turn of both markers on unchanged circles.
 \end{itemize}
 
-The paper is organized as follows. In Section~\ref{sec:planar} we introduce a planar half-angle construction that serves as the foundation for the three-dimensional visualization. Section~\ref{sec:hyperchords} promotes this construction to $\Rt$, defining the face circles that form our spinor representation. Section~\ref{sec:su2_viz} connects the geometric construction to the standard spinor formalism and shows how $\sut$ rotations act on the visualization. Section~\ref{sec:algorithm} presents the rendering algorithm with pseudocode. We conclude with a discussion in Section~\ref{sec:discussion}.
-An open-source Python implementation of the visualization, together with interactive Jupyter notebooks, is available at \url{https://github.com/al-rigazzi/spinor_viz}~\cite{spinor_viz_github}.
-
-The reader interested in a comprehensive exposure of spinors
-and their algebra is referred to articles \cite{steane2013introduction,wheler2000spinor}
-and monographs \cite{lounesto2001clifford,penrose1984spinors,hall2015lie} on the subject.
+Section~\ref{sec:planar} introduces a planar half-angle chord construction that motivates the spatial geometry. Section~\ref{sec:hyperchords} promotes these chords to two orthogonal offset circle sections (the dihedral faces) on a sphere in $\Rt$. Section~\ref{sec:su2_viz} connects the geometry to the $\sut\to\sot$ Bloch map and establishes three independent geometric readouts of the Born weights. Section~\ref{sec:algorithm} gives the complete closed-form rendering specification and accessible visual encoding, and Section~\ref{sec:discussion} compares the construction with existing visualizations (including Penrose's flag), demonstrates 2D projections and rotational dynamics, and connects to a companion treatment of two-spinor transport~\cite{rigazzi2026transport}.
+An open-source reference package, \texttt{spinor\_viz}, is available at \url{https://github.com/al-rigazzi/spinor_viz}~\cite{spinor_viz_github}.
+For background on spinor algebra we refer to~\cite{steane2013introduction,wheler2000spinor,lounesto2001clifford,penrose1984spinors,hall2015lie}.
