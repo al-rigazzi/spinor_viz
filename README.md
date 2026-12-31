@@ -66,7 +66,7 @@ A spinor $\psi = \begin{pmatrix} \psi_\uparrow \\ \psi_\downarrow \end{pmatrix}$
 
 - $\theta/2$: Polar angle (determines ratio of up/down components)
 - $\phi/2$: Azimuthal angle (overall phase difference)
-- $\alpha/2$: Overall phase, equal to $-\gamma$ where $\gamma$ is the mean of the two component phases
+- $\alpha/2$: Overall phase, equal to minus the mean of the two component phases
 
 The geometric construction maps these to objects on a sphere, where:
 - The sphere has radius $u = \psi^\dagger\psi$, and its equator is the reference circle

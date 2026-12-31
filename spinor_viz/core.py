@@ -94,8 +94,7 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
         s_up   = |s| * cos(θ/2) * exp(-i(α/2 + φ/2))
         s_down = |s| * sin(θ/2) * exp(-i(α/2 - φ/2))
 
-    In terms of the fiber phase γ (the mean of the two component phases),
-    α/2 = -γ.
+    Here -α/2 is the mean of the two component phases.
 
     Parameters
     ----------
@@ -107,7 +106,7 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     Tuple[float, float, float]
         (half_theta, half_alpha, half_phi) - the three half-angles.
         - half_theta: θ/2 ∈ [0, π/2]
-        - half_alpha: α/2 = -γ ∈ [0, 2π) (overall phase)
+        - half_alpha: α/2 ∈ [0, 2π) (overall phase)
         - half_phi: φ/2 ∈ [0, 2π) (relative phase)
 
     Notes
@@ -117,6 +116,9 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     exceed the azimuth of the Bloch vector by 2π. Reducing φ alone to [0, 2π)
     would flip the sign of the spinor: ``(θ, α, φ)`` and ``(θ, α + 2π, φ + 2π)``
     are the same spinor, ``(θ, α, φ + 2π)`` is its negative.
+
+    The visualization paper keeps φ in [0, 2π) instead. Its fiber phase γ is
+    -α/2 when φ < 2π here, and -α/2 + π otherwise (mod 2π).
 
     Examples
     --------
