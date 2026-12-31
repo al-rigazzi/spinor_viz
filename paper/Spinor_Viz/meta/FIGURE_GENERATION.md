@@ -187,12 +187,7 @@ Interactive 3D Plotly visualization from `spinor_viz.visualization`.
 
 ## Jupyter Notebooks
 
-Interactive exploration of all visualizations is available via the Jupyter notebooks in `notebooks/`:
-
-1. `01_spinor_basics.ipynb` — Introduction to spinors
-2. `02_rotations.ipynb` — SU(2) rotations and the Bloch sphere
-3. `03_animations.ipynb` — Animated spinor dynamics
-4. `04_quantum_gates.ipynb` — Quantum gate actions on spinors
+Interactive exploration of all visualizations is available via the Jupyter notebooks in `notebooks/`. The [README](../../../README.md#notebooks) lists them.
 
 Launch with:
 ```bash

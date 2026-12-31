@@ -127,14 +127,17 @@ class TestHalfAngles:
             ht, ha, hp = spinor_to_halfangles(s_original)
             s_reconstructed = halfangles_to_spinor(ht, ha, hp)
 
-            # They should be equal up to a global phase
-            ratio = s_original / s_reconstructed
-            if np.abs(s_reconstructed[0]) > 1e-10:
-                phase = ratio[0]
-            else:
-                phase = ratio[1]
+            # Equal including the global phase
+            assert_allclose(s_reconstructed, s_original, atol=1e-12)
 
-            assert_allclose(np.abs(phase), 1, atol=1e-10)
+    def test_azimuth_covers_two_turns(self):
+        """φ and φ + 2π share a Bloch vector but give opposite spinors."""
+        s = np.exp(1j * np.array([1.0, -1.0])) / np.sqrt(2)
+        ht, ha, hp = spinor_to_halfangles(s)
+        assert hp > np.pi
+        assert_allclose(halfangles_to_spinor(ht, ha, hp), s, atol=1e-12)
+        assert_allclose(halfangles_to_spinor(ht, ha, hp - np.pi), -s, atol=1e-12)
+        assert_allclose(halfangles_to_spinor(ht, ha - np.pi, hp - np.pi), s, atol=1e-12)
 
 
 class TestBlochVector:
@@ -187,6 +190,12 @@ class TestSpinorClass:
 
         s = Spinor.from_angles(np.pi, 0)
         assert_allclose(s.bloch_vector(), [0, 0, -1], atol=1e-10)
+
+    def test_random_directions_are_uniform(self):
+        """Every component of a uniform direction has mean 0 and mean square 1/3."""
+        v = np.array([Spinor.random(seed).bloch_vector() for seed in range(4000)])
+        assert_allclose(v.mean(axis=0), 0, atol=0.03)
+        assert_allclose((v**2).mean(axis=0), 1 / 3, atol=0.03)
 
     def test_rotation_preserves_norm(self):
         """Rotation should preserve spinor norm."""

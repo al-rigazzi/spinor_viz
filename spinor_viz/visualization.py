@@ -99,45 +99,6 @@ def _add_static_legend_3d(
             label='Faded: below the xy-plane')
 
 
-def _generate_circle_points(
-    center: np.ndarray,
-    radius: float,
-    normal: np.ndarray,
-    n_points: int = 50
-) -> np.ndarray:
-    """
-    Generate points on a circle in 3D space.
-
-    Parameters
-    ----------
-    center : np.ndarray
-        Center of the circle (3D point).
-    radius : float
-        Radius of the circle.
-    normal : np.ndarray
-        Normal vector to the plane of the circle.
-    n_points : int
-        Number of points to generate.
-
-    Returns
-    -------
-    np.ndarray
-        Array of shape (n_points, 3) with circle points.
-    """
-    normal = normalize(normal)
-
-    # Find two orthogonal vectors in the plane
-    if abs(normal[2]) < 0.9:
-        u = normalize(np.cross(normal, [0, 0, 1]))
-    else:
-        u = normalize(np.cross(normal, [1, 0, 0]))
-    v = normalize(np.cross(normal, u))
-
-    angles = np.linspace(0, 2 * np.pi, n_points)
-    points = center + radius * (np.outer(np.cos(angles), u) + np.outer(np.sin(angles), v))
-    return points
-
-
 def _split_at_plane(points: np.ndarray, tol: float = 1e-9) -> list:
     """
     Split a 3D polyline into its parts above and below the xy-plane.
@@ -419,9 +380,11 @@ def plot_spinor_2d(
     ax : plt.Axes, optional
         Existing axes to plot on. If None, creates new figure.
     show_ellipses : bool
-        If True, shows the projected ellipses (default).
+        If True (default), draws the faces as they project onto the plane.
     show_circles : bool
-        If True, shows undistorted circles (2D representation).
+        If True, draws the faces laid flat, as tangent circles with their true
+        radii. The two flags are independent: for the circles alone, also pass
+        ``show_ellipses=False``.
     figsize : Tuple[int, int]
         Figure size if creating new figure.
     placement : {'offset', 'central'}

@@ -94,8 +94,7 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
         s_up   = |s| * cos(θ/2) * exp(-i(α/2 + φ/2))
         s_down = |s| * sin(θ/2) * exp(-i(α/2 - φ/2))
 
-    In terms of the fiber phase γ (the mean of the two component phases),
-    α/2 = -γ.
+    Here -α/2 is the mean of the two component phases.
 
     Parameters
     ----------
@@ -107,8 +106,19 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     Tuple[float, float, float]
         (half_theta, half_alpha, half_phi) - the three half-angles.
         - half_theta: θ/2 ∈ [0, π/2]
-        - half_alpha: α/2 = -γ (overall phase)
-        - half_phi: φ/2 (relative phase)
+        - half_alpha: α/2 ∈ [0, 2π) (overall phase)
+        - half_phi: φ/2 ∈ [0, 2π) (relative phase)
+
+    Notes
+    -----
+    :func:`halfangles_to_spinor`, given the same norm, returns the same spinor,
+    sign included. Since φ/2 covers a full turn, φ runs over [0, 4π) and can
+    exceed the azimuth of the Bloch vector by 2π. Reducing φ alone to [0, 2π)
+    would flip the sign of the spinor: ``(θ, α, φ)`` and ``(θ, α + 2π, φ + 2π)``
+    are the same spinor, ``(θ, α, φ + 2π)`` is its negative.
+
+    The visualization paper keeps φ in [0, 2π) instead. Its fiber phase γ is
+    -α/2 when φ < 2π here, and -α/2 + π otherwise (mod 2π).
 
     Examples
     --------
@@ -377,10 +387,16 @@ class Spinor:
 
     @classmethod
     def random(cls, seed: Optional[int] = None) -> "Spinor":
-        """Create a random normalized spinor."""
+        """
+        Create a random normalized spinor.
+
+        All directions of the Bloch vector are equally likely, and so are all
+        global phases (the Haar measure of SU(2)).
+        """
         rng = np.random.default_rng(seed)
         phases = rng.uniform(0, 2*np.pi, 2)
-        theta = rng.uniform(0, np.pi)
+        # cos θ, not θ, is uniform on a sphere
+        theta = np.arccos(1 - 2 * rng.random())
         s = np.array([
             np.cos(theta/2) * np.exp(1j * phases[0]),
             np.sin(theta/2) * np.exp(1j * phases[1])
