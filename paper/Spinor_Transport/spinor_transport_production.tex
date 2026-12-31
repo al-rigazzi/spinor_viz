@@ -61,7 +61,10 @@ stabilizer; a normalized spin frame restores uniqueness, and reduction
 to its ordered pair of celestial rays leaves a $\C^\times$ screw
 pencil obeying a holomorphic angle law whose coefficients are
 cross-end frame brackets, with the Euclidean laws as its elliptic
-slice. Finally, writing a classical commuting Dirac spinor as a pair
+slice. A pure state of two spins is itself such an element: a maximally
+entangled state is an $\SU$ transporter, and partial entanglement adds a
+boost whose rapidity $\omega$ gives the concurrence, $1/\cosh\omega$.
+Finally, writing a classical commuting Dirac spinor as a pair
 of Weyl legs identifies $S+iP$ with their spinor bracket, the vector
 and axial currents with the diagonals of the corresponding null
 wedge, and, on the nondegenerate frame locus, the self-dual tensor
@@ -246,8 +249,9 @@ Section~\ref{sec:differential} passes to the differential limit and
 holonomy. Section~\ref{sec:lorentz} develops the Lorentzian case: the
 null-rotation obstruction, the spin-frame resolution, the explicit
 transporter, time orientation, the failure of midpoint factorization,
-and the complexified ($\C^\times$) pencil with its holomorphic angle
-law and Euclidean reduction. Section~\ref{sec:fields} distributes the
+the complexified ($\C^\times$) pencil with its holomorphic angle
+law and Euclidean reduction, and the pure states of two spins, read as
+transporters whose boost measures the entanglement. Section~\ref{sec:fields} distributes the
 endpoint data over a base manifold and reads the classical Dirac
 invariants --- scalar, pseudoscalar, vector, axial, tensor --- as
 pointwise geometry of the resulting frame field, with the Fierz
@@ -1809,6 +1813,143 @@ real-codimension-two locus (a two-real-dimensional family meets it
 transversally in isolated points).
 \end{sloppypar}
 
+\subsection{Two spins: the pair state as a transporter}
+\label{sec:pair}
+
+So far the endpoints were given and determined the element. A pure state
+of two spins reverses the roles: the state is the element, and the
+endpoints are the outcomes of measurements on the two spins. Let
+$|\Omega\rangle=\sum_{jk}c_{jk}\,|j\rangle\otimes|k\rangle$ be a unit
+vector of $\C^2\otimes\C^2$ and write, with $\epsilon=i\sigma_2$,
+\begin{equation}
+G:=\sqrt2\,c^{T}\epsilon=\kappa\,\one+\bm\tau\cdot\vs .
+\label{eq:pairG}
+\end{equation}
+For $h\in\SL$ let $\Lambda(h)$ be the Lorentz transformation
+$X\mapsto hXh^\dagger$ of $X=x^0\one+\mathbf x\cdot\vs$.
+
+\begin{proposition}[The pair state as a transporter]
+\label{prop:pair}
+\begin{enumerate}
+\item[(i)] $\kappa$ is the amplitude of the singlet
+$(|{\uparrow\downarrow}\rangle-|{\downarrow\uparrow}\rangle)/\sqrt2$,
+$\bm\tau$ is the triplet part, and $|\kappa|^2+\|\bm\tau\|^2=1$. If the
+first spin is found along the unit spinor $\xi$, the second is left in
+$\zeta=-\tfrac1{\sqrt2}\,G\,\xi^c$, and $p=\|\zeta\|^2$ is the
+probability of that outcome.
+\item[(ii)] $\mathcal C:=|\det G|=|\kappa^2-\bm\tau\cdot\bm\tau|$ is the
+concurrence of the state: $1$ for a maximally entangled pair, $0$ for a
+product.
+\item[(iii)] If $\mathcal C>0$, then $g:=G/\sqrt{\det G}\in\SL$ is fixed by
+the state up to sign, and it is a rotation followed by a boost,
+\begin{equation}
+g=e^{\frac12\omega\,\hat{\mathbf r}\cdot\vs}\,U,\qquad U\in\SU,\quad
+\omega\ge0,\qquad
+\mathcal C=\frac1{\cosh\omega},\qquad
+\mathbf r=\tanh\omega\;\hat{\mathbf r},
+\label{eq:pairboost}
+\end{equation}
+where $\mathbf r$ is the Bloch vector of the second spin when the first is
+ignored.
+\item[(iv)] Let $\aB$ be the Bloch vector of $\xi$, let $\aB'$ be the image
+of $-\aB$ under the rotation $U$, and let $\bB$ be the Bloch vector of the
+second spin after the outcome. Then
+\begin{equation}
+(p,\;p\,\bB)=\tfrac12\,\mathcal C\,\Lambda(g)\,(1,\,-\aB),
+\qquad
+p=\tfrac12\bigl(1+\mathbf r\cdot\aB'\bigr).
+\label{eq:pairnull}
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $\kappa=\tfrac12\operatorname{tr}G=(c_{\uparrow\downarrow}
+-c_{\downarrow\uparrow})/\sqrt2$, and
+$2(|\kappa|^2+\|\bm\tau\|^2)=\operatorname{tr}G^\dagger G
+=2\operatorname{tr}c^\dagger c=2$. The first spin found along $\xi$ leaves
+the second in $c^{T}\bar\xi$, and $\bar\xi=-\epsilon\,\xi^c$.
+(ii) $\det G=2\det c$, and $2|\det c|$ is the concurrence of a pure state
+\cite{HillWootters1997}. (iii) The polar decomposition of $g$ is unique,
+with unit determinant in both factors. Summing
+$\zeta\zeta^\dagger$ over $\xi$ and $\xi^c$ gives the reduced state of the
+second spin,
+\begin{equation}
+\tfrac12\bigl(\one+\mathbf r\cdot\vs\bigr)=\tfrac12\,GG^\dagger
+=\tfrac12\,\mathcal C\,gg^\dagger
+=\tfrac12\,\mathcal C\bigl(\cosh\omega\,\one
++\sinh\omega\,\hat{\mathbf r}\cdot\vs\bigr),
+\end{equation}
+and the trace fixes $\mathcal C\cosh\omega=1$. (iv)
+$\tfrac12\,p\,(\one+\bB\cdot\vs)=\zeta\zeta^\dagger
+=\tfrac12\,\mathcal C\,g\,\tfrac12(\one-\aB\cdot\vs)\,g^\dagger$; the time
+component of the boost of $(1,\aB')$ is $\cosh\omega\,(1+\mathbf r\cdot\aB')$.
+\end{proof}
+
+\paragraph{Reading.} For a maximally entangled pair $\omega=0$. In the
+phase where $\det G=1$, $\kappa$ is real and $\bm\tau$ imaginary, so that
+$g=\operatorname{Re}\kappa\,\one+i\operatorname{Im}\bm\tau\cdot\vs$ is the
+transporter of Theorem~\ref{thm:unique} from $\xi^c$ to $-\sqrt2\,\zeta$,
+the same one for every $\xi$. The singlet is $g=\one$: the second
+direction is the first one reversed. Partial entanglement adds a boost of
+velocity $\mathbf r$: the possible directions of the second spin are
+aberrated towards $\hat{\mathbf r}$, and the probabilities transform as
+energies. As $\omega\to\infty$ the state becomes a product, $G$ has rank
+one, and the second spin no longer depends on $\xi$. Operations
+$h_0,h_1\in\SU$ on the two spins give $g\mapsto h_1\,g\,h_0^{-1}$, which is
+the endpoint rule \eqref{eq:endpointcov}.
+
+\paragraph{The ellipsoid of outcomes.} Draw each outcome as the arrow
+$p\,\bB$, of length $p$. The two outcomes $\pm\aB$ of one measurement give
+arrows that add up to $\mathbf r$ and lengths that add up to $1$. The tips
+therefore lie on the ellipsoid with foci $0$ and $\mathbf r$ and long axis
+$1$, whose short axis is
+\begin{equation}
+\sqrt{1-\|\mathbf r\|^2}=\mathcal C .
+\end{equation}
+The concurrence is the ratio of the axes (Fig.~\ref{fig:pair}): the
+ellipsoid is a sphere for a maximally entangled pair and shrinks to a
+segment for a product. This is the ellipsoid of Remark~\ref{rem:unequal},
+with the two outcome spinors as the columns of $Q$, total length $1$, and
+$|q|=\mathcal C/2$.
+
+\begin{figure}[!htbp]
+\includegraphics[width=0.95\columnwidth]{pair_ellipsoid.png}
+\caption{What the first measurement does to the second spin, for three
+values of the concurrence $\mathcal C$, in a plane through $\mathbf r$. Each arrow is one
+outcome: it points along the second spin, and its length is the probability.
+The twelve rotated axes $\aB'$ are $30^\circ$ apart in every panel; the boost crowds
+the arrows towards $\mathbf r$. Blue and orange are the two outcomes of
+one measurement. Their sum is $\mathbf r$ (dashed: the orange arrow moved
+to the blue tip) and their lengths add up to $1$, so the tips lie on an
+ellipse with foci $0$ and $\mathbf r$.}
+\label{fig:pair}
+\end{figure}
+
+\paragraph{What is fixed in advance.} The preparation fixes $g$, not the two
+directions: $\bB$ is the image of the axis on which the first spin is
+measured. Suppose instead that two opposite directions are fixed in advance,
+uniformly distributed, and that each spin is measured by its own Born rule.
+This is a mixture of product states, which is not entangled
+\cite{Werner1989}, and the correlation of the results along unit vectors
+$\mathbf x$ and $\mathbf y$ is $-\tfrac13\,\mathbf x\cdot\mathbf y$. For the
+singlet it is $-\mathbf x\cdot\mathbf y$.
+
+\paragraph{Relation to earlier work.} The ingredients are known. The
+combination $|\kappa^2-\bm\tau\cdot\bm\tau|$ is the concurrence in the
+``magic basis'' of \cite{HillWootters1997}. Maximally entangled states are
+identified with rotations in \cite{MilmanMosseri2003} and with a parallel
+transport between the two spins in \cite{MielczarekTrzesniewski2020}. A
+Bloch vector is read as the velocity of a boost, $\mathbf r=\tanh\omega\,
+\hat{\mathbf r}$, in \cite{LeinaasMyrheimOvrum2006}, and the boost by the reduced Bloch
+vector is applied to two-spin states in \cite{Jevtic2014}. The value
+$\mathcal C=\sqrt{1-\|\mathbf r\|^2}=1/\cosh\omega$ is the pure-state case of
+a formula in \cite{Milne2014}. The sphere contracted by the
+concurrence and shifted by the reduced Bloch vector is drawn in
+\cite{GrosseHolz2026}; up to a factor of two it is the ellipsoid above.
+What we add is the arrangement: the state as one transporter, the two foci,
+and the link to Remark~\ref{rem:unequal}.
+
 \section{Spinor fields, integrals, and the classical invariants}
 \label{sec:fields}
 
@@ -2551,7 +2692,9 @@ and it can be drawn: the modulus of their overlap is half the diagonal of
 the rhombus on the two Bloch vectors, and the phase is the angle at which
 the endpoint leaves the geodesic. For $\SL$ the same reading requires a
 spin frame at each end, and its bracket, null legs and pencil generator
-are the classical Dirac invariants. Most of this is standard material in
+are the classical Dirac invariants. A pure state of two spins is one such
+element: its rotation says how the two directions are matched, and its boost
+how far the pair is from maximal entanglement. Most of this is standard material in
 a common organization; Section~\ref{sec:intro} states which formulas we
 did not find elsewhere. The conformal analogue of the tilt law remains
 open.
@@ -2570,8 +2713,9 @@ from its endpoint states. In the Dirac sector the added value is
 correspondingly not a new Fierz algebra but a common frame geometry
 in which the scalar bracket, the null legs, the current diagonals
 and the tensor principal directions arise from the same two-spinor
-data. Physical applications are deliberately left outside the scope
-of this paper.
+data. Beyond the kinematics of two spins in Section~\ref{sec:pair},
+physical applications are deliberately left outside the scope of this
+paper.
 
 \begin{acknowledgments}
 The author conceived the idea of developing the link between spinors
@@ -2899,6 +3043,45 @@ doi:10.1142/S0217732309030023, arXiv:0710.4533.
 \bibitem{Apostolatos2009} T.~A. Apostolatos,
 ``Relativistic reactions visualized through right triangles in
 space,'' arXiv:0905.3537 [physics.pop-ph] (2009).
+
+\bibitem{HillWootters1997} S. Hill and W.~K. Wootters,
+``Entanglement of a pair of quantum bits,''
+Phys.\ Rev.\ Lett.\ \textbf{78}, 5022--5025 (1997),
+doi:10.1103/PhysRevLett.78.5022, arXiv:quant-ph/9703041.
+
+\bibitem{MilmanMosseri2003} P. Milman and R. Mosseri,
+``Topological phase for entangled two-qubit states,''
+Phys.\ Rev.\ Lett.\ \textbf{90}, 230403 (2003),
+doi:10.1103/PhysRevLett.90.230403, arXiv:quant-ph/0302202.
+
+\bibitem{MielczarekTrzesniewski2020} J. Mielczarek and
+T. Trze\'sniewski, ``Gauge fields and quantum entanglement,''
+Phys.\ Lett.\ B \textbf{810}, 135808 (2020),
+doi:10.1016/j.physletb.2020.135808, arXiv:1911.10208.
+
+\bibitem{LeinaasMyrheimOvrum2006} J.~M. Leinaas, J. Myrheim and
+E. Ovrum, ``Geometrical aspects of entanglement,''
+Phys.\ Rev.\ A \textbf{74}, 012313 (2006),
+doi:10.1103/PhysRevA.74.012313, arXiv:quant-ph/0605079.
+
+\bibitem{Jevtic2014} S. Jevtic, M. Pusey, D. Jennings and T. Rudolph,
+``Quantum steering ellipsoids,''
+Phys.\ Rev.\ Lett.\ \textbf{113}, 020402 (2014),
+doi:10.1103/PhysRevLett.113.020402, arXiv:1303.4724.
+
+\bibitem{Milne2014} A. Milne, S. Jevtic, D. Jennings, H. Wiseman and
+T. Rudolph, ``Quantum steering ellipsoids, extremal physical states and
+monogamy,'' New J.\ Phys.\ \textbf{16}, 083017 (2014),
+doi:10.1088/1367-2630/16/8/083017, arXiv:1403.0418, proof of Theorem~5
+at $c=0$.
+
+\bibitem{GrosseHolz2026} S. Grosse-Holz,
+``Visualizing two qubits,'' arXiv:2610.08897 (2026), Fig.~1(C).
+
+\bibitem{Werner1989} R.~F. Werner,
+``Quantum states with Einstein--Podolsky--Rosen correlations admitting a
+hidden-variable model,'' Phys.\ Rev.\ A \textbf{40}, 4277--4281 (1989),
+doi:10.1103/PhysRevA.40.4277.
 
 \end{thebibliography}
 

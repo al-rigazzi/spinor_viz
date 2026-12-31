@@ -21,6 +21,13 @@ RECOVERABLE (from this package's own record):
       Gutierrez-Vega and by Kurzynowski et al. and the 2017 paper by Lopez-Mago
       et al. were not read in full text).
 
+  Additions after r29 (2026-12-31): Anthropic Claude, model "Claude Opus 5.6"
+      (Claude Code): derivation, text, figure, check suite and literature search
+      of the subsection "Two spins: the pair state as a transporter" (the 1997
+      paper by Hill and Wootters and the 1989 paper by Werner were not read in
+      full text; those by Leinaas et al., Jevtic et al. and Milne et al. were
+      read in the parts cited).
+
 NOT RECOVERABLE from the record available to the sealing agent (author to
 complete from session records if desired; otherwise this statement stands):
   Exact OpenAI model versions behind the reviews above.

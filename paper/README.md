@@ -29,12 +29,13 @@ cd paper/Spinor_Viz && latexmk -pdf spinor_visualization.tex
 cd paper/Spinor_Transport && latexmk -pdf spinor_transport_production.tex
 python suites/verify_spinor_transport.py
 python suites/verify_arc_picture.py
+python suites/verify_pair_transporter.py
 python suites/verify_dirac_invariants.py
 python suites/verify_holomorphic_pencil.py
 python suites/gate_tex_xref.py spinor_transport_production.tex --release
 ```
 
-`Spinor_Transport/` comes from release r29 of the manuscript. Nine
+`Spinor_Transport/` comes from release r29 of the manuscript. Ten
 things changed, so its hash differs from the one pinned in the r29 package:
 
 - "Hyperchord circles" are now called "face circles".
@@ -50,6 +51,11 @@ things changed, so its hash differs from the one pinned in the r29 package:
 - The phase formula behind the arc picture is credited to polarization optics,
   with five new references. Only its reading as a departure angle is listed as
   not encountered in the literature survey.
+- New subsection "Two spins: the pair state as a transporter" with Fig. 3: a
+  maximally entangled pair is a rotation, and partial entanglement adds a boost
+  of rapidity ω with concurrence 1/cosh ω. Its ingredients are credited to
+  earlier work, with eight new references. Checked by
+  `suites/verify_pair_transporter.py`; `make_pair_figure.py` draws the figure.
 - An exactness and conciseness pass: corrected statements in the proof of
   Theorem 1, the ray-loop proposition (now with a proof), the overlap-chain bound
   and the Dirac bracket's phase, and repeated
