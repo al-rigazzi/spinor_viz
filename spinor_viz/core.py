@@ -107,8 +107,16 @@ def spinor_to_halfangles(s: np.ndarray) -> Tuple[float, float, float]:
     Tuple[float, float, float]
         (half_theta, half_alpha, half_phi) - the three half-angles.
         - half_theta: θ/2 ∈ [0, π/2]
-        - half_alpha: α/2 = -γ (overall phase)
-        - half_phi: φ/2 (relative phase)
+        - half_alpha: α/2 = -γ ∈ [0, 2π) (overall phase)
+        - half_phi: φ/2 ∈ [0, 2π) (relative phase)
+
+    Notes
+    -----
+    :func:`halfangles_to_spinor`, given the same norm, returns the same spinor,
+    sign included. Since φ/2 covers a full turn, φ runs over [0, 4π) and can
+    exceed the azimuth of the Bloch vector by 2π. Reducing φ alone to [0, 2π)
+    would flip the sign of the spinor: ``(θ, α, φ)`` and ``(θ, α + 2π, φ + 2π)``
+    are the same spinor, ``(θ, α, φ + 2π)`` is its negative.
 
     Examples
     --------
