@@ -9,6 +9,7 @@ This project provides tools to visualize and understand spinors — mathematical
 - **Spinor Mathematics**: Core functions for spinor operations, Pauli matrices, and SU(2) rotations
 - **SU(2) Transport**: The unique transporter between two spinors, in-phase (Pancharatnam) lifts, and geometric phases
 - **Pairs of Spins**: Entangled pairs as transporters, with joint probabilities read from face areas or from one shared random ray
+- **Lorentz Transformations**: The transporter between two spin frames, its 4×4 matrix, and the light rays it leaves in place
 - **Many Spins and Levels**: Patterns of linked rings, transporters on graphs, and the Born rule as volumes of a split simplex
 - **2D Visualization**: Planar half-angle chords and 2D projections
 - **3D Visualization**: Interactive 3D plots showing the full spinor geometry
