@@ -99,45 +99,6 @@ def _add_static_legend_3d(
             label='Faded: below the xy-plane')
 
 
-def _generate_circle_points(
-    center: np.ndarray,
-    radius: float,
-    normal: np.ndarray,
-    n_points: int = 50
-) -> np.ndarray:
-    """
-    Generate points on a circle in 3D space.
-
-    Parameters
-    ----------
-    center : np.ndarray
-        Center of the circle (3D point).
-    radius : float
-        Radius of the circle.
-    normal : np.ndarray
-        Normal vector to the plane of the circle.
-    n_points : int
-        Number of points to generate.
-
-    Returns
-    -------
-    np.ndarray
-        Array of shape (n_points, 3) with circle points.
-    """
-    normal = normalize(normal)
-
-    # Find two orthogonal vectors in the plane
-    if abs(normal[2]) < 0.9:
-        u = normalize(np.cross(normal, [0, 0, 1]))
-    else:
-        u = normalize(np.cross(normal, [1, 0, 0]))
-    v = normalize(np.cross(normal, u))
-
-    angles = np.linspace(0, 2 * np.pi, n_points)
-    points = center + radius * (np.outer(np.cos(angles), u) + np.outer(np.sin(angles), v))
-    return points
-
-
 def _split_at_plane(points: np.ndarray, tol: float = 1e-9) -> list:
     """
     Split a 3D polyline into its parts above and below the xy-plane.
