@@ -12,6 +12,7 @@ This Python project provides interactive visualization of spinors using the dihe
   - `compton.py` - Compton scattering and its hyperbolic triangle
   - `paths.py` - The 3D Euclidean propagator as a sum over spinor chains
   - `pairs.py` - Pairs of spins, entanglement as a transporter, joint probabilities
+  - `networks.py` - Many spins and levels: rings, graphs and simplices
   - `visualization.py` - 2D and 3D plotting utilities
 - `notebooks/` - Interactive Jupyter notebooks
 - `tests/` - Unit tests
