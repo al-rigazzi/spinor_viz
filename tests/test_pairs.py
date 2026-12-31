@@ -5,6 +5,7 @@ Tests for spinor_viz.pairs module.
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose
+from scipy.integrate import trapezoid
 
 from spinor_viz.core import Spinor, pauli
 from spinor_viz.pairs import (
@@ -283,7 +284,7 @@ def test_plots_draw_the_rays(degrees):
     assert_allclose(shares, 100 * face_weights([np.cos(np.radians(degrees) / 2), np.sin(np.radians(degrees) / 2)], Z),
                     atol=0.51)
     # The shaded part and the colored dots agree with the share
-    areas = [abs(np.trapezoid(*path.vertices.T)) for c in ax.collections[:2] for path in c.get_paths()]
+    areas = [abs(trapezoid(*path.vertices.T)) for c in ax.collections[:2] for path in c.get_paths()]
     assert_allclose(areas[0] / np.pi, (1 + spin @ Z) / 2, atol=0.01)
     plot_ray_side(spin, Z, points)
     plot_ray_side(spin, -Z, points, up=Z)
