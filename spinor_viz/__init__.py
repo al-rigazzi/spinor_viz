@@ -40,10 +40,12 @@ from spinor_viz.momentum import (
 )
 from spinor_viz.pairs import (
     axis_spinors,
+    carry_points,
     concurrence,
     correlation,
     face_weights,
     joint_from_faces,
+    joint_from_rays,
     joint_probabilities,
     measure_first,
     pair_components,
@@ -52,6 +54,7 @@ from spinor_viz.pairs import (
     pair_rapidity,
     pair_rotation,
     product_pair,
+    ray_points,
     spin_direction,
 )
 from spinor_viz.paths import (
@@ -90,6 +93,8 @@ from spinor_viz.visualization import (
     plot_face_areas,
     plot_measurement_faces,
     plot_pole_weights,
+    plot_ray_disc,
+    plot_ray_side,
     plot_splitting_3d,
     plot_splitting_section,
 )
@@ -125,10 +130,12 @@ __all__ = [
     "compton_triangle",
     "minkowski",
     "axis_spinors",
+    "carry_points",
     "concurrence",
     "correlation",
     "face_weights",
     "joint_from_faces",
+    "joint_from_rays",
     "joint_probabilities",
     "measure_first",
     "pair_components",
@@ -137,6 +144,7 @@ __all__ = [
     "pair_rapidity",
     "pair_rotation",
     "product_pair",
+    "ray_points",
     "spin_direction",
     "invariant_mass_squared",
     "little_group",
@@ -168,6 +176,8 @@ __all__ = [
     "plot_face_areas",
     "plot_measurement_faces",
     "plot_pole_weights",
+    "plot_ray_disc",
+    "plot_ray_side",
     "plot_splitting_3d",
     "plot_splitting_section",
 ]

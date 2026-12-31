@@ -20,10 +20,16 @@ The probabilities of the second measurement are then read from the areas of the
 dihedral faces between two planes: the one normal to the second arrow, and the
 one normal to the measurement axis.
 
+A random ray gives the same probabilities. It runs parallel to an axis and is
+equally likely to pass anywhere through the disc of a sphere, so the chance of
+hitting a hemisphere is its share of that disc. For a fully entangled pair both
+spins can read their results from one landing point, carried by the transporter
+from one sphere to the other.
+
 States are 2x2 arrays or 4-vectors ``(↑↑, ↑↓, ↓↑, ↓↓)``, normalized on input.
 """
 
-from typing import Tuple
+from typing import Optional, Tuple, Union
 
 import numpy as np
 
@@ -33,6 +39,8 @@ from spinor_viz.transport import SpinorLike, _unit, charge_conjugate
 
 _TOL = 1e-12
 _EPSILON = np.array([[0, 1], [-1, 0]], dtype=complex)
+
+Random = Optional[Union[int, np.random.Generator]]
 
 
 def _amplitudes(state: np.ndarray) -> np.ndarray:
@@ -181,3 +189,71 @@ def correlation(joint: np.ndarray) -> float:
     """Return the mean product of the two outcomes ``±1``."""
     joint = np.asarray(joint)
     return float(joint[0, 0] + joint[1, 1] - joint[0, 1] - joint[1, 0])
+
+
+def ray_points(axis: np.ndarray, count: int, rng: Random = None) -> np.ndarray:
+    """
+    Return where random rays parallel to ``axis`` land on the unit sphere.
+
+    The rays come from the side of ``axis``. Seen from there, they are spread
+    evenly over the disc of the sphere. The share that lands in the hemisphere
+    around a unit vector at the angle ``θ`` from ``axis`` tends to
+    ``(1 + cos θ)/2``, the Born rule.
+
+    Parameters
+    ----------
+    axis : np.ndarray
+        Direction from which the rays come.
+    count : int
+        Number of rays.
+    rng : int or np.random.Generator, optional
+        Seed or generator.
+
+    Returns
+    -------
+    np.ndarray
+        Unit vectors, shape (count, 3).
+    """
+    rng = np.random.default_rng(rng)
+    square, turn = rng.random(count), rng.uniform(0, 2 * np.pi, count)
+    disc = np.sqrt(square) * np.array([np.cos(turn), np.sin(turn)])
+    axis = normalize(np.asarray(axis, dtype=float))
+    across = normalize(np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))]))
+    frame = np.array([across, np.cross(axis, across), axis])
+    return np.array([*disc, np.sqrt(1 - square)]).T @ frame
+
+
+def carry_points(state: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """
+    Carry points from the sphere of the first spin to that of the second.
+
+    Each point is reversed and then turned by the transporter of a fully
+    entangled pair. This is also how the arrow of the first result becomes the
+    arrow of the second spin. Other pairs raise a ``ValueError``.
+    """
+    g = pair_rotation(state)
+    turn = [[np.trace(pauli(i) @ g @ pauli(j) @ g.conj().T).real / 2 for j in (1, 2, 3)]
+            for i in (1, 2, 3)]
+    return -np.asarray(points, dtype=float) @ np.transpose(turn)
+
+
+def joint_from_rays(
+    state: np.ndarray, first: np.ndarray, second: np.ndarray, count: int = 100_000, rng: Random = None
+) -> np.ndarray:
+    """
+    Estimate the four joint probabilities of a fully entangled pair with rays.
+
+    Each ray comes along ``first`` from either side, with equal chance, and the
+    side is the first result. The second result is the hemisphere, around
+    ``second`` or opposite to it, that holds the carried landing point. The
+    landing points are spread around ``first``, so they depend on the axis of
+    the first measurement; Bell's theorem does not allow them to be independent
+    of both axes.
+
+    The table is laid out as in :func:`joint_from_faces`.
+    """
+    rng = np.random.default_rng(rng)
+    plus = rng.random(count) < 0.5
+    points = np.where(plus, 1, -1)[:, None] * ray_points(first, count, rng)
+    other = carry_points(state, points) @ np.asarray(second, dtype=float) > 0
+    return np.array([[np.mean(a & b) for b in (other, ~other)] for a in (plus, ~plus)])

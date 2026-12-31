@@ -9,10 +9,12 @@ from numpy.testing import assert_allclose
 from spinor_viz.core import Spinor, pauli
 from spinor_viz.pairs import (
     axis_spinors,
+    carry_points,
     concurrence,
     correlation,
     face_weights,
     joint_from_faces,
+    joint_from_rays,
     joint_probabilities,
     measure_first,
     pair_components,
@@ -21,6 +23,7 @@ from spinor_viz.pairs import (
     pair_rapidity,
     pair_rotation,
     product_pair,
+    ray_points,
     spin_direction,
 )
 from spinor_viz.transport import su2_axis_angle, transporter
@@ -189,6 +192,61 @@ def test_bell_combination():
         assert_allclose(abs(total), 2 * np.sqrt(2))
 
 
+def test_rays_are_spread_evenly_over_the_disc():
+    rng = np.random.default_rng(10)
+    n = 200_000
+    for axis in (Z, -Z, random_axis(rng)):
+        points = ray_points(3 * axis, n, rng)
+        assert_allclose(np.linalg.norm(points, axis=1), 1)
+        height = points @ axis
+        assert height.min() >= 0
+        # An even spread over the disc: the squared distance from the axis is uniform
+        assert_allclose(np.histogram(1 - height**2, 10, (0, 1))[0] / n, 0.1, atol=0.004)
+        assert_allclose((points - np.outer(height, axis)).mean(axis=0), 0, atol=0.01)
+    assert_allclose(ray_points(X, 5, 3), ray_points(X, 5, 3))
+
+
+def test_rays_give_the_born_rule():
+    rng = np.random.default_rng(11)
+    for _ in range(20):
+        spin, axis = random_axis(rng), random_axis(rng)
+        share = np.mean(ray_points(axis, 200_000, rng) @ spin > 0)
+        assert_allclose(share, (1 + spin @ axis) / 2, atol=0.006)
+
+
+def test_carried_arrows_match_the_first_measurement():
+    rng = np.random.default_rng(12)
+    for _ in range(50):
+        state, axis = pair_from_matrix(random_rotation(rng)), random_axis(rng)
+        assert_allclose(carry_points(state, axis), spin_direction(measure_first(state, axis)[1][0]), atol=1e-12)
+    assert_allclose(carry_points(SINGLET, np.eye(3)), -np.eye(3), atol=1e-15)
+
+
+def test_one_landing_point_gives_both_results():
+    rng = np.random.default_rng(13)
+    for _ in range(20):
+        state, (a, b) = pair_from_matrix(random_rotation(rng)), (random_axis(rng), random_axis(rng))
+        assert_allclose(joint_from_rays(state, a, 2 * b, 200_000, rng), joint_probabilities(state, a, b), atol=0.006)
+
+
+def test_rays_need_the_first_axis():
+    """Points spread around the first axis pass Bell's limit; evenly spread ones do not."""
+    axis = lambda t: np.array([np.sin(np.radians(t)), 0, np.cos(np.radians(t))])
+    settings = [(0, 45, 1), (0, -45, 1), (90, 45, 1), (90, -45, -1)]
+    shared = sum(sign * correlation(joint_from_rays(SINGLET, axis(a), axis(b), 200_000, 14))
+                 for a, b, sign in settings)
+    assert_allclose(abs(shared), 2 * np.sqrt(2), atol=0.02)
+    points = np.random.default_rng(15).normal(size=(200_000, 3))
+    even = sum(sign * np.mean(np.sign(points @ axis(a)) * np.sign(carry_points(SINGLET, points) @ axis(b)))
+               for a, b, sign in settings)
+    assert_allclose(abs(even), 2, atol=0.02)
+
+
+def test_rays_need_full_entanglement():
+    with pytest.raises(ValueError):
+        joint_from_rays(product_pair([1, 0], [0, 1]), X, Z, 10)
+
+
 def test_invalid_input():
     for call in (lambda: concurrence(np.zeros(4)), lambda: concurrence([1, 0, 0])):
         with pytest.raises(ValueError):
@@ -208,4 +266,25 @@ def test_plots_draw_the_face_areas(degrees):
     assert_allclose(shares, 100 * face_weights([1, 0], b), atol=0.51)
     plot_measurement_faces(Z, b)
     plot_directions([Z, b], ["black", "gray"], ["a", "b"])
+    plt.close("all")
+
+
+@pytest.mark.parametrize("degrees", [0, 60, 90, 150, 180])
+def test_plots_draw_the_rays(degrees):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from spinor_viz.visualization import plot_ray_disc, plot_ray_side
+
+    spin = np.array([np.sin(np.radians(degrees)), 0, np.cos(np.radians(degrees))])
+    points = ray_points(Z, 50, 16)
+    ax = plot_ray_disc(spin, Z, points)
+    shares = [int(t.get_text().split("\n")[1][:-1]) for t in ax.texts]
+    assert_allclose(shares, 100 * face_weights([np.cos(np.radians(degrees) / 2), np.sin(np.radians(degrees) / 2)], Z),
+                    atol=0.51)
+    # The shaded part and the colored dots agree with the share
+    areas = [abs(np.trapezoid(*path.vertices.T)) for c in ax.collections[:2] for path in c.get_paths()]
+    assert_allclose(areas[0] / np.pi, (1 + spin @ Z) / 2, atol=0.01)
+    plot_ray_side(spin, Z, points)
+    plot_ray_side(spin, -Z, points, up=Z)
     plt.close("all")
