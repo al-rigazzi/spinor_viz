@@ -628,11 +628,16 @@ def plot_planar_chord_panel(
     angle: float,
     ax: Optional[plt.Axes] = None,
     label_angle: str = r"$\vartheta$",
-    red_negative: bool = False,
+    chord_labels: Tuple[str, str] = (r"$2\cos\frac{\vartheta}{2}$", r"$2\sin\frac{\vartheta}{2}$"),
     label_offsets: Tuple[float, float] = (0.08, 0.12),
     font_sizes: Tuple[int, int, int] = (12, 11, 12)
 ) -> plt.Axes:
-    """Plot a single planar chord panel matching gen_planar_chords.m."""
+    """Plot the two chords from Q at the given angle to the ends of the diameter.
+
+    The chord to P₋ (first color) stands for 2 cos(angle/2) and the chord to P₊
+    (second color) for 2 sin(angle/2). A chord is dashed and ends in a dot where
+    its value is negative. ``chord_labels`` are the texts of the two chords.
+    """
     if ax is None:
         _, ax = plt.subplots(figsize=(5, 4))
 
@@ -658,25 +663,24 @@ def plot_planar_chord_panel(
     d2 = -d1
     ax.plot([d2[0], d1[0]], [d2[1], d1[1]], "k:", linewidth=1.2)
 
-    _planar_arrow(ax, Q, A, blue, "-", "plain")
-    red_style = "--" if red_negative else "-"
-    red_head = "ellipse" if red_negative else "plain"
-    _planar_arrow(ax, Q, B, red, red_style, red_head)
+    for end, value, color, label in (
+        (A, np.cos(angle / 2), blue, chord_labels[0]),
+        (B, np.sin(angle / 2), red, chord_labels[1]),
+    ):
+        negative = value < -1e-12
+        _planar_arrow(ax, Q, end, color, "--" if negative else "-", "ellipse" if negative else "plain")
+        # The label goes on the outer side of the chord, and outside the circle if there is no room
+        middle = (Q + end) / 2
+        distance = np.linalg.norm(middle)
+        outward = middle / distance if distance > 1e-9 else np.array([0.0, 1.0])
+        position = outward * (distance + 0.2 if distance < 0.6 else 1.3)
+        ax.text(position[0], position[1], label, fontsize=label_size - 1, color=color, ha="center", va="center")
 
     ax.plot(0, 0, "ko", markersize=4, markerfacecolor="w")
 
     ax.text(A[0] - 0.12, A[1] + label_offsets[0], r"$P_-$", fontsize=label_size, ha="right")
     ax.text(B[0] + 0.08, B[1] + label_offsets[0], r"$P_+$", fontsize=label_size)
-    ax.text(Q[0] + label_offsets[1], Q[1] + label_offsets[1], r"$Q$", fontsize=label_size)
-
-    mid_blue = (A + Q) / 2
-    ax.text(mid_blue[0] + (- 0.4 if not red_negative else +0.05), mid_blue[1] + 0.05,
-            r"$2\cos\frac{\vartheta}{2}$", fontsize=label_size - 1, color=blue)
-    mid_red = (B + Q) / 2
-    red_label = r"$-2\sin\frac{\vartheta}{2}$" if red_negative else r"$2\sin\frac{\vartheta}{2}$"
-    ax.text(mid_red[0] + (0.08 if not red_negative else -0.22),
-            mid_red[1] + (0.12 if not red_negative else -0.18),
-            red_label, fontsize=label_size - 1, color=red)
+    ax.text(*(Q * (1 + label_offsets[1])), r"$Q$", fontsize=label_size, ha="center", va="center")
 
     v1 = (A - Q) / np.linalg.norm(A - Q)
     v2 = (B - Q) / np.linalg.norm(B - Q)
@@ -706,8 +710,10 @@ def plot_planar_chords_combined(
 ) -> Tuple[plt.Figure, np.ndarray]:
     """Generate the two-panel planar chord construction figure."""
     fig, axes = plt.subplots(1, 2, figsize=figsize)
-    plot_planar_chord_panel(theta, ax=axes[0], label_angle=r"$\vartheta$", red_negative=False)
-    plot_planar_chord_panel(theta + np.pi, ax=axes[1], label_angle=r"$\vartheta+\pi$", red_negative=True)
+    plot_planar_chord_panel(theta, ax=axes[0], label_angle=r"$\vartheta$")
+    # Half a turn later, cos(ϑ/2) becomes -sin(ϑ/2) and sin(ϑ/2) becomes cos(ϑ/2)
+    plot_planar_chord_panel(theta + np.pi, ax=axes[1], label_angle=r"$\vartheta+\pi$",
+                            chord_labels=(r"$-2\sin\frac{\vartheta}{2}$", r"$2\cos\frac{\vartheta}{2}$"))
     fig.tight_layout()
     return fig, axes
 
