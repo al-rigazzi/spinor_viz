@@ -8,7 +8,7 @@ interactive Plotly visualizations.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, Circle, Polygon
+from matplotlib.patches import FancyArrowPatch, Circle, Polygon, Wedge
 from mpl_toolkits.mplot3d import Axes3D
 from mpl_toolkits.mplot3d.art3d import Line3D, Poly3DCollection
 import plotly.graph_objects as go
@@ -1318,6 +1318,121 @@ def plot_face_areas(
     ax.set_aspect('equal')
     ax.set_axis_off()
     return ax
+
+
+def plot_ray_side(
+    pole: np.ndarray,
+    source: np.ndarray,
+    points: Optional[np.ndarray] = None,
+    ax: Optional[plt.Axes] = None,
+    labels: Tuple[str, str] = ('spin', 'axis'),
+    up: Optional[np.ndarray] = None,
+    color: str = COLOR_BLOCH,
+) -> plt.Axes:
+    """
+    Draw parallel rays that hit a sphere cut in two hemispheres, from the side.
+
+    The green hemisphere is centered on ``pole``, the orange one on the
+    opposite point. Each ray has the color of the hemisphere it hits.
+
+    Parameters
+    ----------
+    pole : np.ndarray
+        Center of the green hemisphere.
+    source : np.ndarray
+        Direction from which the rays come.
+    points : np.ndarray, optional
+        Landing points to draw as dots, shape (n, 3).
+    ax : plt.Axes, optional
+        Axes to draw on.
+    labels : Tuple[str, str]
+        Names written next to ``pole`` and ``source``.
+    up : np.ndarray, optional
+        Upward direction of the picture, by default ``source``. The picture
+        shows the plane of ``up`` and ``pole``, where ``source`` should lie.
+    color : str
+        Color of the arrow along ``pole``.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 4.5))
+    frame = _leaning_frame(pole, source if up is None else up)[[0, 2]]
+    pole, source = frame @ normalize(np.asarray(pole, float)), frame @ normalize(np.asarray(source, float))
+    angle = np.degrees(np.arctan2(pole[1], pole[0]))
+    for start, shade in ((angle - 90, COLOR_UP), (angle + 90, COLOR_DOWN)):
+        ax.add_patch(Wedge((0, 0), 1, start, start + 180, facecolor=shade, alpha=0.3, linewidth=0))
+    ax.add_patch(Circle((0, 0), 1, fill=False, edgecolor=COLOR_SURFACE))
+    if points is not None:
+        flat = np.asarray(points, dtype=float) @ frame.T
+        ax.scatter(*flat.T, s=5, c=np.where(flat @ pole > 0, COLOR_UP, COLOR_DOWN), linewidths=0)
+    for offset in np.linspace(-0.88, 0.88, 7):
+        hit = offset * np.array([source[1], -source[0]]) + np.sqrt(1 - offset**2) * source
+        far = hit + (1.5 - np.sqrt(1 - offset**2)) * source
+        ax.annotate('', hit, far, arrowprops=dict(
+            arrowstyle='-|>', color=COLOR_UP if hit @ pole > 0 else COLOR_DOWN,
+            linewidth=1.4, shrinkA=0, shrinkB=0))
+    ax.annotate('', 1.12 * pole, (0, 0), arrowprops=dict(
+        arrowstyle='-|>', color=color, linewidth=2.2, shrinkA=0, shrinkB=0))
+    ax.text(*(1.3 * pole), labels[0], fontsize=12, ha='center', va='center')
+    ax.text(*(1.68 * source), labels[1], fontsize=12, ha='center', va='center')
+    ax.set_xlim(-1.6, 1.6)
+    ax.set_ylim(-1.8, 1.8)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def plot_ray_disc(
+    pole: np.ndarray,
+    source: np.ndarray,
+    points: Optional[np.ndarray] = None,
+    ax: Optional[plt.Axes] = None,
+    labels: Tuple[str, str] = ('+', '−'),
+) -> plt.Axes:
+    """
+    Draw the sphere of :func:`plot_ray_side` as seen along the rays.
+
+    The edge between the hemispheres appears as half an ellipse of width
+    ``|cos θ|``. The two parts are labelled with their share of the disc,
+    ``(1 ± cos θ)/2``: the same shares as in :func:`plot_face_areas`.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 4.5))
+    cosine = np.cos(_angle_between(pole, source))
+    y = np.linspace(-1, 1, 201)
+    rim = np.sqrt(1 - y**2)
+    ax.fill_betweenx(y, -cosine * rim, rim, color=COLOR_UP, alpha=0.3, linewidth=0)
+    ax.fill_betweenx(y, -rim, -cosine * rim, color=COLOR_DOWN, alpha=0.3, linewidth=0)
+    ax.plot(-cosine * rim, y, color=COLOR_SURFACE, linewidth=1)
+    ax.add_patch(Circle((0, 0), 1, fill=False, edgecolor=COLOR_SURFACE))
+    if points is not None:
+        points = np.asarray(points, dtype=float)
+        colors = np.where(points @ np.asarray(pole, dtype=float) > 0, COLOR_UP, COLOR_DOWN)
+        ax.scatter(*(points @ _leaning_frame(pole, source)[:2].T).T, s=5, c=colors, linewidths=0)
+    for side, label, share in ((1, labels[0], (1 + cosine) / 2), (-1, labels[1], (1 - cosine) / 2)):
+        ax.text(0.7 * side, -1.12, f'{label}\n{share:.0%}', ha='center', va='top', fontsize=12)
+    ax.set_xlim(-1.6, 1.6)
+    ax.set_ylim(-1.8, 1.8)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def _leaning_frame(pole: np.ndarray, up: np.ndarray) -> np.ndarray:
+    """Return rows ``right, away, up`` such that ``pole`` leans to the right."""
+    up = normalize(np.asarray(up, dtype=float))
+    right = np.asarray(pole, dtype=float) - (pole @ up) * up
+    if np.linalg.norm(right) < 1e-9:
+        right = np.cross(up, np.eye(3)[np.argmin(np.abs(up))])
+    right = normalize(right)
+    return np.array([right, np.cross(up, right), up])
 
 
 def _angle_between(a: np.ndarray, b: np.ndarray) -> float:

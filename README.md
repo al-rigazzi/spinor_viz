@@ -8,7 +8,7 @@ This project provides tools to visualize and understand spinors — mathematical
 
 - **Spinor Mathematics**: Core functions for spinor operations, Pauli matrices, and SU(2) rotations
 - **SU(2) Transport**: The unique transporter between two spinors, in-phase (Pancharatnam) lifts, and geometric phases
-- **Pairs of Spins**: Entangled pairs as transporters, with joint probabilities read from face areas
+- **Pairs of Spins**: Entangled pairs as transporters, with joint probabilities read from face areas or from one shared random ray
 - **2D Visualization**: Planar half-angle chords and 2D projections
 - **3D Visualization**: Interactive 3D plots showing the full spinor geometry
 - **Interactive Notebooks**: Jupyter notebooks with widgets to explore:
@@ -58,7 +58,7 @@ Available notebooks:
 3. **03_animations.ipynb** - Animated spinor evolution under rotation
 4. **04_quantum_gates.ipynb** - Single-qubit gates and their action on spinors
 5. **05_fermion_propagator.ipynb** - The fermion propagator seen through pairs of null vectors, and Compton scattering as a hyperbolic triangle, and the propagator as a sum over paths
-6. **06_entangled_pairs.ipynb** - Singlet, triplet and entanglement of two spins, with the dihedral faces drawn between the two measurements
+6. **06_entangled_pairs.ipynb** - Singlet, triplet and entanglement of two spins, with the dihedral faces drawn between the two measurements, and a random ray that gives the same chances
 
 ## Mathematical Background
 
