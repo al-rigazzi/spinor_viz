@@ -11,11 +11,13 @@ from spinor_viz import (
     dirac_frame,
     dirac_matrix,
     dirac_spinor,
+    frame_transporter,
     invariant_mass_squared,
     lorentz_generator,
     lorentz_matrix,
     lounesto_class,
     minkowski,
+    momentum_matrix,
     screw_matrix,
     slash,
     spin_direction,
@@ -138,6 +140,21 @@ def test_dirac_equation_makes_the_bracket_the_mass(sign):
         psi = dirac_spinor(frame)
         assert_allclose(dirac_bilinears(psi).vector, 2 * p, atol=1e-10)
         assert_allclose(slash(energy, momentum) @ psi, sign * mass * psi, atol=1e-10)
+
+
+def test_every_spinor_obeys_the_equation_with_its_own_velocity():
+    """γ·u Ψ = exp(iβγ⁵) Ψ, and u is the transporter from the left to the right half."""
+    rng = np.random.default_rng(11)
+    for _ in range(30):
+        psi = random_dirac(rng)
+        q = np.linalg.det(dirac_frame(psi))
+        u = dirac_bilinears(psi).vector / (2 * abs(q))
+        assert_allclose(minkowski(u, u), 1, atol=1e-10 * u[0] ** 2)
+        assert_allclose(slash(u[0], u[1:]) @ psi, expm(1j * np.angle(q) * GAMMA5) @ psi,
+                        atol=1e-12 * u[0])
+        other = np.column_stack([psi[2:], -charge_conjugate(psi[:2])])
+        g, boost = frame_transporter(dirac_frame(psi), other), momentum_matrix(u[0], u[1:])
+        assert min(np.abs(g - boost).max(), np.abs(g + boost).max()) < 1e-10 * u[0]
 
 
 def test_transformation():
