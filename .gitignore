@@ -103,6 +103,8 @@ dmypy.json
 *.eps
 !docs/*.png
 !paper/Spinor_Transport/holonomy_loop.png
+!paper/Spinor_Transport/transport_arcs.png
+!paper/Spinor_Transport/pair_ellipsoid.png
 *.aux
 *.bbl
 *.blg
