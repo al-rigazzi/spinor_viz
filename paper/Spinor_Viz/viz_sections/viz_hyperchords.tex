@@ -1,226 +1,71 @@
 \section{\label{sec:hyperchords} Dihedral construction in three dimensions}
 
-We now promote the planar half-angle construction of Section~\ref{sec:planar} to three dimensions,
-obtaining the central geometric objects of this paper: two offset circle sections on a sphere,
-which bound what we call the \emph{dihedral faces}. The name refers to the dihedral angle $\theta$ between
-the reference plane and the rotated plane, from whose bisectors the faces are built. The two faces
-themselves are always perpendicular to each other, so $\theta$ is \emph{not} the angle between them.
+We now promote the planar half-angle construction to $\Rt$, obtaining two mutually orthogonal offset circle sections on a sphere, which bound the \emph{dihedral faces}. The name refers to the dihedral angle $\theta$ between the reference equatorial plane and the plane normal to the Bloch vector, from whose bisectors the faces are built; the two faces themselves are always perpendicular to one another.
 
-\subsection{Setup: rotated equatorial plane and the highest equator point}
+\subsection{Reference sphere, rotated equator, and shared point \texorpdfstring{$Q$}{Q}}
 \label{sec:hyperchords_setup}
-\paragraph{Geometric scaling convention.}
-A two-component $SU(2)$ spinor $\ssp\in\mathbb{C}^2$ carries a natural quadratic invariant
-$u:=\ssp^\dagger\ssp$.
-In this work we use $u$ as the \emph{geometric scale parameter}.
-Concretely, rather than embedding $\ssp$ directly, we embed the rescaled spinor
+
+A two-component spinor $\ssp\in\mathbb{C}^2\setminus\{0\}$ carries the $\sut$-invariant quadratic scale $u := \ssp^\dagger\ssp = \|\ssp\|^2$, which equals the Euclidean length of the unnormalized Bloch bilinear $\ssp^\dagger\boldsymbol{\ssigma}\ssp$ (and has dimension of length under the conventional scaling $[\ssp]=L^{1/2}$). We therefore take as our reference sphere
 \begin{equation}
-\label{eq:scaled_spinor}
-\widetilde{\ssp} := \|\ssp\|\,\ssp = \sqrt{u}\,\ssp,
+S_u := \{\,\xx\in\Rt : \norm{\xx}=u\,\},
 \end{equation}
-whose Euclidean norm is
+which reduces to the unit sphere $u=1$ for normalized quantum states, together with the reference equatorial plane $E:=\xyplane$ (unit normal $\eez$) and equator $e:=E\cap S_u$.
+
+The primary geometric datum is a rotated equatorial plane $E'=\RotMat E$ ($\RotMat\in\sot$) with chosen unit normal $\vv$, meeting $E$ at the dihedral angle $\theta\in[0,\pi]$ defined by $\vv\cdot\eez=\cos\theta$. On the rotated equator $e':=E'\cap S_u$, we single out the point of maximal height $z$:
 \begin{equation}
-\label{eq:scaled_norm}
-\|\widetilde{\ssp}\| = \sqrt{\widetilde{\ssp}^\dagger\widetilde{\ssp}}
-= \sqrt{(\sqrt{u}\,\ssp)^\dagger(\sqrt{u}\,\ssp)} = \sqrt{u(\ssp^\dagger\ssp)} = u.
+Q := \arg\max_{\xx\in e'}\,(\xx\cdot\eez)
+= u\,\frac{\eez-(\eez\cdot\vv)\,\vv}{\norm{\eez-(\eez\cdot\vv)\,\vv}}
+= u\,\frac{\eez-\cos\theta\,\vv}{\sin\theta}
+\qquad (\theta\in(0,\pi)),
 \end{equation}
-This is the reason the sphere used in the visualization has radius $u$.
-In dimensional terms, if one assigns spinors the conventional length-dimension $[\ssp]=L^{1/2}$ (so that quadratic spinor bilinears carry dimension $L$), then $u=\ssp^\dagger\ssp$ has units of length and $S_u$ is a genuine length-scale object.
-For normalized quantum states one has $u=1$, and the construction reduces to the unit-radius case.
-For notational simplicity, we continue to write $\ssp$ for the input spinor and use $u:=\ssp^\dagger\ssp$ to set the scene scale.
+which satisfies $Q\cdot\eez = u\sin\theta$ and $\vv\cdot Q = 0$. (At the poles $\theta\in\{0,\pi\}$, $e'$ coincides with $e$; one face degenerates to a point and the other coincides with $e$.)
 
-Fix the sphere of radius $u$,
-\[
-S_u := \{\,\mathbf{x}\in\Rt : \norm{\mathbf{x}}=u\,\},
-\]
-with $u:=\ssp^\dagger\ssp$ as in \eqref{eq:scaled_spinor}--\eqref{eq:scaled_norm}. Note that the geometry of the two faces depends only on $(\theta,\phi)$, while $u$ acts as an overall similarity scale and $\gamma$ acts as a common in-face marker rotation.
-
-
-and the reference equatorial plane $E:=\xyplane$ with equator $e:=E\cap S_u$.
-The primary datum is a rotated equatorial plane $E'=\RotMat E$, for some $\RotMat\in\sot$.
-Unprimed symbols refer to the reference configuration; primed symbols to the rotated one.
-
-Let $\vv$ be a chosen unit normal to $E'$ (so $E'$ determines $\vv$ up to sign), and define
-\[
-\theta\in[0,\pi]
-\qquad\text{by}\qquad
-\vv\cdot \eez = \cos\theta .
-\]
-Equivalently, $\theta$ is the dihedral angle between $E'$ and $E$ (since $\eez$ is the unit normal to $E$).
-
-Let
-\[
-e' := E'\cap S_u
-\]
-denote the rotated equator. We single out a canonical point on $e'$ by taking the maximizer of the
-$z$-coordinate:
-\[
-Q \;:=\; \arg\max_{\mathbf{x}\in e'} \;(\mathbf{x}\cdot\eez).
-\]
-For $\theta\in(0,\pi)$ this point is unique and can be written explicitly.
-Indeed, the unit vector in $E'$ that maximizes $\mathbf{x}\cdot\eez$ is the normalized projection of $\eez$
-onto $E'$, i.e.
-\[
-\widehat{\mathbf{h}}
-:=
-\frac{\eez-(\eez\cdot\vv)\,\vv}{\norm{\eez-(\eez\cdot\vv)\,\vv}}
-=
-\frac{\eez-\cos\theta\,\vv}{\sin\theta}
-\in E',
-\qquad
-Q := u\,\widehat{\mathbf{h}}.
-\]
-In particular,
-\[
-Q\cdot\eez = u\,\sin\theta,
-\qquad
-\text{and}\qquad
-\vv\cdot Q = 0.
-\]
-(For the degenerate cases $\theta=0$ or $\theta=\pi$, the entire equator $e'$ lies in the $xy$-plane and
-the maximizer is not unique; in that case we fix $Q$ by choosing an azimuth $\phi$ as discussed in
-Section~\ref{sec:hyperchords_equator}.)
-
-\subsection{Definition of the two faces via dihedral bisectors}
+\subsection{Offset dihedral bisector planes and half-angle radii}
 \label{sec:hyperchords_faces}
 
-The two face planes $U'$ and $L'$ are defined as follows.
-
-First form the two unit \emph{bisector normals}
-\[
-\nn_\uparrow := \frac{\eez+\vv}{\norm{\eez+\vv}}
+Form the two unit \emph{bisector normals} between $\eez$ and $\vv$,
+\begin{equation}
+\label{eq:bisector_normals}
+\hat{\nn}_\uparrow := \frac{\eez+\vv}{\norm{\eez+\vv}}
 = \frac{\eez+\vv}{2\cos(\theta/2)},
 \qquad
-\nn_\downarrow := \frac{\eez-\vv}{\norm{\eez-\vv}}
+\hat{\nn}_\downarrow := \frac{\eez-\vv}{\norm{\eez-\vv}}
 = \frac{\eez-\vv}{2\sin(\theta/2)},
-\]
-where the half-angle normalizations use $\norm{\eez+\vv}^2 = 2+2\cos\theta = 4\cos^2(\theta/2)$ and
-$\norm{\eez-\vv}^2 = 2-2\cos\theta = 4\sin^2(\theta/2)$.
-A direct computation gives
-\[
-\nn_\uparrow\cdot\nn_\downarrow
-\;\propto\;
-(\eez+\vv)\cdot(\eez-\vv)=\eez\cdot\eez-\vv\cdot\vv=0,
-\]
-so the bisector normals are orthogonal.
+\end{equation}
+using $\norm{\eez\pm\vv}^2 = 2\pm 2\cos\theta$. Since $(\eez+\vv)\cdot(\eez-\vv)=\norm{\eez}^2-\norm{\vv}^2=0$, the bisector normals are orthogonal ($\hat{\nn}_\uparrow\cdot\hat{\nn}_\downarrow=0$).
 
-Now define the \emph{offset} planes as the unique translates of the corresponding bisector planes
-through the origin that pass through $Q$:
-\[
-U' := \{\,\mathbf{x}\in\Rt : \nn_\uparrow\cdot \mathbf{x} = \nn_\uparrow\cdot Q\,\},
+Define the \emph{offset face planes} $U'$ and $L'$ as the translates of the two bisector planes that pass through $Q$:
+\begin{equation}
+U' := \{\,\xx\in\Rt : \hat{\nn}_\uparrow\cdot \xx = d_\uparrow\,\},
 \qquad
-L' := \{\,\mathbf{x}\in\Rt : \nn_\downarrow\cdot \mathbf{x} = \nn_\downarrow\cdot Q\,\}.
-\]
-By construction $Q\in U'\cap L'$ and $U'\perp L'$ (since their normals are orthogonal).
+L' := \{\,\xx\in\Rt : \hat{\nn}_\downarrow\cdot \xx = d_\downarrow\,\},
+\end{equation}
+with $U'\perp L'$ and $Q\in U'\cap L'$. Since $\vv\cdot Q=0$ and $\eez\cdot Q=u\sin\theta$, their signed distances from the origin are
+\begin{equation}
+d_\uparrow = \hat{\nn}_\uparrow\cdot Q = \frac{u\sin\theta}{2\cos(\theta/2)} = u\sin(\theta/2),
+\qquad
+d_\downarrow = \hat{\nn}_\downarrow\cdot Q = \frac{u\sin\theta}{2\sin(\theta/2)} = u\cos(\theta/2).
+\end{equation}
+Cutting $S_u$ at distance $d$ from the origin produces a circle of radius $\sqrt{u^2-d^2}$, so the two face circles $c_\uparrow := U'\cap S_u$ and $c_\downarrow := L'\cap S_u$ have the half-angle radii
+\begin{equation}
+\label{eq:face_radii}
+r_\uparrow = \sqrt{u^2-d_\uparrow^2} = u\cos(\theta/2),
+\qquad
+r_\downarrow = \sqrt{u^2-d_\downarrow^2} = u\sin(\theta/2).
+\end{equation}
 
-The two face circles are then defined as the corresponding sphere sections
-\[
-c_\uparrow := U'\cap S_u,
-\qquad
-c_\downarrow := L'\cap S_u.
-\]
-
-\paragraph{Offsets and radii (half-angle law).}
-Because $Q\in E'$ we have $\vv\cdot Q=0$, hence
-\[
-\nn_\uparrow\cdot Q
-=
-\frac{(\eez+\vv)\cdot Q}{2\cos(\theta/2)}
-=
-\frac{\eez\cdot Q}{2\cos(\theta/2)}
-=
-\frac{u\sin\theta}{2\cos(\theta/2)}
-=
-u\sin(\theta/2),
-\]
-and similarly
-\[
-\nn_\downarrow\cdot Q
-=
-\frac{(\eez-\vv)\cdot Q}{2\sin(\theta/2)}
-=
-\frac{\eez\cdot Q}{2\sin(\theta/2)}
-=
-\frac{u\sin\theta}{2\sin(\theta/2)}
-=
-u\cos(\theta/2).
-\]
-Therefore the signed distances of the planes from the origin are
-\[
-\mathrm{dist}(U',0)=u\sin(\theta/2),
-\qquad
-\mathrm{dist}(L',0)=u\cos(\theta/2).
-\]
-A plane at distance $d$ from the origin cuts $S_u$ in a circle of radius $\sqrt{u^2-d^2}$, hence
-\[
-r_\uparrow = \sqrt{u^2-u^2\sin^2(\theta/2)} = u\cos(\theta/2),
-\qquad
-r_\downarrow = \sqrt{u^2-u^2\cos^2(\theta/2)} = u\sin(\theta/2),
-\]
-which is precisely the desired half-angle scaling.
-
-\subsection{Connection to the equator and definition of the azimuth \texorpdfstring{$\phi$}{phi}}
+\subsection{Equator tangency and the azimuthal angle \texorpdfstring{$\phi$}{phi}}
 \label{sec:hyperchords_equator}
 
-Each face circle is tangent to the reference equator $e$ at a single point, and these two tangent
-points are antipodal.
+Setting $z=0$ in $\hat{\nn}_\uparrow\cdot\xx=u\sin(\theta/2)$ reduces the intersection line $\ell_\uparrow := U'\cap E$ to $\vv\cdot\xx = u\sin\theta$ ($z=0$). Writing $\vv=(v_x,v_y,\cos\theta)$ with $\sqrt{v_x^2+v_y^2}=\sin\theta$, $\ell_\uparrow$ lies at distance $u\sin\theta/\sin\theta = u$ from the origin and is therefore tangent to the reference equator $e$ at the unique point
+\begin{equation}
+P_\uparrow := \frac{u}{\sin\theta}\,(v_x,v_y,0) = u(\cos\phi,\sin\phi,0)\in e,
+\end{equation}
+while $\ell_\downarrow := L'\cap E$ is tangent to $e$ at the antipodal point $P_\downarrow := -P_\uparrow = u(\cos(\phi+\pi),\sin(\phi+\pi),0)$ (Fig.~\ref{fig:hyperchords_schematic}). Rotating the configuration rigidly about the $z$-axis shifts $\phi$ by the same angle. Together with oriented in-face phase markers measured from the directed hinge $\eez\times\vv$ (developed next in Sections~\ref{sec:su2_viz} and~\ref{sec:algorithm}), the two faces carry the complete spinor state.
 
-To see this, intersect $U'$ with the $xy$-plane $E$ (i.e. set $z=0$). Using
-$\nn_\uparrow=(\eez+\vv)/(2\cos(\theta/2))$ and $\nn_\uparrow\cdot Q=u\sin(\theta/2)$, the plane equation
-$\nn_\uparrow\cdot\mathbf{x}=\nn_\uparrow\cdot Q$ reduces on $E$ to
-\[
-\vv\cdot\mathbf{x} = u\sin\theta
-\qquad (z=0).
-\]
-Writing $\vv=(v_x,v_y,v_z)$ with $v_z=\cos\theta$ and $\sqrt{v_x^2+v_y^2}=\sin\theta$, this is a line in $E$
-at distance
-\[
-\frac{u\sin\theta}{\sqrt{v_x^2+v_y^2}} = \frac{u\sin\theta}{\sin\theta}=u
-\]
-from the origin. Hence the line $\ell_\uparrow := U'\cap E$ is tangent to the equator circle
-$e=\{(x,y,0):x^2+y^2=u^2\}$ at a \emph{unique} point, which we denote by $P_\uparrow$.
-Explicitly, let $\widehat{\vv}_{xy}$ be the unit projection of $\vv$ onto $E$,
-\[
-\widehat{\vv}_{xy} := \frac{1}{\sin\theta}\,(v_x,v_y,0),
-\]
-then the tangency point is
-\[
-P_\uparrow := u\,\widehat{\vv}_{xy}\in e.
-\]
-The same calculation for $L'$ gives a tangent line $\ell_\downarrow := L'\cap E$ whose unique tangency point
-is the antipode
-\[
-P_\downarrow := -P_\uparrow.
-\]
-
-We define the azimuthal angle $\phi$ by writing
-\[
-P_\uparrow = u(\cos\phi,\sin\phi,0),
-\qquad
-P_\downarrow = u(\cos(\phi+\pi),\sin(\phi+\pi),0).
-\]
-In the visualization developed later, this $\phi$ is the geometric carrier of the \emph{relative phase}:
-rotating the entire configuration about the $z$-axis rigidly shifts $\phi$ by the same amount, while the
-half-angle structure of the faces will induce the characteristic spinorial response.
-
-\begin{figure}[ht!]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.7\columnwidth]{viz_figures/hyperchords_3d_py.png}
-    \caption{Dihedral construction. The rotated equatorial plane $E'$ (primary datum) fixes the unit normal
-    $\vv$ and the dihedral angle $\theta$ with the reference plane $E=\xyplane$. The rotated equator
-    $e'=E'\cap S_u$ has a distinguished highest point $Q$. The two face planes $U'$ and $L'$ are the
-    unique translates (through $Q$) of the two dihedral-bisector planes between $E$ and $E'$, with normals
-    proportional to $\eez\pm\vv$. Their sphere sections are the circles $c_\uparrow$ (teal/bluish-green, thicker line, equator contact marked with $\blacktriangle$) and $c_\downarrow$ (orange, thinner line, equator contact marked with $\blacktriangledown$), with
-    radii $r_\uparrow=u\cos(\theta/2)$ and $r_\downarrow=u\sin(\theta/2)$. Each circle is tangent to the
-    reference equator $e$ at a unique point: $P_\uparrow$ for $c_\uparrow$ and $P_\downarrow=-P_\uparrow$
-    for $c_\downarrow$. The azimuth of $P_\uparrow$ is $\phi$.}
+    \includegraphics[width=0.68\columnwidth]{viz_figures/hyperchords_3d_py.png}
+    \caption{Three-dimensional dihedral representation for $\theta=\pi/3$, $\phi=\pi/4$. The Bloch normal $\vv$ (purple arrow) tilts the rotated equator $e'$, fixing its highest point $Q$ (black dot). Translating the orthogonal dihedral-bisector planes ($\hat{\nn}_{\uparrow,\downarrow}\propto\eez\pm\vv$) through $Q$ cuts $S_u$ in the upper face circle $c_\uparrow$ (teal, thick line, radius $u\cos\thetaT$, tangent to the equator $e$ at $P_\uparrow$, $\blacktriangle$) and lower face circle $c_\downarrow$ (orange, thin line, radius $u\sin\thetaT$, tangent at $P_\downarrow=-P_\uparrow$, $\blacktriangledown$). On each face, an arrow measured from the hinge diameter (black line, open dot at phase zero) gives the component argument, decomposed into real (blue) and imaginary (vermillion, dashed when negative) right-triangle legs.}
     \label{fig:hyperchords_schematic}
 \end{figure}
-
-\subsection{Geometric meaning of the phases}
-\label{sec:hyperchords_phase}
-
-Once the spinor is written in the symmetric half-angle phase split used throughout this work,
-the two faces carry oriented markers, both measured from the common directed hinge $\eez\times\vv$, whose \emph{relative} rotation encodes
-the relative phase $\phi$, while their \emph{common} rotation encodes the fiber (global) phase $\gamma$.
-(We make this explicit after introducing the $SU(2)$ action on spinors in Section~\ref{sec:su2_viz}, using the symmetric phase split
-$\psi_\uparrow=\gamma-\phi/2$, $\psi_\downarrow=\gamma+\phi/2$.)

@@ -34,6 +34,16 @@ RECOVERABLE (from this package's own record):
       suites/verify_arc_picture.py. Their 2011 paper could not be read in full
       text; its content was taken from Sec. 2.8.7 of the review arXiv:2602.00655.
 
+  Additions after r29 (2026-12-31): Google Gemini ("Yellow" role, Antigravity;
+      exact underlying model version not exposed in-environment): unified
+      section-scoped theorem numbering, Section III-VI structural
+      reorganization, Figure 2 layout cleanup (make_holonomy_figure.py),
+      editorial tightening, and full-text primary literature review (from arXiv
+      PDFs) of Dobrowolski (2015), Valdenebro (2016), Stengel & Spaldin (2006),
+      Roman et al. (2006), and Chryssomalakos et al. (2023) to refine novelty
+      scoping and credit prior results for orthogonal-axis rotation composition
+      and discrete Berry-phase convergence.
+
 NOT RECOVERABLE from the record available to the sealing agent (author to
 complete from session records if desired; otherwise this statement stands):
   Exact OpenAI model versions behind the reviews above.

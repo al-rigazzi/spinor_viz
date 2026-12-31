@@ -1,203 +1,66 @@
 \section{\label{sec:discussion} Discussion and Conclusions}
 
-\subsection{Comparison with existing visualizations}
+\subsection{Comparison with existing spinor visualizations}
 \label{sec:disc_comparison}
 
-The dihedral representation offers several advantages over existing spinor visualization methods:
+\paragraph{Bloch sphere and stereographic projection.}
+The Bloch sphere compactly displays the expectation direction $\vv$, but quotients out the global $U(1)$ phase, identifies $\ssp$ with $-\ssp$, and hides the $4\pi$ double-cover periodicity. Stereographic projection onto $\mathbb{C}\cup\{\infty\}$ similarly represents only the projective ray $\spd/\spu$ while breaking the visual symmetry between the two basis states at the pole at infinity. The dihedral representation retains the Bloch vector $\vv$ as the rotated-equator normal while restoring the missing fiber phase and component weights.
 
-\paragraph{Bloch sphere.}
-The standard Bloch sphere represents a spinor by a single point on the unit sphere, corresponding to the Bloch vector $\vv$. This representation:
-\begin{itemize}
-    \item[\checkmark] Elegantly captures the direction (ratio of components);
-    \item[\texttimes] Loses global phase information entirely;
-    \item[\texttimes] Does not distinguish spinors that differ by a sign ($\ssp$ vs.\ $-\ssp$);
-    \item[\texttimes] Obscures the $4\pi$-periodicity.
-\end{itemize}
-The dihedral representation retains all spinorial degrees of freedom while still displaying the Bloch vector as the normal to the rotated equatorial plane.
+\paragraph{Penrose's flagpole and flag-plane.}
+Penrose represents a nonzero spinor geometrically by a null \emph{flagpole} together with a tangent \emph{flag half-plane} whose rotation by $\delta$ corresponds to a phase shift $\gamma\mapsto\gamma+\delta/2$, making the $4\pi$ spinorial periodicity geometrically manifest without reference to a coordinate basis~\cite{penrose1984spinors}. The dihedral representation is complementary in design: it is intentionally \emph{basis-relative}, hinged against the chosen computational plane normal to $\eez$. Introducing that reference plane splits the state into two orthogonal bisector faces, allowing the computational-basis Born weights ($A_{\uparrow,\downarrow}/\pi u^2$) and both individual complex amplitudes ($\Re\ssp_i,\Im\ssp_i$) to be read directly alongside the Bloch vector and $4\pi$ marker orientation.
 
-\paragraph{Stereographic projections.}
-Stereographic representations map the spinor to points in the complex plane. While mathematically elegant, they:
-\begin{itemize}
-    \item[\texttimes] Break the visual symmetry between components;
-    \item[\texttimes] Do not display the sphere geometry;
-    \item[\texttimes] Require familiarity with projective geometry.
-\end{itemize}
+\paragraph{Quaternionic encodings and planar amplitude disks.}
+Retaining the $U(1)$ global phase of a spinor via unit quaternions on $S^3$ interprets each state as a 3D rotation taking a reference axis to the Bloch vector~\cite{wharton2015unit}, while planar amplitude-disk (circle) notations in quantum-computing pedagogy display computational-basis Born probabilities as disk areas with radial phase indicators in 2D without coupling to the Bloch sphere. The dihedral representation combines these aspects on a single sphere in $\Rt$, keeping the Bloch normal $\vv$, Born-area disks, and $4\pi$ phase markers in one Euclidean construction.
 
-\paragraph{Arrow/flag constructions.}
-Some authors visualize spinors using oriented objects (arrows with flags, or twisted ribbons) that acquire a twist under $2\pi$ rotations. Our approach is similar in spirit but more systematic: the face circles and their phase markers provide a complete, easily parsable representation.
-
-\subsection{Physical interpretation}
-\label{sec:disc_physics}
-
-The dihedral construction has a natural interpretation in terms of quantum measurement and state geometry:
-\begin{itemize}
-    \item The \emph{face areas} encode the Born-rule weights for measuring spin-up vs.\ spin-down along the $z$-axis (equivalently: the squared moduli of the computational-basis amplitudes), via
-    $\;A_\uparrow/(\pi u^2)=|\spu|^2/u\;$ and $\;A_\downarrow/(\pi u^2)=|\spd|^2/u$.
-    \item The \emph{relative phase} $\phi=\arg(\spd)-\arg(\spu)$ controls the orientation of the Bloch vector in the equatorial plane and therefore affects measurement statistics along axes other than $z$ (e.g.\ along $x$ or $y$).
-    \item The remaining phase parameter $\gamma=\arg(\spu)+\phi/2$ is a \emph{fiber (global) phase}: it is a choice of representative along the $U(1)$ Hopf fiber and does not affect single-qubit measurement probabilities.
-    It becomes operationally relevant only when the state is compared to a phase reference or another branch/subsystem---for example in interferometric settings where relative phases between paths are measured, or when describing composite systems where only relative phases between components of a superposition have physical meaning.
-\end{itemize}
-
-
-\subsection{Two-dimensional projection}
+\subsection{Physical interpretation and two-dimensional projections}
 \label{sec:disc_2d}
 
-While the three-dimensional dihedral representation provides complete geometric information, it can be challenging to interpret in static printed figures where interactive exploration is not possible. For such cases, we provide a two-dimensional projection onto the equatorial ($xy$) plane.
+Operationally, the disk areas $A_{\uparrow,\downarrow}/(\pi u^2)$ give the $z$-basis measurement probabilities, the relative marker angle $\phi=\psi_\downarrow-\psi_\uparrow$ sets the equatorial azimuth governing $x$- and $y$-basis statistics, and the common marker angle $\gamma=\psi_\uparrow+\phi/2$ tracks the $U(1)$ Hopf fiber relevant in interferometry, geometric-phase loops, and superpositions.
 
-The 2D projection preserves all essential spinorial information:
-\begin{itemize}
-    \item The \textbf{equator} projects to itself (a circle of radius $u$);
-    \item The \textbf{equator contact points} mark where each face circle meets the equator, encoding the azimuthal phase $\phi$. The upper face contact point $P_\uparrow$ is marked with an upward-pointing triangle ($\blacktriangle$) in teal/bluish-green, and the lower face contact point $P_\downarrow$ with a downward-pointing triangle ($\blacktriangledown$) in orange;
-    \item The \textbf{face circles} are visually distinguished by both color and line thickness: $c_\uparrow$ is drawn with a thicker line in teal/bluish-green and $c_\downarrow$ with a thinner line in orange;
-    \item The \textbf{circle radii} $r_\uparrow = u\cos(\theta/2)$ and $r_\downarrow = u\sin(\theta/2)$ are preserved, directly encoding the Born-rule probabilities via their areas;
-    \item The \textbf{phase markers} are arrows in the color of their face, measured from the hinge diameter (black, with an open dot at the zero of the phase). Their real and imaginary parts are drawn in blue and vermillion, solid when positive and dashed when negative.
-\end{itemize}
-
-Two rendering modes are available:
+For static print figures, \texttt{spinor\_viz} provides two planar views projected onto the \xyplane{} (Fig.~\ref{fig:2d_projection}):
 \begin{enumerate}
-    \item \textbf{Circle mode}: The dihedral faces are drawn as circles with their true 3D radii. This provides the clearest visualization of the probability amplitudes, as the disk areas directly encode the Born-rule probabilities.
-    \item \textbf{Ellipse mode} (package default): The dihedral faces are drawn as ellipses, representing their true orthogonal projection onto the $xy$-plane. The semi-major axis equals the face radius, while the semi-minor axis is scaled by $\cos(\beta)$ where $\beta$ is the tilt angle of the face plane.
+    \item \textbf{Circle mode}: Lays both dihedral faces flat as tangent circles meeting at the projection of $Q$ with their true 3D radii $r_\uparrow$ and $r_\downarrow$, preserving the visual area--probability rule directly on the page.
+    \item \textbf{Ellipse mode} (package default): Draws the true orthogonal projection of the inclined 3D scene onto the \xyplane{}, rendering the tilted faces as ellipses inside the reference equator.
 \end{enumerate}
 
-Figure~\ref{fig:2d_projection} illustrates both modes for a general spinor state. In circle mode, the two circles touch at the projection of their shared 3D contact point, preserving the tangency condition while displaying the true face radii. In ellipse mode, the projected ellipses show the geometric distortion from the inclined 3D planes.
-
-\begin{figure}[ht!]
+\begin{figure}[htbp]
     \centering
     \subfloat[Circle mode]{%
-        \includegraphics[width=0.45\textwidth]{viz_figures/spinor2d_circles_py.png}%
+        \includegraphics[width=0.43\textwidth]{viz_figures/spinor2d_circles_py.png}%
     }
     \subfloat[Ellipse mode]{%
-        \includegraphics[width=0.45\textwidth]{viz_figures/spinor2d_ellipses_py.png}%
+        \includegraphics[width=0.43\textwidth]{viz_figures/spinor2d_ellipses_py.png}%
     }
-    \caption{Two-dimensional projection of the dihedral visualization for the spinor $\ssp = [\cos(\pi/6), \sin(\pi/6)e^{i\pi/4}]^T$. (a)~Circle mode: the dihedral faces are drawn as tangent circles with their true 3D radii. (b)~Ellipse mode: the dihedral faces are drawn as their orthogonal projections onto the $xy$-plane.}
+    \caption{Two-dimensional views of $\ssp = [\cos(\pi/6),\,\sin(\pi/6)e^{i\pi/4}]^T$. (a)~Circle mode lays the two faces flat as tangent circles of true radii $r_\uparrow$ and $r_\downarrow$, preserving disk areas as Born weights. (b)~Ellipse mode (the \texttt{plot\_spinor\_2d} default) shows the true orthogonal projection of the inclined 3D faces onto the \xyplane{}.}
     \label{fig:2d_projection}
 \end{figure}
 
-The circle mode is recommended for most applications, as it preserves the intuitive area-probability correspondence while avoiding the visual distortion of elliptical projections.
-
-\subsection{Animation and dynamics}
+\subsection{Rotational dynamics: phase periodicity and Born-weight transfer}
 \label{sec:disc_animation}
 
-The dihedral visualization is particularly effective for animating spinor dynamics. The reference implementation (Section~\ref{sec:algorithm} and Appendix~\ref{sec-app:pseudocode}), provided as the open\nobreakdash-source Python package \texttt{spinor\_viz}~\cite{spinor_viz_github}, supports frame-by-frame animation of:
-\begin{itemize}
-    \item Rotations about arbitrary axes, showing how the face circles smoothly transform;
-    \item The $4\pi$ periodicity, by animating a full $4\pi$ rotation and observing the return to initial configuration;
-    \item Precession dynamics, relevant for magnetic resonance applications.
-\end{itemize}
+Animating $\sut$ rotations $U(\omega)=\exp(-\tfrac{i}{2}\omega\,\hat{\nn}\cdot\boldsymbol{\ssigma})$ highlights two complementary spinorial behaviors.
 
-Figure~\ref{fig:z_rotation} illustrates the evolution of a spinor under rotation about the $z$-axis. The initial state has $\theta=\pi/3$ and $\phi=\pi/4$. As the rotation angle increases from $0$ to $2\pi$, the face circles rotate about their respective axes, demonstrating the half-angle relationship: a $2\pi$ physical rotation corresponds to the spinor acquiring a phase of $\pi$, visually manifested as a $\pi$ rotation of the in-face marker orientations.
+Under a $z$-axis rotation ($\hat{\nn}=\eez$, Fig.~\ref{fig:z_rotation}), the polar angle $\theta$ and face areas remain constant while $\phi$ advances at rate $\omega$ and each component phase shifts by $\mp\omega/2$. At $\omega=2\pi$ [Fig.~\ref{fig:z_rotation}(c)], the circles, contact points, and Bloch vector return to their $\omega=0$ positions [Fig.~\ref{fig:z_rotation}(a)], whereas \emph{both} phase markers are reversed by $\pi$ (solid real/imaginary legs becoming dashed and vice versa), rendering $\ssp(2\pi)=-\ssp(0)$ visually unmistakable; full closure occurs at $\omega=4\pi$.
 
-\begin{figure}[ht!]
-    % \captionsetup{skip=0.5pt}
+\begin{figure}[htbp]
     \centering
-    \subfloat[\vspace{-0.5cm}$\omega=0$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_01_py.png}%
-    }
-    \subfloat[\vspace{-0.5cm}$\omega=\pi/2$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_02_py.png}%
-    }
-    \\
-    \subfloat[$\omega=\pi$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_03_py.png}%
-    }
-    \subfloat[$\omega=3\pi/2$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_04_py.png}%
-    }
-    \\
-    \subfloat[$\omega=2\pi$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_05_py.png}%
-    }
-    \subfloat[$\omega=5\pi/2$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_06_py.png}%
-    }
-    \\
-    \subfloat[$\omega=3\pi$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_07_py.png}%
-    }
-    \subfloat[$\omega=7\pi/2$]{%
-        \includegraphics[width=0.35\textwidth,trim=0 4.1cm 0 3cm, clip]{viz_figures/anim_z_08_py.png}%
-    }
-    \caption{Animation sequence of a spinor undergoing rotation about the $z$-axis. Starting from $\theta=\pi/3$, $\phi=\pi/4$, the spinor is rotated by angle $\omega$ via the operator $e^{-i\omega\sigma_z/2}$. After a $2\pi$ rotation (frame e), the spinor has returned to the same Bloch vector but acquired a $\pi$ phase shift, visible in the dihedral marker orientations. Full return to the initial state requires a $4\pi$ rotation.}
+    \includegraphics[width=0.84\textwidth]{viz_figures/anim_z_summary_py.png}
+    \caption{Evolution under $z$-axis rotation $e^{-i\omega\ssigma_z/2}$ from $\theta=\pi/3$, $\phi=\pi/4$, shown in 3D (top row) and 2D circle mode (bottom row; dotted gray circle marks the reference equator). At $\omega=2\pi$~(c), both face circles and the Bloch vector return to their $\omega=0$ configuration~(a), while both phase arrows reverse by $\pi$ ($\ssp\mapsto-\ssp$). Similarly, $\omega=3\pi$~(d) is the sign-reversed partner of $\omega=\pi$~(b).}
     \label{fig:z_rotation}
 \end{figure}
 
-The same rotation sequence is shown in the 2D projection modes in Figures~\ref{fig:z_rotation_2d_ellipse} and~\ref{fig:z_rotation_2d_circle}.
+Under a $y$-axis rotation starting from $|{\uparrow}\rangle$ ($\hat{\nn}=\eey$, Fig.~\ref{fig:y_rotation}), probability amplitude transfers dynamically between the two faces: at $\omega=0$ only $c_\uparrow$ is present ($A_\uparrow=\pi u^2$); at $\omega=\pi/2$ the state reaches $|{+}\rangle=(|{\uparrow}\rangle+|{\downarrow}\rangle)/\sqrt{2}$ with two equal-area tangent disks ($A_\uparrow=A_\downarrow=\tfrac12\pi u^2$); at $\omega=\pi$ the state reaches $|{\downarrow}\rangle$ ($c_\uparrow$ vanishes and $A_\downarrow=\pi u^2$); and at $\omega=2\pi$ the state returns to $-|{\uparrow}\rangle$, restoring $c_\uparrow$ with its phase arrow reversed by $\pi$.
 
-\begin{figure}[ht!]
+\begin{figure}[htbp]
     \centering
-    \subfloat[$\omega=0$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_01_py.png}%
-    }
-    \subfloat[$\omega=\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_02_py.png}%
-    }
-    \subfloat[$\omega=\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_03_py.png}%
-    }
-    \subfloat[$\omega=3\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_04_py.png}%
-    }
-    \\
-    \subfloat[$\omega=2\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_05_py.png}%
-    }
-    \subfloat[$\omega=5\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_06_py.png}%
-    }
-    \subfloat[$\omega=3\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_07_py.png}%
-    }
-    \subfloat[$\omega=7\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_ellipse_08_py.png}%
-    }
-    \caption{2D ellipse-mode projection of the $z$-rotation sequence from Fig.~\ref{fig:z_rotation}. The projected ellipses show the true orthogonal projection of the inclined face circles onto the $xy$-plane.}
-    \label{fig:z_rotation_2d_ellipse}
+    \includegraphics[width=0.84\textwidth]{viz_figures/anim_y_summary_py.png}
+    \caption{Evolution under $y$-axis rotation $e^{-i\omega\ssigma_y/2}$ starting from $|{\uparrow}\rangle$, in 3D (top row) and 2D circle mode (bottom row). Born area transfers continuously from $c_\uparrow$ at $\omega=0$~(a), through equal-area superposition $|{+}\rangle$ at $\omega=\pi/2$~(b), to $c_\downarrow$ at $\omega=\pi$~(c), returning at $\omega=2\pi$~(d) to $-|{\uparrow}\rangle$ with the upper marker flipped by $\pi$ relative to~(a).}
+    \label{fig:y_rotation}
 \end{figure}
 
-\begin{figure}[ht!]
-    \centering
-    \subfloat[$\omega=0$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_01_py.png}%
-    }
-    \subfloat[$\omega=\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_02_py.png}%
-    }
-    \subfloat[$\omega=\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_03_py.png}%
-    }
-    \subfloat[$\omega=3\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_04_py.png}%
-    }
-    \\
-    \subfloat[$\omega=2\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_05_py.png}%
-    }
-    \subfloat[$\omega=5\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_06_py.png}%
-    }
-    \subfloat[$\omega=3\pi$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_07_py.png}%
-    }
-    \subfloat[$\omega=7\pi/2$]{%
-        \includegraphics[width=0.23\textwidth]{viz_figures/anim2d_circle_08_py.png}%
-    }
-    \caption{2D circle-mode projection of the $z$-rotation sequence from Fig.~\ref{fig:z_rotation}. The tangent circles preserve the true face radii, with their areas encoding the Born-rule probabilities.}
-    \label{fig:z_rotation_2d_circle}
-\end{figure}
-
-
-\subsection{Conclusions}
+\subsection{Conclusions and outlook}
 \label{sec:disc_conclusions}
 
-We have presented a novel geometric construction for visualizing two-dimensional spinors. The dihedral representation:
-\begin{enumerate}
-    \item Faithfully encodes all spinorial degrees of freedom (moduli and phases);
-    \item Makes the half-angle structure geometrically transparent;
-    \item Displays the $4\pi$-periodicity characteristic of spinors;
-    \item Connects naturally to the Bloch sphere while providing additional information;
-    \item Admits a straightforward rendering algorithm suitable for static figures and animations.
-\end{enumerate}
+The dihedral representation embeds all four real parameters of a two-component spinor into elementary Euclidean sphere geometry in $\Rt$: two orthogonal offset bisector circles whose areas obey the Born rule and whose oriented markers track both relative and Hopf-fiber phases through the $4\pi$ double cover.
 
-By grounding the visualization in the simple half-angle chord construction of Section~\ref{sec:planar}, we provide an intuitive geometric foundation that illuminates why spinors behave as they do. The construction serves both pedagogical and practical purposes, offering researchers and students a new tool for understanding and communicating spinorial physics.
-
-A complete open-source Python implementation of the visualization algorithm is available at \url{https://github.com/al-rigazzi/spinor_viz}~\cite{spinor_viz_github}. The repository includes the \texttt{spinor\_viz} library, which provides both static Matplotlib and interactive Plotly visualizations, as well as a set of Jupyter notebooks that allow readers to interactively explore spinor states, rotations, quantum gate actions, and animations without writing any code.
+The open-source Python package \texttt{spinor\_viz}~\cite{spinor_viz_github} provides Matplotlib and interactive Plotly renderers together with Jupyter notebooks covering single-qubit rotations, quantum gates, Dirac propagators, and entangled spin pairs. In a companion paper~\cite{rigazzi2026transport}, pairs of decorated spinors (rendered in central dihedral placement) are treated as endpoint data determining $\sut$ and $\mathrm{SL}(2,\mathbb{C})$ group transporters, Pancharatnam--Berry holonomy, two-qubit steering ellipsoids, and classical Dirac bilinear covariants.
