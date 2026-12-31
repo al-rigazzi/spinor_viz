@@ -18,6 +18,16 @@ one if it is a null rotation.
 For a rotation, the frame of a unit spinor ``ξ`` is ``(ξ, -ξᶜ)``, and ``g`` is
 the transporter of :mod:`spinor_viz.transport`. The two spinors of
 :func:`spinor_viz.momentum.split_momentum` give the frame of a massive particle.
+
+If only the light rays of ``o`` and ``ι`` are given, and not their sizes and
+phases, one complex number ``w`` stays free. The transformations that keep both
+rays are the screws
+
+    D_w = cosh(w/2) + sinh(w/2) K,      K o = o,  K ι = -ι,
+
+and ``g D_w`` are all those that carry the rays of one frame to the rays of the
+other. The real part of ``w`` is a boost along the first ray. The imaginary part
+is a turn around it, by ``-Im w`` in the right-handed sense.
 """
 
 from typing import Tuple
@@ -73,6 +83,8 @@ def lorentz_matrix(g: np.ndarray) -> np.ndarray:
     Return the real 4×4 matrix with which ``g`` acts on ``(E, Px, Py, Pz)``.
 
     ``g`` may be any invertible 2×2 matrix. Its determinant is divided out.
+    For a spin frame, the columns are the four axes ``t, x, y, z`` of the
+    observer that it describes. The light rays of the frame are ``t ± z``.
     """
     g = spin_frame(g)
     return np.einsum("mij,jk,nkl,il->mn", _SIGMA, g, _SIGMA, g.conj()).real / 2
@@ -114,3 +126,56 @@ def lorentz_screw(g: np.ndarray) -> Tuple[float, float, np.ndarray]:
         w, spinors = -w, spinors[:, ::-1]
     angle = -w.imag if w.imag < np.pi else np.pi
     return abs(w.real), angle, np.array([spin_direction(s) for s in spinors.T])
+
+
+def screw_generator(frame: np.ndarray) -> np.ndarray:
+    """
+    Return the matrix ``K`` with ``K o = o`` and ``K ι = -ι``.
+
+    It depends only on the two light rays of the frame and on their order. It
+    grows without limit as the two rays come together.
+    """
+    f = spin_frame(frame)
+    return f @ pauli(3) @ np.linalg.inv(f)
+
+
+def screw_matrix(frame: np.ndarray, w: complex) -> np.ndarray:
+    """
+    Return the screw ``D_w = cosh(w/2) + sinh(w/2) K`` of a frame.
+
+    It is a boost of rapidity ``Re w`` along the first ray and a turn by
+    ``-Im w`` around it, and it keeps both rays. ``D_v D_w = D_{v+w}``, and
+    ``w + 2πi`` gives ``-D_w``, which is the same Lorentz transformation.
+    """
+    return np.cosh(w / 2) * pauli(0) + np.sinh(w / 2) * screw_generator(frame)
+
+
+def screw_trace(start: np.ndarray, end: np.ndarray) -> Tuple[complex, complex]:
+    """
+    Return ``A, B`` of the angle law of the transformations between two frames.
+
+    With ``g`` the transporter and ``D_w`` the screws of the first frame,
+
+        ½ tr(g D_w) = A cosh(w/2) + B sinh(w/2) = cosh((η - iα)/2),
+
+    up to a sign, where ``η`` and ``α`` are the boost and the turn of ``g D_w``.
+    """
+    g = frame_transporter(start, end)
+    return complex(np.trace(g) / 2), complex(np.trace(g @ screw_generator(start)) / 2)
+
+
+def lorentz_generator(tensor: np.ndarray) -> np.ndarray:
+    """
+    Return the 2×2 matrix of an antisymmetric tensor.
+
+    An antisymmetric tensor ``T^{μν}`` is a Lorentz transformation applied little
+    by little. The result ``a`` has no trace, and ``lorentz_matrix(expm(a))`` is
+    the exponential of ``T^μ_ν``. For the field tensor of an electric field ``E``
+    and a magnetic field ``B``, it is ``½ (E + iB)·σ``. For a particle of charge
+    ``q`` and mass ``m``, ``expm(a q τ / m)`` moves its momentum by a time ``τ``.
+    """
+    t = np.asarray(tensor, dtype=float)
+    if t.shape != (4, 4) or not np.allclose(t, -t.T):
+        raise ValueError("An antisymmetric 4x4 tensor is needed")
+    vector = t[1:, 0] - 1j * np.array([t[2, 3], t[3, 1], t[1, 2]])
+    return np.einsum("k,kij->ij", vector, _SIGMA[1:]) / 2
