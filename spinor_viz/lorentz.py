@@ -28,6 +28,7 @@ from spinor_viz.core import pauli
 from spinor_viz.pairs import spin_direction
 
 _TOL = 1e-12
+_ROUNDING = 64 * np.finfo(float).eps
 _SIGMA = np.array([pauli(k) for k in range(4)])
 
 
@@ -101,6 +102,12 @@ def lorentz_screw(g: np.ndarray) -> Tuple[float, float, np.ndarray]:
     g = spin_frame(g)
     if min(np.abs(g - np.eye(2)).max(), np.abs(g + np.eye(2)).max()) < _TOL:
         return 0.0, 0.0, np.zeros((2, 3))
+    # Without its trace, g has eigenvalues ±sinh(w/2) and determinant -sinh²(w/2)
+    rest = g - np.trace(g) / 2 * np.eye(2)
+    columns = np.linalg.norm(rest, axis=0)
+    if abs(np.linalg.det(rest)) <= _ROUNDING * np.linalg.norm(g) ** 2 * columns.max():
+        ray = spin_direction(rest[:, np.argmax(columns)])
+        return 0.0, 0.0, np.array([ray, ray])
     values, spinors = np.linalg.eig(g)
     w = np.log(values[0] / values[1])
     if w.real < -1e-9 or (abs(w.real) <= 1e-9 and w.imag > 0):

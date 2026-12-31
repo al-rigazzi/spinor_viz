@@ -76,9 +76,27 @@ def test_one_spinor_is_not_enough_for_a_lorentz_transformation():
         g = frame_transporter(np.column_stack([o, i]), np.column_stack([o, i + b * o]))
         assert_allclose(g @ o, o, atol=1e-9)
         assert np.abs(g - np.eye(2)).max() > 1e-3
+        assert_allclose(lorentz_screw(g)[2], [spin_direction(o)] * 2, atol=1e-5)
+
+
+@pytest.mark.parametrize("shear", [3, 1, 1e-2, 1e-4, 1e-6])
+def test_null_rotations_are_exact(shear):
+    """Rounding does not split the single ray in two, even for a small shear."""
+    rng = np.random.default_rng(9)
+    for sign in (1, -1) * 50:
+        o = random_spinor(rng)
+        frame = np.column_stack([o, -charge_conjugate(o)])
+        g = sign * frame @ np.array([[1, shear], [0, 1]]) @ frame.conj().T
         rapidity, angle, rays = lorentz_screw(g)
-        assert_allclose([rapidity, angle], 0, atol=1e-5)
-        assert_allclose(rays, [spin_direction(o)] * 2, atol=1e-5)
+        assert rapidity == angle == 0
+        assert_allclose(rays, [spin_direction(o)] * 2, atol=1e-13 * (1 + 1 / shear))
+
+
+def test_small_boosts_are_not_null_rotations():
+    for eta in (1e-3, 1e-6, 1e-9):
+        rapidity, angle, rays = lorentz_screw(np.diag([np.exp(eta / 2), np.exp(-eta / 2)]))
+        assert_allclose([rapidity, angle], [eta, 0], rtol=1e-6)
+        assert_allclose(rays, [[0, 0, 1], [0, 0, -1]], atol=1e-6)
 
 
 def test_lorentz_matrix():

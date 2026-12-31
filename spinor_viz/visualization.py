@@ -1421,7 +1421,7 @@ def plot_rings(
     """
     pairs = {tuple(sorted(link)) for link in links}
     rings = sorted({ring for link in pairs for ring in link})
-    borromean = pairs == {(0, 1, 2)}
+    borromean = len(pairs) == 1 and len(rings) == 3
     if not borromean and (any(len(link) != 2 for link in pairs) or tuple(rings) not in linked_sets(pairs)
                           or len(rings) > 3):
         raise ValueError("Only connected patterns of two or three rings can be drawn")
@@ -1449,7 +1449,7 @@ def plot_rings(
             on_first = along + half, along - half
             on_second = along + np.pi - half, along + np.pi + half
             if borromean:
-                below = (first, on_first) if (first, second) == (0, 2) else (second, on_second)
+                below = (first, on_first) if (first, second) == (rings[0], rings[2]) else (second, on_second)
                 hidden[below[0]].extend(below[1])
             else:
                 hidden[first].append(on_first[0])

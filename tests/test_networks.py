@@ -263,6 +263,9 @@ def test_plots():
         ax = plot_rings(links, labels="abc")
         assert len(ax.lines) == gaps[k]
         plot_rings(links, cut=0)
+        shifted = plot_rings([[ring + 1 for ring in link] for link in links])
+        for line, same in zip(ax.lines, shifted.lines):
+            assert_allclose(line.get_xydata(), same.get_xydata())
     with pytest.raises(ValueError):
         plot_rings(PATTERNS[4])
     with pytest.raises(ValueError):
@@ -280,6 +283,8 @@ def test_invalid_input():
         lambda: ring_state([(0, 0)]),
         lambda: breaking_points(np.ones(4)),
         lambda: three_tangle(np.zeros(8)),
+        lambda: stays_linked(GHZ, [0]),
+        lambda: stays_linked(GHZ, [0, 0]),
     ):
         with pytest.raises(ValueError):
             call()

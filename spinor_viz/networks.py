@@ -131,9 +131,12 @@ def stays_linked(state: np.ndarray, rings: Sequence[int], tol: float = 1e-9) -> 
     """
     Say whether a group of rings stays entangled when the others are lost.
 
-    The group must show negativity across every way of splitting it in two.
+    The group needs at least two rings, and must show negativity across every
+    way of splitting it in two.
     """
     rings = tuple(rings)
+    if len(set(rings)) != len(rings) or len(rings) < 2:
+        raise ValueError("A group needs at least two different rings")
     splits = [
         (rings[:1] + rest, tuple(r for r in rings[1:] if r not in rest))
         for size in range(len(rings) - 1) for rest in combinations(rings[1:], size)
