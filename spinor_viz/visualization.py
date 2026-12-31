@@ -22,6 +22,7 @@ from spinor_viz.core import (
 )
 from spinor_viz.geometry import DihedralFace, dihedral_geometry
 from spinor_viz.compton import compton_momenta
+from spinor_viz.networks import breaking_points, link_strength, linked_sets, simplex_outcomes
 from spinor_viz.momentum import (
     null_momentum,
     pole_weights,
@@ -41,6 +42,7 @@ COLOR_BLOCH = '#CC79A7'   # Reddish-purple for Bloch vector
 COLOR_NULL = ('#0072B2', '#D55E00')
 COLOR_POLES = ('#009E73', '#CC79A7')
 COLOR_SURFACE = '#8C8C8C'
+COLOR_RINGS = ('#0072B2', '#D55E00', '#009E73')
 
 # Line widths
 LINEWIDTH_UP = 3.0        # Thicker for c_up
@@ -1383,6 +1385,179 @@ def plot_ray_disc(
         ax.text(0.7 * side, -1.12, f'{label}\n{share:.0%}', ha='center', va='top', fontsize=12)
     ax.set_xlim(-1.6, 1.6)
     ax.set_ylim(-1.8, 1.8)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def plot_rings(
+    links: Sequence[Sequence[int]],
+    ax: Optional[plt.Axes] = None,
+    cut: Optional[int] = None,
+    labels: Optional[Sequence[str]] = None,
+    colors: Sequence[str] = COLOR_RINGS,
+) -> plt.Axes:
+    """
+    Draw two or three linked rings.
+
+    Two rings that are linked pass once over and once under each other. In the
+    Borromean rings, each one lies wholly over the next, and no two are linked.
+
+    Parameters
+    ----------
+    links : sequence of sequences of int
+        One of the patterns ``[(0, 1)]``, a chain of two pairs, all three
+        pairs, or ``[(0, 1, 2)]``.
+    ax : plt.Axes, optional
+        Axes to draw on.
+    cut : int, optional
+        A ring to draw as cut: thin, gray and dashed.
+    labels, colors : sequence of str
+        One per ring.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    pairs = {tuple(sorted(link)) for link in links}
+    rings = sorted({ring for link in pairs for ring in link})
+    borromean = len(pairs) == 1 and len(rings) == 3
+    if not borromean and (any(len(link) != 2 for link in pairs) or tuple(rings) not in linked_sets(pairs)
+                          or len(rings) > 3):
+        raise ValueError("Only connected patterns of two or three rings can be drawn")
+    if ax is None:
+        _, ax = plt.subplots(figsize=(3, 3))
+    if len(rings) == 2:
+        centers = {rings[0]: (-0.6, 0.0), rings[1]: (0.6, 0.0)}
+    elif len(pairs) == 2:
+        middle = next(r for r in rings if all(r in link for link in pairs))
+        ends = [r for r in rings if r != middle]
+        centers = {ends[0]: (-1.35, 0.0), middle: (0.0, 0.0), ends[1]: (1.35, 0.0)}
+    else:
+        turns = np.radians([210, 330, 90])
+        centers = {ring: (0.6 * np.cos(t), 0.6 * np.sin(t)) for ring, t in zip(rings, turns)}
+
+    hidden = {ring: [] for ring in rings}
+    for i, first in enumerate(rings):
+        for second in rings[i + 1:]:
+            if cut in (first, second):
+                continue
+            step = np.subtract(centers[second], centers[first])
+            if np.hypot(*step) >= 2:
+                continue
+            along, half = np.arctan2(step[1], step[0]), np.arccos(np.hypot(*step) / 2)
+            on_first = along + half, along - half
+            on_second = along + np.pi - half, along + np.pi + half
+            if borromean:
+                below = (first, on_first) if (first, second) == (rings[0], rings[2]) else (second, on_second)
+                hidden[below[0]].extend(below[1])
+            else:
+                hidden[first].append(on_first[0])
+                hidden[second].append(on_second[1])
+    for k, ring in enumerate(rings):
+        center = np.array(centers[ring])
+        if ring == cut:
+            ax.add_patch(Circle(center, 1, fill=False, edgecolor=COLOR_SURFACE, linewidth=1.2, linestyle=(0, (4, 4))))
+        else:
+            gaps = np.sort(np.mod(hidden[ring], 2 * np.pi)) if hidden[ring] else np.array([0.0])
+            width = 0.13 if hidden[ring] else 0.0
+            for start, end in zip(gaps, np.append(gaps[1:], gaps[0] + 2 * np.pi)):
+                t = np.linspace(start + width, end - width, 160)
+                ax.plot(center[0] + np.cos(t), center[1] + np.sin(t), color=colors[k], linewidth=4,
+                        solid_capstyle='butt')
+        if labels is not None:
+            outward = center / np.hypot(*center) if np.hypot(*center) > 1e-9 else np.array([0.0, 1.0])
+            ax.text(*(center + 1.25 * outward), labels[k], fontsize=12, ha='center', va='center')
+    reach = 2.7 if len(pairs) == 2 and len(rings) == 3 else 2.0
+    ax.set_xlim(-reach, reach)
+    ax.set_ylim(-0.875 * reach, 1.025 * reach)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def plot_link_map(state: np.ndarray, ax: Optional[plt.Axes] = None) -> plt.Axes:
+    """
+    Map the link between two spins over the sphere of a third one.
+
+    The color at each point is the concurrence of the first two spins when the
+    third is found in that direction, with ↑ at the top. Red dots mark the
+    directions that break the link.
+
+    Parameters
+    ----------
+    state : np.ndarray
+        A state of three spins.
+    ax : plt.Axes, optional
+        Axes to draw on, best with ``projection='hammer'``.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(5, 3)).add_subplot(projection='hammer')
+    longitude, latitude = np.meshgrid(np.linspace(-np.pi, np.pi, 181), np.linspace(-np.pi / 2, np.pi / 2, 91))
+    directions = np.stack([np.cos(latitude) * np.cos(longitude), np.cos(latitude) * np.sin(longitude),
+                           np.sin(latitude)], axis=-1)
+    ax.pcolormesh(longitude, latitude, link_strength(state, directions)[1], cmap='Blues', vmin=0, vmax=1,
+                  shading='gouraud', rasterized=True)
+    x, y, z = breaking_points(state).T
+    ax.scatter(np.arctan2(y, x), np.arctan2(z, np.hypot(x, y)), s=90, color='#D55E00', edgecolor='white',
+               linewidth=1.5, zorder=3, clip_on=False)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    return ax
+
+
+def plot_simplex(
+    probabilities: np.ndarray,
+    points: Optional[np.ndarray] = None,
+    ax: Optional[plt.Axes] = None,
+    labels: Sequence[str] = ('1', '2', '3'),
+    colors: Sequence[str] = COLOR_RINGS,
+) -> plt.Axes:
+    """
+    Draw the triangle of a three-level system, split by its state.
+
+    Each corner is a certain result. The state is the black dot, and the part
+    opposite to a corner has the color of that corner and the area of its
+    probability.
+
+    Parameters
+    ----------
+    probabilities : np.ndarray
+        The three probabilities.
+    points : np.ndarray, optional
+        Random points to draw, as given by ``simplex_points``.
+    ax : plt.Axes, optional
+        Axes to draw on.
+    labels, colors : sequence of str
+        One per result.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 4))
+    p = np.asarray(probabilities, dtype=float)
+    turns = np.radians([90, 210, 330])
+    corners = np.column_stack([np.cos(turns), np.sin(turns)])
+    state = p @ corners
+    results = None if points is None else simplex_outcomes(p, points)
+    for k, color in enumerate(colors):
+        part = np.vstack([state, np.delete(corners, k, axis=0)])
+        ax.add_patch(Polygon(part, facecolor=color, alpha=0.25, linewidth=0))
+        ax.plot(*np.array([state, corners[k]]).T, color=COLOR_SURFACE, linewidth=1)
+        if points is not None:
+            ax.scatter(*(np.asarray(points)[results == k] @ corners).T, s=5, color=color, linewidths=0)
+        ax.plot(*corners[k], 'o', color=color, markersize=9)
+        ax.text(*(1.22 * corners[k]), f'{labels[k]}\n{p[k]:.0%}', fontsize=12, ha='center', va='center')
+    ax.add_patch(Polygon(corners, fill=False, edgecolor=COLOR_SURFACE))
+    ax.plot(*state, 'o', color='black', markersize=8)
+    ax.set_xlim(-1.35, 1.35)
+    ax.set_ylim(-0.95, 1.45)
     ax.set_aspect('equal')
     ax.set_axis_off()
     return ax
