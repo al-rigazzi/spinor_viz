@@ -1,198 +1,61 @@
-\section{\label{sec:algorithm} Visualization Algorithm}
+\section{\label{sec:algorithm} Closed-Form Rendering Pipeline}
 
-This section specifies a concrete mapping
-\[
-\ssp=\begin{bmatrix}\spu\\ \spd\end{bmatrix}\in\mathbb{C}^2
-\quad\longmapsto\quad
-\bigl(S_u,\;c_\uparrow,\;c_\downarrow,\;\text{phase markers}\bigr)
-\]
-suitable for implementation in a 3D renderer.
-All geometric objects are expressed in the fixed Cartesian frame
-$\{\eex,\eey,\eez\}$ and use the paper's convention
-\[
-S_u:=\{\xx\in\Rt:\norm{\xx}=u\},\qquad u:=\ssp^\dagger\ssp=|\spu|^2+|\spd|^2.
-\]
-(Thus $u$ sets the sphere radius; the spinor's Euclidean norm is $\sqrt{u}$. In the common normalized case $u=1$.)
+This section collects the closed-form Cartesian expressions implementing $\ssp=[\spu,\spd]^T\mapsto(S_u,c_\uparrow,c_\downarrow,\text{markers})$ in the reference frame $\{\eex,\eey,\eez\}$, as realized in \texttt{spinor\_viz}~\cite{spinor_viz_github}.
 
-\subsection{Overview}
-Given $\ssp$, the visualization proceeds in three stages:
-\begin{enumerate}
-  \item \textbf{Extract} $(u,\theta,\phi,\gamma)$ from the spinor components, where $\theta$ controls magnitudes, $\phi$ is the relative phase, and $\gamma$ is a chosen Hopf-fiber (common) phase.
-  \item \textbf{Construct} the two face circles $c_\uparrow$ and $c_\downarrow$ as explicit plane--sphere intersections,
-        with radii matching $u\cos(\theta/2)$ and $u\sin(\theta/2)$.
-  \item \textbf{Encode phases} by drawing oriented diameter markers on each circle, determined by the component arguments $\arg(\spu)$ and $\arg(\spd)$.
-\end{enumerate}
+\subsection{Closed-form circle and marker geometry}
 
-\subsection{Parameter extraction}
-Let
+Given $\ssp\in\mathbb{C}^2\setminus\{0\}$, set $u=|\spu|^2+|\spd|^2$, $\rho=\sqrt{u}$, $c=|\spu|/\rho=\cos\thetaT$, and $s=|\spd|/\rho=\sin\thetaT$. Extract $\psi_\uparrow=\arg(\spu)$ and $\psi_\downarrow=\arg(\spd)$ where non-vanishing, and set $\phi=(\psi_\downarrow-\psi_\uparrow)\bmod 2\pi$; when one component vanishes ($c=0$ or $s=0$), $\phi$ is undefined by the geometry and is set to $\phi=0$, while the surviving face retains its component phase.
+
+In the right-handed equatorial frame
 \begin{equation}
-u:=|\spu|^2+|\spd|^2,\qquad \rho:=\sqrt{u}.
-\end{equation}
-Define the half-angle moduli
-\begin{equation}
-\cos\thetaT := \frac{|\spu|}{\rho},\qquad \sin\thetaT := \frac{|\spd|}{\rho},
-\qquad\text{so that}\qquad
-\theta = 2\arctan2\!\bigl(|\spd|,|\spu|\bigr)\in[0,\pi].
-\end{equation}
-
-Write the component phases as
-\[
-\spu = |\spu|\,e^{\iu\psi_\uparrow},\qquad
-\spd = |\spd|\,e^{\iu\psi_\downarrow},
+\ee_r(\phi) := \cos\phi\,\eex+\sin\phi\,\eey,
 \qquad
-\psi_\uparrow:=\arg(\spu),\ \psi_\downarrow:=\arg(\spd)\quad(\mathrm{mod}\ 2\pi).
-\]
-Define the relative phase, and from it a symmetric (fiber) phase, by
-\begin{equation}
-\label{eq:algorithm_phase_defs}
-\phi := \psi_\downarrow-\psi_\uparrow\quad(\mathrm{mod}\ 2\pi),
-\qquad
-\gamma := \psi_\uparrow+\phi/2\quad(\mathrm{mod}\ 2\pi).
+\ee_\varphi(\phi) := -\sin\phi\,\eex+\cos\phi\,\eey,
 \end{equation}
-(The average $\tfrac12(\psi_\uparrow+\psi_\downarrow)$ can be off by $\pi$, which would return $-\ssp$.)
-Then $\ssp$ has the symmetric form
-\begin{equation}
-\label{eq:algorithm_spinor_symmetric}
-\ssp
-=
-\rho\,e^{\iu\gamma}
-\begin{bmatrix}
-e^{-\iu\phi/2}\cos\thetaT\\[2pt]
-e^{+\iu\phi/2}\sin\thetaT
-\end{bmatrix}.
-\end{equation}
-(Equivalently, fixing a gauge by setting $\gamma=\phi/2$ reduces \eqref{eq:algorithm_spinor_symmetric} to the familiar form
-$\rho\,e^{\iu\alpha}[\cos\thetaT,\ e^{\iu\phi}\sin\thetaT]^T$ with upper component real and nonnegative.)
-
-\paragraph{Degenerate cases.}
-If $|\spu|=0$ or $|\spd|=0$, the corresponding argument is undefined and the relative phase $\phi$ is not encoded in the geometry. In such cases one may set $\phi:=0$ and choose $\gamma$ from the nonzero component (e.g.\ $\gamma:=\psi_\downarrow$ when $|\spu|=0$).
-
-\subsection{Circle construction from closed-form plane data}
-Introduce the radial and azimuthal unit vectors in the equatorial plane,
-\begin{equation}
-\ee_r(\phi):=\cos\phi\,\eex+\sin\phi\,\eey,
-\qquad
-\ee_\varphi(\phi):=-\sin\phi\,\eex+\cos\phi\,\eey,
-\end{equation}
-so that $\{\ee_r(\phi),\ee_\varphi(\phi),\eez\}$ is right-handed.
-
-\paragraph{Equator contact points.}
-Define the two antipodal equator points
-\begin{equation}
-P_\uparrow := u\,\ee_r(\phi)\in e,
-\qquad
-P_\downarrow := -u\,\ee_r(\phi)\in e,
-\end{equation}
-which are the tangency points of $c_\uparrow$ and $c_\downarrow$ with the equator in the reference view.
-
-\paragraph{Dihedral face normals and offsets.}
-Define the unit normals of the two \emph{offset} planes $U'$ and $L'$ by
-\begin{equation}
-\label{eq:algorithm_plane_normals}
-\hat{\nn}_\uparrow := \sin\thetaT\,\ee_r(\phi)+\cos\thetaT\,\eez,
-\qquad
-\hat{\nn}_\downarrow := -\cos\thetaT\,\ee_r(\phi)+\sin\thetaT\,\eez.
-\end{equation}
-These are the oriented bisector normals $\nn_\uparrow,\nn_\downarrow$ of Section~\ref{sec:hyperchords_faces}. They satisfy $\hat{\nn}_\uparrow\cdot\hat{\nn}_\downarrow=0$, hence $U'\perp L'$.
-The signed plane equations are chosen so that $P_\uparrow\in U'$ and $P_\downarrow\in L'$:
-\begin{equation}
-\label{eq:algorithm_plane_equations}
-U':\ \hat{\nn}_\uparrow\cdot \xx = d_\uparrow,
-\qquad
-L':\ \hat{\nn}_\downarrow\cdot \xx = d_\downarrow,
-\end{equation}
-where
-\begin{equation}
-d_\uparrow:=\hat{\nn}_\uparrow\cdot P_\uparrow = u\sin\thetaT,
-\qquad
-d_\downarrow:=\hat{\nn}_\downarrow\cdot P_\downarrow=u\cos\thetaT.
-\end{equation}
-(These are exactly the offsets stated in Section~\ref{sec:hyperchords_faces}.)
-
-\paragraph{Circle centers and radii.}
-For a unit-normal plane $\hat{\nn}\cdot\xx=d$, the circle $S_u\cap\{\hat{\nn}\cdot\xx=d\}$ has center $d\hat{\nn}$ and radius $\sqrt{u^2-d^2}$.
-Thus,
+the equator contact points, orthogonal face normals~\eqref{eq:bisector_normals}, plane offsets, circle centers, radii, and shared validation point $Q$ take the closed forms
 \begin{align}
-C_\uparrow &= d_\uparrow\,\hat{\nn}_\uparrow, &
-r_\uparrow &= \sqrt{u^2-d_\uparrow^2}=u\cos\thetaT,
-\\
-C_\downarrow &= d_\downarrow\,\hat{\nn}_\downarrow, &
-r_\downarrow &= \sqrt{u^2-d_\downarrow^2}=u\sin\thetaT.
+P_\uparrow &= u\,\ee_r(\phi), & P_\downarrow &= -u\,\ee_r(\phi), \\
+\hat{\nn}_\uparrow &= s\,\ee_r(\phi)+c\,\eez, & \hat{\nn}_\downarrow &= -c\,\ee_r(\phi)+s\,\eez, \label{eq:algorithm_plane_normals}\\
+C_\uparrow &= (u\,s)\,\hat{\nn}_\uparrow, & C_\downarrow &= (u\,c)\,\hat{\nn}_\downarrow, \\
+r_\uparrow &= u\,c = \rho\,|\spu|, & r_\downarrow &= u\,s = \rho\,|\spd|,
 \end{align}
-Equivalently (using $\rho=\sqrt{u}$),
-\begin{equation}
-r_\uparrow = \rho\,|\spu|,
-\qquad
-r_\downarrow = \rho\,|\spd|.
-\end{equation}
-
-\paragraph{Shared point (useful for validation).}
-The two planes \eqref{eq:algorithm_plane_equations} intersect the sphere in circles that share the point
+with the shared validation point
 \begin{equation}
 \label{eq:algorithm_shared_point}
-Q := u\bigl(-\cos\theta\,\ee_r(\phi)+\sin\theta\,\eez\bigr)\in S_u,
+Q = u\bigl(-\cos\theta\,\ee_r(\phi)+\sin\theta\,\eez\bigr)\in c_\uparrow\cap c_\downarrow.
 \end{equation}
-which is the highest point of the rotated equator $e'=E'\cap S_u$ (cf.\ Section~\ref{sec:hyperchords_setup}).
-One checks directly that $Q\in U'\cap L'$ by dotting with $\hat{\nn}_\uparrow$ and $\hat{\nn}_\downarrow$.
 
-\subsection{Parametric rendering of the inclined circles}
-To sample points on each circle, choose an orthonormal basis in each plane.
-We reuse the azimuthal direction $\ee_\varphi(\phi)$, which is orthogonal to both $\ee_r(\phi)$ and $\eez$, hence lies in both planes. It is the \emph{directed hinge} $\eez\times\vv/\norm{\eez\times\vv}$, along the line where $E$ and $E'$ meet:
-\begin{equation}
-\bb := \ee_\varphi(\phi),\qquad
-\aaa_\uparrow := \hat{\nn}_\uparrow\times\bb,\qquad
-\aaa_\downarrow := \hat{\nn}_\downarrow\times\bb.
-\end{equation}
-Then $\{\bb,\aaa_\uparrow\}$ is an orthonormal basis of the directions in $U'$, and $\{\bb,\aaa_\downarrow\}$ of those in $L'$, each positively oriented about its face normal.
-The circle parameterizations are
+Both planes contain the azimuthal unit vector $\bb := \ee_\varphi(\phi) = (\eez\times\vv)/\norm{\eez\times\vv}$, which is the \emph{directed hinge} along $E\cap E'$. Completing positively oriented orthonormal bases $\{\bb,\aaa_\uparrow\}$ in $U'$ and $\{\bb,\aaa_\downarrow\}$ in $L'$ via $\aaa_{\uparrow,\downarrow} := \hat{\nn}_{\uparrow,\downarrow}\times\bb$ yields the circle parameterizations ($t\in[0,2\pi)$) and oriented marker vectors:
 \begin{align}
-\label{eq:algorithm_circle_param_up}
-\xx_\uparrow(t) &= C_\uparrow + r_\uparrow\bigl(\cos t\,\bb+\sin t\,\aaa_\uparrow\bigr),\qquad t\in[0,2\pi),
-\\
-\label{eq:algorithm_circle_param_down}
-\xx_\downarrow(t) &= C_\downarrow + r_\downarrow\bigl(\cos t\,\bb+\sin t\,\aaa_\downarrow\bigr),\qquad t\in[0,2\pi).
+\xx_{\uparrow,\downarrow}(t) &= C_{\uparrow,\downarrow} + r_{\uparrow,\downarrow}\bigl(\cos t\,\bb+\sin t\,\aaa_{\uparrow,\downarrow}\bigr), \label{eq:algorithm_circle_param}\\
+\dd_{\uparrow,\downarrow} &= \cos\psi_{\uparrow,\downarrow}\,\bb+\sin\psi_{\uparrow,\downarrow}\,\aaa_{\uparrow,\downarrow}. \label{eq:algorithm_phase_markers}
 \end{align}
-A renderer can discretize $t_k=2\pi k/N$ and draw the resulting polyline.
+On each visible face ($r_i>0$), the phase marker is drawn as the arrow $C_i\to C_i+r_i\,\dd_i$, together with its right-triangle legs $C_i\to C_i+r_i\cos\psi_i\,\bb$ (real part, signed length $\rho\,\Re\ssp_i$) and $C_i+r_i\cos\psi_i\,\bb\to C_i+r_i\,\dd_i$ (imaginary part, signed length $\rho\,\Im\ssp_i$).
 
-\subsection{Phase markers}
-
-Each complex component defines an in-plane direction (a ``flag'' on the corresponding face).
-Using $\psi_\uparrow$ and $\psi_\downarrow$ from above, define the two marker directions, at the angles $\psi_\uparrow$ and $\psi_\downarrow$ from the directed hinge,
-\begin{equation}
-\dd_\uparrow := \cos\psi_\uparrow\,\bb+\sin\psi_\uparrow\,\aaa_\uparrow,
-\qquad
-\dd_\downarrow := \cos\psi_\downarrow\,\bb+\sin\psi_\downarrow\,\aaa_\downarrow,
-\end{equation}
-and render (for example) the oriented segments
-\begin{equation}
-\label{eq:algorithm_phase_markers}
-\text{upper marker: } C_\uparrow \to C_\uparrow + r_\uparrow\,\dd_\uparrow,
-\qquad
-\text{lower marker: } C_\downarrow \to C_\downarrow + r_\downarrow\,\dd_\downarrow.
-\end{equation}
-The \emph{relative} phase $\phi$ is visible as the relative rotation between the two markers, since
-$\phi=\psi_\downarrow-\psi_\uparrow$.
-A common shift $\psi_\uparrow\mapsto\psi_\uparrow+\delta$ and $\psi_\downarrow\mapsto\psi_\downarrow+\delta$
-rotates both markers by the same amount in their respective faces; in terms of \eqref{eq:algorithm_phase_defs} this is precisely $\gamma\mapsto\gamma+\delta$ at fixed $\phi$.
-The markers must be arrows rather than undirected diameters: $\ssp$ and $-\ssp$ share both circles and differ exactly by a half-turn of both markers, which an undirected diameter would not show.
-
-\paragraph{Crossing a pole.}
-The hinge $\eez\times\vv$ reverses when the Bloch vector passes through $\pm\eez$. Along a path through $\theta=0$ the upper marker therefore reverses in space, although $\ssp$ and the angle between marker and hinge both vary continuously; the lower marker does the same at $\theta=\pi$. This reversal belongs to the reference direction and must not be read as the sign change of the spinor, which is a half-turn of both markers relative to an \emph{unchanged} hinge.
-
-The real and imaginary parts are the legs of a right triangle whose hypotenuse is the marker: on each face, draw $C\to C+r\cos\psi\,\bb$ and then $C+r\cos\psi\,\bb\to C+r\,\dd$. Their signed lengths are $\rho\,\Re(\ssp_i)$ and $\rho\,\Im(\ssp_i)$.
-
-\subsection{Complete scene assembly}
-A minimal visualization consists of:
-\begin{enumerate}
-  \item the sphere $S_u$ (or just its equator $e$);
-  \item the circles $c_\uparrow$ and $c_\downarrow$ via \eqref{eq:algorithm_circle_param_up}--\eqref{eq:algorithm_circle_param_down}, drawn with distinct colors and line widths for visual discriminability (see Appendix~\ref{sec-app:pseudocode} for the specific encoding);
-  \item the equator contact points $P_\uparrow$ and $P_\downarrow$, marked with upward ($\blacktriangle$) and downward ($\blacktriangledown$) triangles, respectively;
-  \item the phase markers \eqref{eq:algorithm_phase_markers}.
-\end{enumerate}
-Optional elements include the Bloch vector (computed from the normalized spinor) and a meridian arc through $P_\uparrow$ and $P_\downarrow$ to guide the eye.
+\paragraph{Pole-crossing convention.}
+Because $\bb\propto\eez\times\vv$ reverses when $\vv$ passes through $\pm\eez$, the spatial arrow of the surviving face reverses across a pole even though $\ssp$ and the angle $\psi_i$ from $\bb$ vary smoothly. This reference-hinge flip must be distinguished from the spinorial sign change $\ssp\mapsto-\ssp$, which rotates \emph{both} markers by $\pi$ relative to an unchanged hinge.
 
 \paragraph{Central placement.}
-Dropping the offsets, i.e.\ setting $d_\uparrow=d_\downarrow=0$ and giving both circles the radius $u$, yields two great circles through the hinge with the same normals and markers.
-The values $u\cos\thetaT$ and $u\sin\thetaT$ then appear as the semi-minor axes of their orthogonal projections onto the \xyplane{} rather than as radii.
-Each great circle lies half above and half below the \xyplane{}, so we fade the lower half; dashing is reserved for negative real and imaginary parts.
-We use the offset placement throughout, because only there do the disk areas encode the Born weights (Section~\ref{sec:reading_probabilities}).
+Setting the offsets to zero ($C_\uparrow=C_\downarrow=\mathbf{0}$, $r_\uparrow=r_\downarrow=u$) places both faces as great circles through the origin with the same normals and markers, as used in the companion transport paper~\cite{rigazzi2026transport}; $u\cos\thetaT$ and $u\sin\thetaT$ then appear as projected semi-minor axes on $E$, and portions dipping into $z<0$ are alpha-faded rather than dashed (reserving dashing for negative real/imaginary legs).
+
+\subsection{Accessible visual encoding}
+
+To ensure that all spinorial degrees of freedom remain distinguishable both to color-vision-deficient readers and in grayscale print, the reference implementation combines Bang Wong's colorblind-safe palette~\cite{wong2011points} with redundant geometric channels (Table~\ref{tab:visual_encoding}).
+
+\begin{table}[htbp]
+\caption{\label{tab:visual_encoding}Visual encoding of geometric elements in \texttt{spinor\_viz} (Wong palette~\cite{wong2011points}).}
+\begin{ruledtabular}
+\begin{tabular}{lllc}
+Element & Color (Hex) & Line / Style & Symbol \\
+\hline
+Reference equator $e$ & Black (\texttt{\#000000}) & Solid, width $1.5$ & --- \\
+Shared point $Q$ & Black (\texttt{\#000000}) & --- & $\bullet$ \\
+Hinge diameter & Black (\texttt{\#000000}) & Solid, width $1.0$ & $\circ$ at $+\bb$ ($\psi=0$) \\
+Upper face $c_\uparrow$ \& marker & Teal (\texttt{\#009E73}) & Solid / arrow, width $3.0$ & $\blacktriangle$ at $P_\uparrow$ \\
+Lower face $c_\downarrow$ \& marker & Orange (\texttt{\#E69F00}) & Solid / arrow, width $1.5$ & $\blacktriangledown$ at $P_\downarrow$ \\
+Marker real leg ($\rho\,\Re\ssp_i$) & Blue (\texttt{\#0072B2}) & Solid ($>0$) / dashed ($<0$) & --- \\
+Marker imag.\ leg ($\rho\,\Im\ssp_i$) & Vermillion (\texttt{\#D55E00}) & Solid ($>0$) / dashed ($<0$) & --- \\
+Bloch vector $\vv$ & Reddish-purple (\texttt{\#CC79A7}) & Arrow from origin, width $2.0$ & --- \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}

@@ -1,104 +1,51 @@
 \section{\label{sec:planar} Planar half-angle construction}
 
-Before constructing the full three-dimensional spinor visualization, we develop a simpler two-dimensional precursor that captures the essential half-angle geometry. This planar construction isolates the dependence of spinor \emph{magnitudes} on a half-angle and motivates the spatial dihedral construction used later.
+Before constructing the three-dimensional visualization, we examine a two-dimensional precursor that isolates the half-angle dependence of spinor component magnitudes.
 
-\subsection{Setup}
-\label{sec:planar_setup}
-
-Consider the unit circle $C=\{(x,y)\in\Rtwo:x^2+y^2=1\}$ centered at the origin. Fix the reference diameter along the $x$-axis, with endpoints
-\[
-P_+=(1,0),\qquad P_-=(-1,0).
-\]
-Let $Q(\theta)=(\cos\theta,\sin\theta)$ be a point on $C$, parametrized by $\theta$.
-
-\subsection{The chord construction}
+\subsection{Chord geometry on the unit circle}
 \label{sec:planar_chords}
 
-For a given $\theta$, define two chords:
-\begin{enumerate}
-    \item the \textbf{upper chord} $\overline{P_+Q(\theta)}$,
-    \item the \textbf{lower chord} $\overline{P_-Q(\theta)}$.
-\end{enumerate}
-A direct computation gives
+On the unit circle $C=\{(x,y)\in\Rtwo : x^2+y^2=1\}$, fix the reference diameter along the $x$-axis with endpoints $P_+=(1,0)$ and $P_-=(-1,0)$, and let $Q(\theta)=(\cos\theta,\sin\theta)\in C$. The two chords $\overline{P_+Q(\theta)}$ and $\overline{P_-Q(\theta)}$ meet at a right angle at $Q$ by Thales' theorem (Fig.~\ref{fig:planar_chords}) and satisfy
 \begin{align}
-    |P_+Q(\theta)|^2 &= (\cos\theta-1)^2+\sin^2\theta = 2-2\cos\theta = 4\sin^2(\theta/2), \\
-    |P_-Q(\theta)|^2 &= (\cos\theta+1)^2+\sin^2\theta = 2+2\cos\theta = 4\cos^2(\theta/2),
+    |P_-Q(\theta)|^2 &= (\cos\theta+1)^2+\sin^2\theta = 2+2\cos\theta = 4\cos^2(\theta/2), \\
+    |P_+Q(\theta)|^2 &= (\cos\theta-1)^2+\sin^2\theta = 2-2\cos\theta = 4\sin^2(\theta/2),
 \end{align}
-hence
-\begin{align}
-    |P_+Q(\theta)| &= 2\,|\sin(\theta/2)|, \\
-    |P_-Q(\theta)| &= 2\,|\cos(\theta/2)|.
-\end{align}
-In particular,
-\[
-|P_+Q(\theta)|^2+|P_-Q(\theta)|^2=4,
-\]
-which mirrors the identity $\sin^2(\theta/2)+\cos^2(\theta/2)=1$.
+so that $|P_-Q(\theta)| = 2\,|\cos(\theta/2)|$, $|P_+Q(\theta)| = 2\,|\sin(\theta/2)|$, and $|P_+Q(\theta)|^2+|P_-Q(\theta)|^2=4$.
 
-\paragraph{Remark (choice of range).}
-If one restricts to $\theta\in[0,\pi]$ (upper semicircle), then $\sin(\theta/2),\cos(\theta/2)\ge 0$ and the absolute values may be dropped. We keep $\theta$ on $[0,2\pi)$ when discussing the $2\pi$ versus $4\pi$ behavior, but the planar chord \emph{lengths} depend only on $|\sin(\theta/2)|$ and $|\cos(\theta/2)|$.
-
-\subsection{Connection to spinor components}
+\subsection{Component magnitudes and the need for phase decoration}
 \label{sec:planar_spinor}
 
-For a normalized spinor, we adopt the symmetric phase convention
+For a unit spinor written in the symmetric Hopf-fiber phase split,
 \begin{equation}
 \label{eq:spinor_symmetric}
 \ssp
 = e^{i\gamma}
 \begin{bmatrix}
-e^{-i\varphi/2}\cos(\vartheta/2)\\
-e^{+i\varphi/2}\sin(\vartheta/2)
+e^{-i\phi/2}\cos(\theta/2)\\
+e^{+i\phi/2}\sin(\theta/2)
 \end{bmatrix},
 \qquad
-\vartheta\in[0,\pi],\ \varphi\in[0,2\pi),\ \gamma\in[0,2\pi).
+\theta\in[0,\pi],\ \phi\in[0,2\pi),\ \gamma\in[0,2\pi),
 \end{equation}
-In this planar precursor we are concerned only with the \emph{magnitudes}, so we set $\vartheta=\theta$ (and ignore $\varphi,\gamma$ for the moment). Then
-\begin{align}
-    |\ssp_\uparrow| &= \cos(\theta/2), \\
-    |\ssp_\downarrow| &= \sin(\theta/2),
-\end{align}
-and, for $\theta\in[0,\pi]$,
-\begin{align}
-    |\ssp_\uparrow| &= |P_-Q(\theta)|/2, \\
-    |\ssp_\downarrow| &= |P_+Q(\theta)|/2.
-\end{align}
-Thus the chord lengths encode the spinor component magnitudes (up to a factor of $2$).
-
-\subsection{Angle doubling and spinor periodicity}
-\label{sec:planar_periodicity}
-
-As $\theta$ ranges from $0$ to $2\pi$, the point $Q(\theta)$ traverses the circle once, whereas the half-angle $\theta/2$ ranges from $0$ to $\pi$. Consequently, the \emph{pair of chord lengths}---and therefore the pair of magnitudes $(|\ssp_\uparrow|,|\ssp_\downarrow|)$---returns to its initial values after $\theta\mapsto\theta+2\pi$.
-
-However, in the spinorial representation of spatial rotations one has
-\[
-U(\Theta)=\exp\!\left(-\tfrac{i}{2}\Theta\,\hat{n}\cdot\sigma\right)\in SU(2),
+the component moduli on $\theta\in[0,\pi]$ are half the planar chord lengths:
+\begin{equation}
+|\spu| = \cos(\theta/2) = \tfrac12\,|P_-Q(\theta)|,
 \qquad
-U(\Theta+2\pi)=-\,U(\Theta),
-\]
-so a continuous $2\pi$ rotation in physical space corresponds to a sign change of the spinor (and full return only after $4\pi$). The planar chord \emph{lengths} cannot encode this sign: they depend only on magnitudes and are therefore insensitive to an overall phase factor.
+|\spd| = \sin(\theta/2) = \tfrac12\,|P_+Q(\theta)|.
+\end{equation}
 
-This motivates the spatial construction, where we augment the half-angle magnitude encoding with explicit phase/orientation markers so that $\ssp$ and $-\ssp$ are visually distinct.
+As $\theta$ advances by $2\pi$, $Q(\theta)$ completes one turn of $C$ while $\theta/2$ advances by $\pi$, returning the pair of unsigned chord lengths $(|\spu|,|\spd|)$ to its initial values. Under a spatial rotation $U(\Theta)=\exp(-\tfrac{i}{2}\Theta\,\hat{\nn}\cdot\boldsymbol{\ssigma})\in\sut$, however, $U(\Theta+2\pi)=-U(\Theta)$: a $2\pi$ physical rotation reverses the sign of the spinor, and only $4\pi$ restores it. Unsigned chord lengths cannot record this sign or the phases $(\phi,\gamma)$.
 
-\begin{figure}[ht!]
+\begin{figure}[htbp]
     \centering
     \subfloat[Angle $\theta$]{%
-        \includegraphics[width=0.48\textwidth]{viz_figures/planar_chords_theta_py.png}%
+        \includegraphics[width=0.46\textwidth]{viz_figures/planar_chords_theta_py.png}%
     }
     \subfloat[Angle $\theta+\pi$]{%
-        \includegraphics[width=0.48\textwidth]{viz_figures/planar_chords_theta_pi_py.png}%
+        \includegraphics[width=0.46\textwidth]{viz_figures/planar_chords_theta_pi_py.png}%
     }
-    \caption{Planar chord construction. (a)~For angle $\theta$, the chord from $P_-$ to $Q$ (blue) has length $2|\cos(\theta/2)|$, while the chord from $P_+$ to $Q$ (red) has length $2|\sin(\theta/2)|$. The right angle at $Q$ follows from Thales' theorem (triangle $P_+QP_-$ subtends a diameter). (b)~For $\theta+\pi$, the chord lengths exchange roles, reflecting the half-angle dependence.}
+    \caption{Planar half-angle chord construction. (a)~For angle $\theta$, the chord $\overline{P_-Q}$ (blue) has length $2|\cos(\theta/2)|$ and $\overline{P_+Q}$ (red) has length $2|\sin(\theta/2)|$, meeting at a right angle at $Q$. (b)~At $\theta+\pi$, the two chord lengths exchange roles and the red chord reverses sign (dashed).}
     \label{fig:planar_chords}
 \end{figure}
 
-\subsection{From planar to spatial}
-\label{sec:planar_to_spatial}
-
-The planar precursor encodes only the polar dependence (via half-angle magnitudes). To represent the full spinor data in \eqref{eq:spinor_symmetric}, we must promote the construction to three dimensions:
-\begin{itemize}
-    \item each chord becomes the diameter of a plane--sphere intersection circle, bounding a \emph{dihedral face} (one may think of these circles as ``hyperchords'');
-    \item the \emph{relative} phase $\varphi$ is encoded as a relative orientation between the two faces;
-    \item the fiber coordinate (global phase choice) $\gamma$ is encoded as a common rotation of the phase markers.
-\end{itemize}
-This promotion is developed in Section~\ref{sec:hyperchords}.
+To capture the full complex data of~\eqref{eq:spinor_symmetric}, Section~\ref{sec:hyperchords} promotes each chord to a circular sphere section in $\Rt$ (a \emph{dihedral face}) carrying an oriented phase marker.
