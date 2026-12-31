@@ -52,10 +52,12 @@ moving-frame form is pure gauge, while its Hopf projection yields the
 Pancharatnam--Berry connection, $4\pi$ double-cover monodromy, and an
 $O(N^{-2})$ error bound for discrete overlap chains on $C^2$ regular
 loops. In $\SL$, single spinors leave a null-rotation ambiguity resolved
-by normalized spin frames; ray-pair reduction gives a $\C^\times$ screw
-pencil obeying a holomorphic angle law, while two-spin pure states act
-as $\SL$ transporters whose boost rapidity $\omega$ sets the concurrence
-$1/\cosh\omega$. Finally, a classical Dirac spinor forms an unnormalized
+by normalized spin frames, and ray-pair reduction gives a $\C^\times$
+screw pencil obeying a holomorphic angle law. A pure state of two spins
+is itself such an element: a maximally entangled state is an $\SU$
+transporter, and partial entanglement adds a boost whose rapidity
+$\omega$ gives the concurrence, $1/\cosh\omega$. Finally, a classical
+Dirac spinor forms an unnormalized
 spin frame whose bracket gives $S+iP$, null-wedge diagonals give the
 vector and axial currents (yielding the current-sector Fierz
 identities), self-dual tensor bilinear gives the bracket-weighted pencil
@@ -116,22 +118,27 @@ between $g$ and $-g$ structurally indispensable
 inversion of Dirac bilinear covariants
 \cite{Fierz1937,Takahashi1982,Crawford1985} and local electron
 observables \cite{Minogin2011a,Minogin2012} emerge as pointwise readouts
-of a single two-leg spin frame.
+of a single two-leg spin frame. We claim no priority for the endpoint
+picture itself, nor for drawing elements of $\SU$ or $\SL$ as arcs that
+compose by a parallelogram rule, which belongs to the literature on
+turns; the difference from turns is one of degree rather than of kind.
 
 Within this unified route from endpoint kinematics to the Dirac
-dictionary, several explicit formulas were not encountered in our
-literature survey and are recorded on that footing: the oriented hinge
-trichotomy (Theorem~\ref{prop:hinge}), the plane-tilt and angle laws of
-the ray-reduced pencil (Proposition~\ref{prop:tilt}), the reading of the
+dictionary, several elementary formulas were not encountered in our
+literature survey and are recorded on that footing: the oriented clause
+of the hinge trichotomy (Theorem~\ref{prop:hinge}), the explicit
+dihedral plane-tilt law $\tan\delta=|\tan\beta|/\sin(\Theta_{ab}/2)$ of
+Proposition~\ref{prop:tilt} (the underlying orthogonal-axis composition
+and angle law $\cos(\Theta_\beta/2)=\cos(\Theta_{ab}/2)\cos\beta$ being
+standard Rodrigues and swing--twist kinematics), the reading of the
 overlap phase as the endpoint departure angle of the transport arc
 (Proposition~\ref{prop:departure}; its wave-plate formula and
-two-triangle area construction are known in polarization optics), the
-$O(N^{-2})$ discretization bound for regular Pancharatnam overlap chains
-(Proposition~\ref{prop:chain}), and the cross-end bracket coefficients
-of the holomorphic angle law (Theorem~\ref{thm:holo}). The conformal
-Lorentzian analogue of the metric tilt law remains an open problem.
-Analytic derivations are paired with automated symbolic and numerical
-regression suites checking all conventions and degenerate strata.
+two-triangle area construction are known in polarization optics), and
+the explicit cross-end bracket coefficients of the holomorphic angle law
+(Theorem~\ref{thm:holo}). The conformal Lorentzian analogue of the
+metric tilt law remains an open problem. Analytic derivations are paired
+with automated symbolic and numerical regression suites checking all
+conventions and degenerate strata.
 
 Two complementary visual encodings are employed: a single decorated
 spinor is rendered by the \emph{dihedral representation} of the
@@ -703,6 +710,16 @@ $\cB(\beta)\cdot(\aB-\bB)=0$ holds term by term
 via the half-angle relations, as it must since every element of the
 family fixes the chord.
 \end{proof}
+
+Factoring $g_\beta=g_0 e^{i\beta\,\aB\cdot\vs}$ with $\nB_0\perp\aB$ is
+the swing-after-twist decomposition of a rotation carrying $\aB$ to
+$\bB$ \cite{Dobrowolski2015}; the scalar angle law
+$\cos(\Theta_\beta/2)=\cos(\Theta_{ab}/2)\cos\beta$ and the
+orthogonal-axis vector composition \eqref{eq:axisbeta} follow directly
+from Rodrigues' composition law for orthogonal axes
+\cite{Valdenebro2016}, yielding the dihedral plane-tilt law
+\eqref{eq:tiltlaw} by comparing components parallel and perpendicular to
+$\nB_0$.
 
 \begin{remark}
 The divergence of the sensitivity at the geodesic representative,
@@ -1327,7 +1344,14 @@ Dividing by two gives \eqref{eq:ratebound}.
 
 Since only the argument of $B_N$ enters, the chain is insensitive to
 section discontinuities, including the double-cover sign
-$\psi\mapsto-\psi$.
+$\psi\mapsto-\psi$. The order $O(N^{-2})$ is known for cyclic overlap
+products in the theory of electric polarization
+\cite{StengelSpaldin2006,RomanEtAl2006}, and the leading third-order
+$O(h^3)$ curvature expansion of a subarc closed by a geodesic has been
+derived for general curves in $\C P^n$ in
+\cite{ChryssomalakosEtAl2023}; Proposition~\ref{prop:chain} supplies an
+explicit non-asymptotic constant for a regular $C^2$ loop on $S^2$ from
+its length and geodesic curvature.
 
 \begin{remark}[Regularity is load-bearing]
 For a merely $C^2$ path the strip bound of Lemma~\ref{lem:strip} can
@@ -2176,7 +2200,8 @@ Herrero and Morales-Lladosa \cite{DaleHerreroMorales2023} organize the
 Fierz system similarly by the algebraic class of the spin two-form,
 recovering \eqref{eq:fierz} when that two-form vanishes and its
 eigenvector equations --- our \eqref{eq:tensoreigen} below --- when it
-does not; here both arise directly from a single hinged frame.
+does not; we claim no priority for the geometric content of these
+relations, only that here both arise directly from a single hinged frame.
 
 Among the five covariants, $j^\mu$ also carries a direct hypersurface
 integral reading (complementing the projected-connection loop holonomy
@@ -2761,6 +2786,33 @@ at $c=0$.
 ``Quantum states with Einstein--Podolsky--Rosen correlations admitting a
 hidden-variable model,'' Phys.\ Rev.\ A \textbf{40}, 4277--4281 (1989),
 doi:10.1103/PhysRevA.40.4277.
+
+\bibitem{Dobrowolski2015} P. Dobrowolski,
+``Swing-twist decomposition in Clifford algebra,''
+arXiv:1506.05481 [cs.RO] (2015).
+
+\bibitem{Valdenebro2016} A.~G. Valdenebro,
+``Visualizing rotations and composition of rotations with Rodrigues'
+vector,'' Eur.\ J.\ Phys.\ \textbf{37}, 065001 (2016),
+doi:10.1088/0143-0807/37/6/065001, arXiv:1607.05999 [physics.ed-ph].
+
+\bibitem{StengelSpaldin2006} M. Stengel and N.~A. Spaldin,
+``Accurate polarization within a unified Wannier function formalism,''
+Phys.\ Rev.\ B \textbf{73}, 075121 (2006),
+doi:10.1103/PhysRevB.73.075121, arXiv:cond-mat/0506389.
+
+\bibitem{RomanEtAl2006} E. Roman, J.~R. Yates, M. Veithen,
+D. Vanderbilt and I. Souza,
+``Ab initio study of the nonlinear optics of III-V semiconductors in the
+terahertz regime,'' Phys.\ Rev.\ B \textbf{74}, 245204 (2006),
+doi:10.1103/PhysRevB.74.245204, arXiv:cond-mat/0608640, Appendix~B.
+
+\bibitem{ChryssomalakosEtAl2023} C. Chryssomalakos,
+A.~G. Flores-Delgado, E. Guzm\'an-Gonz\'alez, L. Hanotel and
+E. Serrano-Ens\'astiga,
+``Curves in quantum state space, geometric phases, and the
+brachistophase,'' J.\ Phys.\ A: Math.\ Theor.\ \textbf{56}, 285301
+(2023), doi:10.1088/1751-8121/acdcd2, arXiv:2302.07647 [quant-ph].
 
 \end{thebibliography}
 
