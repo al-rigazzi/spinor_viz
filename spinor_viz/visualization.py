@@ -1596,8 +1596,8 @@ def _sky_paths(g: np.ndarray) -> Tuple[np.ndarray, np.ndarray, bool]:
         count = 10
     else:
         across = normalize(rays[1] - rays[0])
-        closed = rapidity < 1e-9
-        ratio = abs(angle) / max(rapidity, 1e-9)
+        closed = rapidity == 0
+        ratio = np.inf if closed else abs(angle) / rapidity
         end = np.pi / abs(angle) if closed else min(6, 8 * np.pi / max(ratio, 1e-9)) / rapidity
         frame = np.column_stack([axis_spinors(ray)[:, 0] for ray in rays])
         moves = np.array([screw_matrix(frame, t * (rapidity - 1j * angle))
@@ -1692,9 +1692,11 @@ def plot_wedge(
     -------
     Axes3D
     """
+    b = dirac_bilinears(psi)
+    if b.vector[0] == 0:
+        raise ValueError("The zero spinor has no wedge")
     if ax is None:
         ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
-    b = dirac_bilinears(psi)
     l, n = (b.vector - b.axial) / (2 * b.vector[0]), (b.vector + b.axial) / (2 * b.vector[0])
     first, second = (ray[1:] / ray[0] if ray[0] > 1e-12 else None for ray in (l, n))
     first, second = (second if first is None else first), (first if second is None else second)

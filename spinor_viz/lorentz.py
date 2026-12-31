@@ -122,7 +122,10 @@ def lorentz_screw(g: np.ndarray) -> Tuple[float, float, np.ndarray]:
         return 0.0, 0.0, np.array([ray, ray])
     values, spinors = np.linalg.eig(g)
     w = np.log(values[0] / values[1])
-    if w.real < -1e-9 or (abs(w.real) <= 1e-9 and w.imag > 0):
+    if abs(w.real) < min(1e-9, 1e-2 * abs(w.imag)):
+        # A pure rotation, except for rounding
+        w = 1j * w.imag
+    if w.real < 0 or (w.real == 0 and w.imag > 0):
         w, spinors = -w, spinors[:, ::-1]
     angle = -w.imag if w.imag < np.pi else np.pi
     return abs(w.real), angle, np.array([spin_direction(s) for s in spinors.T])
@@ -166,7 +169,7 @@ def screw_trace(start: np.ndarray, end: np.ndarray) -> Tuple[complex, complex]:
 
 def lorentz_generator(tensor: np.ndarray) -> np.ndarray:
     """
-    Return the 2×2 matrix of an antisymmetric tensor.
+    Return the 2×2 matrix of a real antisymmetric tensor.
 
     An antisymmetric tensor ``T^{μν}`` is a Lorentz transformation applied little
     by little. The result ``a`` has no trace, and ``lorentz_matrix(expm(a))`` is
@@ -174,8 +177,9 @@ def lorentz_generator(tensor: np.ndarray) -> np.ndarray:
     and a magnetic field ``B``, it is ``½ (E + iB)·σ``. For a particle of charge
     ``q`` and mass ``m``, ``expm(a q τ / m)`` moves its momentum by a time ``τ``.
     """
-    t = np.asarray(tensor, dtype=float)
-    if t.shape != (4, 4) or not np.allclose(t, -t.T):
-        raise ValueError("An antisymmetric 4x4 tensor is needed")
+    t = np.asarray(tensor)
+    if t.shape != (4, 4) or np.any(np.imag(t)) or not np.allclose(t, -t.T):
+        raise ValueError("A real antisymmetric 4x4 tensor is needed")
+    t = np.real(t).astype(float)
     vector = t[1:, 0] - 1j * np.array([t[2, 3], t[3, 1], t[1, 2]])
     return np.einsum("k,kij->ij", vector, _SIGMA[1:]) / 2

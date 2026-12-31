@@ -206,6 +206,18 @@ def test_screw_of_simple_cases():
         assert rapidity == angle == 0 and not rays.any()
 
 
+@pytest.mark.parametrize("tiny", [1e-11, 1e-10, 1e-8, 1e-3])
+@pytest.mark.parametrize("boost, turn", [(1, 0), (1, 0.5), (1, -0.5), (0.5, 1), (0.1, -1), (0, 1)])
+def test_tiny_screws_keep_the_order_of_the_rays(tiny, boost, turn):
+    """Light along the first ray gains energy, however small the boost is."""
+    frame = np.array([[1, 0.3j], [0.2, 1]])
+    frame = frame / np.sqrt(np.linalg.det(frame))
+    rapidity, angle, rays = lorentz_screw(screw_matrix(frame, tiny * (boost - 1j * turn)))
+    assert_allclose([rapidity / tiny, angle / tiny], [boost, turn], atol=1e-3)
+    assert (rapidity == 0) == (boost == 0)
+    assert_allclose(rays, [spin_direction(s) for s in frame.T], atol=1e-3)
+
+
 def test_columns_are_the_tetrad_of_the_frame():
     """t, x, y, z from the null vectors l = oō, n = ιῑ, m = oῑ, as in the paper."""
     rng = np.random.default_rng(10)
@@ -321,6 +333,11 @@ def test_invalid_input():
         lorentz_generator(np.eye(4))
     with pytest.raises(ValueError):
         lorentz_generator(np.zeros((3, 3)))
+    electric = np.zeros((4, 4), dtype=complex)
+    electric[1, 0], electric[0, 1] = 1, -1
+    assert_allclose(lorentz_generator(electric), pauli(1) / 2)
+    with pytest.raises(ValueError):
+        lorentz_generator(1j * electric)
     with pytest.raises(ValueError):
         screw_matrix(np.ones((2, 2)), 1.0)
     for bad in (np.ones((2, 2)), np.zeros((2, 2)), np.ones(4), np.eye(3)):
