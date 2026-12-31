@@ -10,9 +10,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Circle, Polygon
 from mpl_toolkits.mplot3d import Axes3D
-from mpl_toolkits.mplot3d.art3d import Line3D
+from mpl_toolkits.mplot3d.art3d import Line3D, Poly3DCollection
 import plotly.graph_objects as go
-from typing import Callable, Optional, Tuple, Union
+from typing import Callable, Optional, Sequence, Tuple, Union
 
 from spinor_viz.core import (
     Spinor,
@@ -1185,3 +1185,159 @@ def plot_compton_triangle(
     ax.set_aspect('equal')
     ax.set_axis_off()
     return ax
+
+
+def plot_directions(
+    vectors: np.ndarray,
+    colors: Sequence[str],
+    labels: Optional[Sequence[str]] = None,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (18, -60),
+) -> 'Axes3D':
+    """
+    Draw unit vectors in a unit sphere.
+
+    Parameters
+    ----------
+    vectors : array_like
+        Shape (n, 3).
+    colors, labels : sequence of str
+        One per vector. Labels are written beyond the tips.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
+    _draw_sphere(ax)
+    for i, (vector, color) in enumerate(zip(np.asarray(vectors, dtype=float), colors)):
+        ax.quiver(0, 0, 0, *vector, color=color, linewidth=2.4, arrow_length_ratio=0.14)
+        if labels is not None:
+            ax.text(*(1.2 * vector), labels[i], color='black', fontsize=12,
+                    ha='center', va='center')
+    _frame_sphere(ax, view_angles)
+    return ax
+
+
+def plot_measurement_faces(
+    direction: np.ndarray,
+    axis: np.ndarray,
+    ax: Optional['Axes3D'] = None,
+    labels: Tuple[str, str] = ('spin', 'axis'),
+    view_angles: Tuple[float, float] = (12, -48),
+) -> 'Axes3D':
+    """
+    Draw the two dihedral faces between a spin and a measurement axis.
+
+    The view is turned so that ``axis`` is upright and ``direction`` leans to
+    the right, because only the angle between them matters. The gray disk is
+    the plane normal to the axis, the purple one the plane normal to the spin.
+    The green face has the area of the outcome +, the orange one that of -.
+
+    Parameters
+    ----------
+    direction, axis : np.ndarray
+        Where the spin points, and the axis of the measurement.
+    ax : Axes3D, optional
+        Axes to draw on.
+    labels : Tuple[str, str]
+        Names written at the tips of ``direction`` and ``axis``.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(6, 6)).add_subplot(projection='3d')
+    angle = _angle_between(direction, axis)
+    geometry = dihedral_geometry(np.array([np.cos(angle / 2), np.sin(angle / 2)]))
+    spin = np.array([np.sin(angle), 0.0, np.cos(angle)])
+    across = np.array([np.cos(angle), 0.0, -np.sin(angle)])
+
+    _draw_sphere(ax)
+    t = np.linspace(0, 2 * np.pi, 121)
+    for lean, color in ((np.array([1.0, 0, 0]), COLOR_SURFACE), (across, COLOR_BLOCH)):
+        rim = np.outer(np.cos(t), lean) + np.outer(np.sin(t), [0, 1, 0])
+        ax.add_collection3d(Poly3DCollection([rim], facecolor=color, alpha=0.13, linewidth=0))
+        ax.plot(*rim.T, color=color, linewidth=1)
+    for face, color, width in (
+        (geometry.up, COLOR_UP, LINEWIDTH_UP), (geometry.down, COLOR_DOWN, LINEWIDTH_DOWN)
+    ):
+        if face.radius > 1e-6:
+            rim = face.circle()
+            ax.add_collection3d(Poly3DCollection([rim], facecolor=color, alpha=0.3, linewidth=0))
+            ax.plot(*rim.T, color=color, linewidth=width)
+    for vector, color, label, reach in (
+        (spin, COLOR_BLOCH, labels[0], 1.5), ([0, 0, 1], 'black', labels[1], 1.2)
+    ):
+        vector = np.asarray(vector, dtype=float)
+        ax.quiver(0, 0, 0, *vector, color=color, linewidth=2.2, arrow_length_ratio=0.12)
+        ax.text(*(reach * vector), label, color='black', fontsize=12, ha='center', va='center')
+    _frame_sphere(ax, view_angles)
+    return ax
+
+
+def plot_face_areas(
+    direction: np.ndarray,
+    axis: np.ndarray,
+    ax: Optional[plt.Axes] = None,
+    labels: Tuple[str, str] = ('+', '−'),
+) -> plt.Axes:
+    """
+    Lay the two faces of :func:`plot_measurement_faces` flat, side by side.
+
+    Both are drawn at their true size and labelled with their share of the
+    total area, which is that of a great circle whatever the angle.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 3))
+    half = _angle_between(direction, axis) / 2
+    radii = np.cos(half), np.sin(half)
+    for radius, side, color, width, label in zip(
+        radii, (-1, 1), (COLOR_UP, COLOR_DOWN), (LINEWIDTH_UP, LINEWIDTH_DOWN), labels
+    ):
+        center = side * radius
+        if radius > 1e-6:
+            ax.add_patch(Circle((center, 0), radius, facecolor=color, alpha=0.3, linewidth=0))
+            ax.add_patch(Circle((center, 0), radius, fill=False, edgecolor=color, linewidth=width))
+        ax.text(center if radius > 1e-6 else side * 0.45, -1.12, f'{label}\n{radius**2:.0%}',
+                ha='center', va='top', fontsize=12)
+    ax.set_xlim(-2.1, 2.1)
+    ax.set_ylim(-1.75, 1.1)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def _angle_between(a: np.ndarray, b: np.ndarray) -> float:
+    """Return the angle between two vectors, accurate near 0 and π."""
+    a, b = normalize(np.asarray(a, dtype=float)), normalize(np.asarray(b, dtype=float))
+    return float(2 * np.arctan2(np.linalg.norm(a - b), np.linalg.norm(a + b)))
+
+
+def _draw_sphere(ax: 'Axes3D') -> None:
+    """Draw a faint unit sphere."""
+    u, v = np.linspace(0, 2 * np.pi, 37)[:, None], np.linspace(0, np.pi, 19)
+    sphere = np.cos(u) * np.sin(v), np.sin(u) * np.sin(v), np.ones_like(u) * np.cos(v)
+    ax.plot_wireframe(*sphere, color=COLOR_SURFACE, alpha=0.18, linewidth=0.5,
+                      rstride=3, cstride=3)
+
+
+def _frame_sphere(ax: 'Axes3D', view_angles: Tuple[float, float]) -> None:
+    """Fit the view to a unit sphere and hide the axes."""
+    for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):
+        setter(-1, 1)
+    ax.set_box_aspect((1, 1, 1), zoom=1.25)
+    ax.set_axis_off()
+    ax.view_init(*view_angles)
