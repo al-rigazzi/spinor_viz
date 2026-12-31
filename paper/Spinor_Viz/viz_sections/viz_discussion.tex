@@ -9,6 +9,9 @@ The Bloch sphere compactly displays the expectation direction $\vv$, but quotien
 \paragraph{Penrose's flagpole and flag-plane.}
 Penrose represents a nonzero spinor geometrically by a null \emph{flagpole} together with a tangent \emph{flag half-plane} whose rotation by $\delta$ corresponds to a phase shift $\gamma\mapsto\gamma+\delta/2$, making the $4\pi$ spinorial periodicity geometrically manifest without reference to a coordinate basis~\cite{penrose1984spinors}. The dihedral representation is complementary in design: it is intentionally \emph{basis-relative}, hinged against the chosen computational plane normal to $\eez$. Introducing that reference plane splits the state into two orthogonal bisector faces, allowing the computational-basis Born weights ($A_{\uparrow,\downarrow}/\pi u^2$) and both individual complex amplitudes ($\Re\ssp_i,\Im\ssp_i$) to be read directly alongside the Bloch vector and $4\pi$ marker orientation.
 
+\paragraph{Quaternionic encodings and planar amplitude disks.}
+Retaining the $U(1)$ global phase of a spinor via unit quaternions on $S^3$ interprets each state as a 3D rotation taking a reference axis to the Bloch vector~\cite{wharton2015unit}, while planar amplitude-disk (circle) notations in quantum-computing pedagogy display computational-basis Born probabilities as disk areas with radial phase indicators in 2D without coupling to the Bloch sphere. The dihedral representation combines these aspects on a single sphere in $\Rt$, keeping the Bloch normal $\vv$, Born-area disks, and $4\pi$ phase markers in one Euclidean construction.
+
 \subsection{Physical interpretation and two-dimensional projections}
 \label{sec:disc_2d}
 
@@ -41,7 +44,7 @@ Under a $z$-axis rotation ($\hat{\nn}=\eez$, Fig.~\ref{fig:z_rotation}), the pol
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.90\textwidth]{viz_figures/anim_z_summary_py.png}
+    \includegraphics[width=0.84\textwidth]{viz_figures/anim_z_summary_py.png}
     \caption{Evolution under $z$-axis rotation $e^{-i\omega\ssigma_z/2}$ from $\theta=\pi/3$, $\phi=\pi/4$, shown in 3D (top row) and 2D circle mode (bottom row; dotted gray circle marks the reference equator). At $\omega=2\pi$~(c), both face circles and the Bloch vector return to their $\omega=0$ configuration~(a), while both phase arrows reverse by $\pi$ ($\ssp\mapsto-\ssp$). Similarly, $\omega=3\pi$~(d) is the sign-reversed partner of $\omega=\pi$~(b).}
     \label{fig:z_rotation}
 \end{figure}
@@ -50,7 +53,7 @@ Under a $y$-axis rotation starting from $|{\uparrow}\rangle$ ($\hat{\nn}=\eey$, 
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.90\textwidth]{viz_figures/anim_y_summary_py.png}
+    \includegraphics[width=0.84\textwidth]{viz_figures/anim_y_summary_py.png}
     \caption{Evolution under $y$-axis rotation $e^{-i\omega\ssigma_y/2}$ starting from $|{\uparrow}\rangle$, in 3D (top row) and 2D circle mode (bottom row). Born area transfers continuously from $c_\uparrow$ at $\omega=0$~(a), through equal-area superposition $|{+}\rangle$ at $\omega=\pi/2$~(b), to $c_\downarrow$ at $\omega=\pi$~(c), returning at $\omega=2\pi$~(d) to $-|{\uparrow}\rangle$ with the upper marker flipped by $\pi$ relative to~(a).}
     \label{fig:y_rotation}
 \end{figure}

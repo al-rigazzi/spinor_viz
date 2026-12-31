@@ -12,6 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Circle
 import numpy as np
 
 from spinor_viz.core import Spinor
@@ -20,7 +21,6 @@ from spinor_viz.visualization import (
     COLOR_BLOCH,
     COLOR_DOWN,
     COLOR_UP,
-    plot_planar_chord_panel,
     plot_spinor_2d,
     plot_spinor_3d,
 )
@@ -58,16 +58,154 @@ def _set_paper_fonts() -> None:
     })
 
 
+def _draw_planar_chord_arrow(
+    ax: plt.Axes,
+    start: np.ndarray,
+    end: np.ndarray,
+    color: str,
+    negative: bool = False,
+) -> None:
+    linestyle = "--" if negative else "-"
+    ax.plot([start[0], end[0]], [start[1], end[1]], color=color, linestyle=linestyle, linewidth=2.0)
+    if negative:
+        radius = float(np.linalg.norm(end - start)) * 0.03
+        ax.add_patch(Circle(end, radius, facecolor=color, edgecolor=color, zorder=4))
+    else:
+        ax.annotate(
+            "",
+            xy=end,
+            xytext=start,
+            arrowprops=dict(arrowstyle="->", color=color, linewidth=2.0),
+        )
+
+
+def _render_planar_chord_panel(
+    angle: float,
+    ax: plt.Axes,
+    label_angle: str,
+    blue_label: str,
+    red_label: str,
+    blue_negative: bool = False,
+    red_negative: bool = False,
+    blue_offset: tuple[float, float] = (-0.28, 0.14),
+    red_offset: tuple[float, float] = (0.14, 0.12),
+) -> None:
+    """Draw a planar half-angle chord panel with verified signed chord lengths.
+
+    Note: Kept local to the paper figure script so PR #17 stays scoped to
+    ``paper/Spinor_Viz/`` while ``spinor_viz.visualization.plot_planar_chord_panel``
+    is fixed separately.
+    """
+    R = 1.0
+    corner_size = 0.08
+    arc_r = 0.25
+    angles = np.linspace(0.0, 2.0 * np.pi, 200)
+
+    p_minus = np.array([-R, 0.0])
+    p_plus = np.array([R, 0.0])
+    q_pt = R * np.array([np.cos(angle), np.sin(angle)])
+
+    # Verify geometric chord lengths against 2|cos(angle/2)| and 2|sin(angle/2)|
+    blue_signed = 2.0 * np.cos(angle / 2.0)
+    red_signed = 2.0 * np.sin(angle / 2.0)
+    assert np.isclose(np.linalg.norm(q_pt - p_minus), abs(blue_signed), atol=1e-12)
+    assert np.isclose(np.linalg.norm(q_pt - p_plus), abs(red_signed), atol=1e-12)
+    assert (blue_signed < 0.0) == blue_negative
+    assert (red_signed < 0.0) == red_negative
+
+    color_cycle = plt.rcParams["axes.prop_cycle"].by_key().get("color", [])
+    blue = color_cycle[0] if color_cycle else "tab:blue"
+    red = color_cycle[1] if len(color_cycle) > 1 else "tab:red"
+
+    ax.plot(R * np.cos(angles), R * np.sin(angles), "k", linewidth=1.5)
+    ax.plot([p_minus[0], p_plus[0]], [p_minus[1], p_plus[1]], "k-", linewidth=1.0)
+    ax.plot([-q_pt[0], q_pt[0]], [-q_pt[1], q_pt[1]], "k:", linewidth=1.2)
+
+    _draw_planar_chord_arrow(ax, q_pt, p_minus, blue, negative=blue_negative)
+    _draw_planar_chord_arrow(ax, q_pt, p_plus, red, negative=red_negative)
+    ax.plot(0.0, 0.0, "ko", markersize=4, markerfacecolor="w", zorder=5)
+
+    ax.text(p_minus[0] - 0.12, p_minus[1] + 0.06, r"$P_-$", fontsize=11, ha="right", va="bottom")
+    ax.text(p_plus[0] + 0.08, p_plus[1] + 0.06, r"$P_+$", fontsize=11, ha="left", va="bottom")
+    q_label_pos = q_pt * 1.15
+    ax.text(q_label_pos[0], q_label_pos[1], r"$Q$", fontsize=11, ha="center", va="center")
+
+    mid_blue = 0.5 * (p_minus + q_pt)
+    ax.text(
+        mid_blue[0] + blue_offset[0],
+        mid_blue[1] + blue_offset[1],
+        blue_label,
+        fontsize=10.5,
+        color=blue,
+        ha="center",
+        va="center",
+    )
+    mid_red = 0.5 * (p_plus + q_pt)
+    ax.text(
+        mid_red[0] + red_offset[0],
+        mid_red[1] + red_offset[1],
+        red_label,
+        fontsize=10.5,
+        color=red,
+        ha="center",
+        va="center",
+    )
+
+    v1 = (p_minus - q_pt) / np.linalg.norm(p_minus - q_pt)
+    v2 = (p_plus - q_pt) / np.linalg.norm(p_plus - q_pt)
+    c1 = q_pt + corner_size * v1
+    c2 = q_pt + corner_size * v2
+    cm = q_pt + corner_size * (v1 + v2)
+    ax.plot([c1[0], cm[0]], [c1[1], cm[1]], "k", linewidth=1.0)
+    ax.plot([c2[0], cm[0]], [c2[1], cm[1]], "k", linewidth=1.0)
+
+    arc_angles = np.linspace(0.0, angle, 80)
+    ax.plot(arc_r * np.cos(arc_angles), arc_r * np.sin(arc_angles), "k", linewidth=1.0)
+    ax.text(
+        arc_r * 1.65 * np.cos(angle / 2.0),
+        arc_r * 1.65 * np.sin(angle / 2.0),
+        label_angle,
+        fontsize=11.5,
+        ha="center",
+        va="center",
+    )
+
+    ax.axis([-1.5 * R, 1.5 * R, -1.45 * R, 1.45 * R])
+    ax.axis("off")
+    ax.set_aspect("equal")
+
+
 def generate_planar_chords() -> None:
     """Generate the planar chord construction panels (Fig. 1)."""
     _set_paper_fonts()
+    theta = np.deg2rad(50.0)
 
     fig, ax = plt.subplots(figsize=(5, 4))
-    plot_planar_chord_panel(np.deg2rad(50.0), ax=ax, label_angle=r"$\vartheta$", red_negative=False)
+    _render_planar_chord_panel(
+        theta,
+        ax=ax,
+        label_angle=r"$\vartheta$",
+        blue_label=r"$2\cos\frac{\vartheta}{2}$",
+        red_label=r"$2\sin\frac{\vartheta}{2}$",
+        blue_negative=False,
+        red_negative=False,
+        blue_offset=(-0.22, 0.16),
+        red_offset=(0.36, 0.12),
+    )
     _save_figure(fig, FIG_DIR / "planar_chords_theta_py.png")
 
     fig, ax = plt.subplots(figsize=(5, 4))
-    plot_planar_chord_panel(np.deg2rad(50.0) + np.pi, ax=ax, label_angle=r"$\vartheta+\pi$", red_negative=True)
+    _render_planar_chord_panel(
+        theta + np.pi,
+        ax=ax,
+        label_angle=r"$\vartheta+\pi$",
+        blue_label=r"$-2\sin\frac{\vartheta}{2}$",
+        red_label=r"$2\cos\frac{\vartheta}{2}$",
+        blue_negative=True,
+        red_negative=False,
+        blue_offset=(-0.34, -0.14),
+        red_offset=(0.14, -0.22),
+    )
     _save_figure(fig, FIG_DIR / "planar_chords_theta_pi_py.png")
 
 
