@@ -18,6 +18,7 @@ from spinor_viz import (
     lounesto_class,
     minkowski,
     momentum_matrix,
+    plot_wedge,
     screw_matrix,
     slash,
     spin_direction,
@@ -243,11 +244,23 @@ def test_plot_sky():
         plt.close("all")
 
 
+@pytest.mark.parametrize("tiny", [2e-12, 1e-11, 1e-10, 1e-8])
+@pytest.mark.parametrize("screw", [1, 1 + 0.5j, 0.5 + 1j, 1j])
+def test_tiny_transformations_have_the_same_lines(tiny, screw):
+    """The lines depend only on the ratio of the boost and the turn."""
+    from spinor_viz.visualization import _sky_paths
+
+    lines, rays, closed = _sky_paths(screw_matrix(np.eye(2), tiny * screw))
+    expected, expected_rays, expected_closed = _sky_paths(screw_matrix(np.eye(2), screw))
+    assert closed == expected_closed
+    assert_allclose(rays, expected_rays, atol=1e-6)
+    assert_allclose(lines, expected, atol=5e-3)
+
+
 def test_plot_wedge():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from spinor_viz.visualization import plot_wedge
 
     xi = np.array([1, 0.5j])
     for psi, labels in (
@@ -266,6 +279,7 @@ def test_plot_wedge():
     lambda: dirac_spinor(np.eye(3)),
     lambda: dirac_bilinears(np.eye(2)[0]),
     lambda: lounesto_class(np.zeros(4)),
+    lambda: plot_wedge(np.zeros(4)),
     lambda: dirac_matrix(np.ones((2, 2))),
 ])
 def test_invalid_input(call):
