@@ -191,6 +191,12 @@ class TestSpinorClass:
         s = Spinor.from_angles(np.pi, 0)
         assert_allclose(s.bloch_vector(), [0, 0, -1], atol=1e-10)
 
+    def test_random_directions_are_uniform(self):
+        """Every component of a uniform direction has mean 0 and mean square 1/3."""
+        v = np.array([Spinor.random(seed).bloch_vector() for seed in range(4000)])
+        assert_allclose(v.mean(axis=0), 0, atol=0.03)
+        assert_allclose((v**2).mean(axis=0), 1 / 3, atol=0.03)
+
     def test_rotation_preserves_norm(self):
         """Rotation should preserve spinor norm."""
         s = Spinor.random()

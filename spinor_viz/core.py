@@ -385,10 +385,16 @@ class Spinor:
 
     @classmethod
     def random(cls, seed: Optional[int] = None) -> "Spinor":
-        """Create a random normalized spinor."""
+        """
+        Create a random normalized spinor.
+
+        All directions of the Bloch vector are equally likely, and so are all
+        global phases (the Haar measure of SU(2)).
+        """
         rng = np.random.default_rng(seed)
         phases = rng.uniform(0, 2*np.pi, 2)
-        theta = rng.uniform(0, np.pi)
+        # cos θ, not θ, is uniform on a sphere
+        theta = np.arccos(1 - 2 * rng.random())
         s = np.array([
             np.cos(theta/2) * np.exp(1j * phases[0]),
             np.sin(theta/2) * np.exp(1j * phases[1])
