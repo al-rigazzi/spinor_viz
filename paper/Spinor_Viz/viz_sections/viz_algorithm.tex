@@ -42,14 +42,15 @@ Write the component phases as
 \qquad
 \psi_\uparrow:=\arg(\spu),\ \psi_\downarrow:=\arg(\spd)\quad(\mathrm{mod}\ 2\pi).
 \]
-Define the relative phase and a symmetric (fiber) phase by
+Define the relative phase, and from it a symmetric (fiber) phase, by
 \begin{equation}
 \label{eq:algorithm_phase_defs}
 \phi := \psi_\downarrow-\psi_\uparrow\quad(\mathrm{mod}\ 2\pi),
 \qquad
-\gamma := \tfrac12(\psi_\uparrow+\psi_\downarrow)\quad(\mathrm{mod}\ 2\pi).
+\gamma := \psi_\uparrow+\phi/2\quad(\mathrm{mod}\ 2\pi).
 \end{equation}
-With these definitions one has the standard symmetric spinor form
+(The average $\tfrac12(\psi_\uparrow+\psi_\downarrow)$ can be off by $\pi$, which would return $-\ssp$.)
+Then $\ssp$ has the symmetric form
 \begin{equation}
 \label{eq:algorithm_spinor_symmetric}
 \ssp

@@ -132,7 +132,7 @@ The main routine takes a spinor $\ssp \in \mathbb{C}^2$ and renders the complete
 \item $\theta/2 \gets \arctan2(|\spd|,|\spu|)$,\qquad $\theta \gets 2(\theta/2)$
 \item If $|\spu|>0$, set $\psi_\uparrow\gets \arg(\spu)$; else set $\psi_\uparrow\gets 0$
 \item If $|\spd|>0$, set $\psi_\downarrow\gets \arg(\spd)$; else set $\psi_\downarrow\gets 0$
-\item If both components are nonzero, set $\phi \gets \psi_\downarrow-\psi_\uparrow \ (\mathrm{mod}\ 2\pi)$ and $\gamma \gets \tfrac12(\psi_\uparrow+\psi_\downarrow)\ (\mathrm{mod}\ 2\pi)$
+\item If both components are nonzero, set $\phi \gets \psi_\downarrow-\psi_\uparrow \ (\mathrm{mod}\ 2\pi)$, then $\gamma \gets \psi_\uparrow+\phi/2\ (\mathrm{mod}\ 2\pi)$
 \item Otherwise set $\phi\gets 0$ and $\gamma$ to the argument of the nonzero component
 \item Return $(\theta,\phi,\gamma,\psi_\uparrow,\psi_\downarrow,u,\rho)$
 \end{enumerate}
