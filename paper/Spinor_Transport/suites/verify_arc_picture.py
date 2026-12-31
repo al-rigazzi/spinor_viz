@@ -136,8 +136,9 @@ rot = lambda n, t, v: v*np.cos(t)+np.cross(n, v)*np.sin(t)+n*(n@v)*(1-np.cos(t))
 def triad(x):         # images of e_x, e_y, e_z under the rotation taking e_1 to x
     Q = np.column_stack([x, [-np.conj(x[1]), np.conj(x[0])]])
     return np.array([[np.trace(sg[k]@Q@sg[j]@Q.conj().T).real/2 for k in range(3)] for j in range(3)])
+area = lambda x, y, z: 2*np.arctan2(x@np.cross(y, z), 1+x@y+y@z+z@x)     # signed area of a spherical triangle
 wrap = lambda t: abs((t+np.pi) % (2*np.pi)-np.pi)
-rng = np.random.default_rng(20261223); err = np.zeros(8); used = 0
+rng = np.random.default_rng(20261223); err = np.zeros(9); used = 0
 while used < 3000:
     X, Y = (z/np.linalg.norm(z) for z in rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))
     A, B = triad(X)[2], triad(Y)[2]
@@ -152,7 +153,8 @@ while used < 3000:
         max(np.abs(nm+n).max(), abs(Tm-(2*np.pi-T)), np.abs(triad(-Y)-F).max()),
         max(np.abs(nr+n).max(), abs(Tr-T)),
         abs(w-(np.cos(T/2)-1j*np.sin(T/2)*(n@A))),
-        abs(np.arccos(np.clip((n-A*(n@A))@tA/np.linalg.norm(np.cross(n, A)), -1, 1))-np.pi/2-bt) if T < np.pi else 0])
+        abs(np.arccos(np.clip((n-A*(n@A))@tA/np.linalg.norm(np.cross(n, A)), -1, 1))-np.pi/2-bt) if T < np.pi else 0,
+        max(abs(area(n, A, B)-T-2*bt), abs(area(-n, B, A)-T+2*bt)) if T < np.pi else 0])
 for name, v in zip(["B-1 the arc leaves a at angle +beta", "B-2 the arc reaches b at angle -beta",
         "B-3 the rotation carries the whole triad at a to the one at b", "B-4 triad at b is twisted by -2 beta from the in-phase one",
         "B-5 -psi: opposite axis, angle 2pi - Theta, same triad", "B-6 b -> a: opposite axis, same angle Theta",
@@ -167,6 +169,7 @@ for _ in range(3000):     # Q -> QU, unequal lengths
         abs((L(a1)-L(b1))*(L(a1)+L(b1))-2*(a1-P/2)@P)])
 check(f"B-9 Q -> QU keeps a+b; the vertex stays on the ellipsoid with foci 0, a+b  (max error {worst[:2].max():.1e})", worst[:2].max() < 1e-9)
 check(f"B-10 equal lengths exactly on the equator (a - P/2).P = 0  (max error {worst[2]:.1e})", worst[2] < 1e-9)
+check(f"B-11 Theta < pi: triangles (+-n, a, b) have areas Theta +- 2 beta  (max error {err[8]:.1e})", err[8] < 1e-6)
 print("="*70); fails = [n for n, ok in results if not ok]
 print(f"SUMMARY: {len(results)-len(fails)}/{len(results)} PASS"+(f"  FAILURES: {fails}" if fails else "  -- all green"))
 sys.exit(1 if fails else 0)

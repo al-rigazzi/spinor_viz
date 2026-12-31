@@ -28,6 +28,12 @@ RECOVERABLE (from this package's own record):
       full text; those by Leinaas et al., Jevtic et al. and Milne et al. were
       read in the parts cited).
 
+  Additions after r29 (2026-12-31): Anthropic Claude, model "Claude Opus 5.6"
+      (Claude Code): the credit to Kurzynowski et al. for the phase formula and
+      the two-triangle construction, the area relation and its check B-11 in
+      suites/verify_arc_picture.py. Their 2011 paper could not be read in full
+      text; its content was taken from Sec. 2.8.7 of the review arXiv:2602.00655.
+
 NOT RECOVERABLE from the record available to the sealing agent (author to
 complete from session records if desired; otherwise this statement stands):
   Exact OpenAI model versions behind the reviews above.

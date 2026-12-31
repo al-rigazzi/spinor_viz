@@ -49,8 +49,9 @@ things changed, so its hash differs from the one pinned in the r29 package:
 - New remark "The rhombus for unequal lengths", checked by the same suite. Its
   formula and its ellipsoid are credited to earlier work, with four new references.
 - The phase formula behind the arc picture is credited to polarization optics,
-  with five new references. Only its reading as a departure angle is listed as
-  not encountered in the literature survey.
+  with six new references, and so is its construction from two spherical
+  triangles (Kurzynowski, Woźniak and Szarycz, 2011). Only its reading as a
+  departure angle is listed as not encountered in the literature survey.
 - New subsection "Two spins: the pair state as a transporter" with Fig. 3: a
   maximally entangled pair is a rotation, and partial entanglement adds a boost
   of rapidity ω with concurrence 1/cosh ω. Its ingredients are credited to
