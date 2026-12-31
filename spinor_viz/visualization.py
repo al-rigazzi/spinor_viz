@@ -10,9 +10,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Circle, Polygon
 from mpl_toolkits.mplot3d import Axes3D
-from mpl_toolkits.mplot3d.art3d import Line3D
+from mpl_toolkits.mplot3d.art3d import Line3D, Poly3DCollection
 import plotly.graph_objects as go
-from typing import Callable, Optional, Tuple, Union
+from typing import Callable, Optional, Sequence, Tuple, Union
 
 from spinor_viz.core import (
     Spinor,
@@ -21,6 +21,13 @@ from spinor_viz.core import (
     rotate_vector_around_axis,
 )
 from spinor_viz.geometry import DihedralFace, dihedral_geometry
+from spinor_viz.compton import compton_momenta
+from spinor_viz.momentum import (
+    null_momentum,
+    pole_weights,
+    split_momentum,
+    splitting_surface,
+)
 
 # Colorblind-friendly palette (Wong palette)
 # https://www.nature.com/articles/nmeth.1618
@@ -29,6 +36,11 @@ COLOR_DOWN = '#E69F00'    # Orange for c_down
 COLOR_REAL = '#0072B2'    # Blue for the real part
 COLOR_IMAG = '#D55E00'    # Vermillion for the imaginary part
 COLOR_BLOCH = '#CC79A7'   # Reddish-purple for Bloch vector
+
+# The two null momenta, and the two terms of the propagator
+COLOR_NULL = ('#0072B2', '#D55E00')
+COLOR_POLES = ('#009E73', '#CC79A7')
+COLOR_SURFACE = '#8C8C8C'
 
 # Line widths
 LINEWIDTH_UP = 3.0        # Thicker for c_up
@@ -927,3 +939,405 @@ def create_interactive_3d(
     )
 
     return fig
+
+
+def plot_splitting_section(
+    energy: float,
+    momentum: float = 1.0,
+    parameter: float = 1.0,
+    sign: Optional[int] = None,
+    ax: Optional[plt.Axes] = None,
+    limit: float = 1.6,
+) -> plt.Axes:
+    """
+    Draw one splitting of a momentum into null momenta, in a plane through it.
+
+    The momentum points along the horizontal axis. The gray curve is the section
+    of the surface on which the tip of the first null momentum can lie, with
+    foci at 0 and at the tip of the momentum.
+
+    Parameters
+    ----------
+    energy : float
+        Energy, non-negative.
+    momentum : float
+        Length of the three-momentum, positive.
+    parameter : float
+        Angle (timelike) or rapidity (spacelike) selecting the splitting.
+    sign : int, optional
+        For a lightlike momentum: +1 for the segment, -1 for the ray.
+    ax : plt.Axes, optional
+        Axes to draw on.
+    limit : float
+        Half-width of the view, in units of ``momentum``.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 5))
+    p = np.array([momentum, 0.0, 0.0])
+    Q, s = split_momentum(energy, p, parameter, 0.0, sign)
+    k1 = null_momentum(Q[:, 0])
+    # The plane of the section contains the momentum and the first tip; _frame
+    # turns z into -z for a momentum along x, so flip to draw the tip above.
+    sweep = np.linspace(-np.pi, np.pi, 400) if s == 1 else np.linspace(-6, 6, 800)
+    curve = splitting_surface(energy, p, sweep, 0.0, s)
+    ax.plot(curve[:, 0], -curve[:, 2], color=COLOR_SURFACE, linewidth=1.5, zorder=1)
+
+    tip, end = np.array([k1[0], -k1[2]]), np.array([momentum, 0.0])
+    arrow = dict(arrowstyle='-|>', shrinkA=0, shrinkB=0, mutation_scale=14)
+    ax.annotate('', end, (0, 0), zorder=2, arrowprops=dict(arrow, color='black', lw=2))
+    ax.annotate(
+        '', tip, (0, 0), zorder=3, arrowprops=dict(arrow, color=COLOR_NULL[0], lw=2)
+    )
+    # A sum runs 0 -> k1 -> p; a difference runs 0 -> k1 and p -> k1
+    start, stop = (tip, end) if s == 1 else (end, tip)
+    ax.annotate(
+        '', stop, start, zorder=3, arrowprops=dict(arrow, color=COLOR_NULL[1], lw=2)
+    )
+    ax.plot([0, momentum], [0, 0], 'o', color='black', markersize=5, zorder=4)
+    ax.set_xlim(momentum / 2 - limit * momentum, momentum / 2 + limit * momentum)
+    ax.set_ylim(-limit * momentum, limit * momentum)
+    ax.set_aspect('equal')
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    return ax
+
+
+def plot_splitting_3d(
+    energy: float,
+    momentum: float = 1.0,
+    parameter: float = 1.0,
+    azimuth: float = 0.0,
+    ax: Optional['Axes3D'] = None,
+    limit: float = 1.6,
+    view_angles: Tuple[float, float] = (18, -65),
+) -> 'Axes3D':
+    """
+    Draw a splitting into null momenta and the surface of all splittings.
+
+    The momentum points along x. Arguments are those of
+    :func:`plot_splitting_section`, plus ``azimuth`` about the momentum.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(7, 7)).add_subplot(projection='3d')
+    p = np.array([momentum, 0.0, 0.0])
+    Q, s = split_momentum(energy, p, parameter, azimuth)
+    k1 = null_momentum(Q[:, 0])
+    if s == 1:
+        sweep = np.linspace(0, np.pi, 41)
+    else:
+        # Stop where the sheet leaves the view
+        width = np.sqrt(momentum**2 - energy**2)
+        sweep = np.linspace(0, np.arcsinh(1.6 * limit * momentum / width), 41)
+        if energy > 0:
+            reach = np.arccosh(max(1.0, 1.6 * limit * momentum / energy))
+            sweep = np.linspace(0, min(sweep[-1], reach), 41)
+    surface = splitting_surface(energy, p, sweep[:, None], np.linspace(0, 2 * np.pi, 61))
+    ax.plot_surface(
+        *np.moveaxis(surface, -1, 0), color=COLOR_SURFACE, alpha=0.18, linewidth=0
+    )
+    ax.plot_wireframe(
+        *np.moveaxis(surface, -1, 0), color=COLOR_SURFACE, alpha=0.45,
+        linewidth=0.5, rstride=8, cstride=10,
+    )
+
+    def vector(start, stop, color, label):
+        ax.quiver(
+            *start, *(stop - start), color=color, linewidth=2.2,
+            arrow_length_ratio=0.1, label=label,
+        )
+
+    origin = np.zeros(3)
+    vector(origin, p, 'black', 'P')
+    vector(origin, k1, COLOR_NULL[0], 'k₁')
+    vector(*((k1, p) if s == 1 else (p, k1)), COLOR_NULL[1], 'k₂')
+    ax.scatter(*np.array([origin, p]).T, color='black', s=25)
+    ax.set_xlim(momentum / 2 - limit * momentum, momentum / 2 + limit * momentum)
+    ax.set_ylim(-limit * momentum, limit * momentum)
+    ax.set_zlim(-limit * momentum, limit * momentum)
+    ax.set_box_aspect((1, 1, 1), zoom=1.3)
+    ax.set_axis_off()
+    ax.view_init(*view_angles)
+    ax.legend(loc='upper left')
+    return ax
+
+
+def plot_pole_weights(
+    mass: float,
+    p_squared: Optional[float] = None,
+    span: Tuple[float, float] = (-1.0, 3.0),
+    ax: Optional[plt.Axes] = None,
+) -> plt.Axes:
+    """
+    Plot the size of the two terms of the Dirac propagator against ``p²``.
+
+    Parameters
+    ----------
+    mass : float
+        Mass in the propagator, positive.
+    p_squared : float, optional
+        Value of ``p²`` to mark on both curves.
+    span : tuple of float
+        Range of ``p²``.
+    ax : plt.Axes, optional
+        Axes to draw on.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7, 4.5))
+    # Sample densely around the pole, which is left out as a gap
+    near = np.geomspace(1e-4, 1, 300)
+    x = np.concatenate([np.linspace(*span, 600), mass**2 - near, mass**2 + near])
+    x = np.append(np.unique(x[(x >= span[0]) & (x <= span[1])]), mass**2)
+    x.sort()
+    weights = [np.abs(w) for w in pole_weights(x, mass)]
+    weights = [np.where(np.isfinite(w), w, np.nan) for w in weights]
+    labels = ('1 / |w − m|', '1 / |w + m|')
+    # The curves coincide for p² < 0: the wider one stays visible underneath
+    for w, color, label, width in zip(weights, COLOR_POLES, labels, (5, 2)):
+        ax.plot(x, w, color=color, linewidth=width, label=label)
+    if p_squared is not None:
+        for w, color, size in zip(
+            pole_weights(p_squared, mass), COLOR_POLES, (13, 8)
+        ):
+            if np.isfinite(w):
+                ax.plot(
+                    p_squared, abs(w), 'o', color=color, markersize=size,
+                    markeredgecolor='white', markeredgewidth=1.5, zorder=5,
+                )
+        ax.axvline(p_squared, color='black', linewidth=0.8, alpha=0.5, zorder=0)
+    ax.axvline(mass**2, color=COLOR_SURFACE, linestyle=':', linewidth=1.2, zorder=0)
+    ax.axvline(0, color=COLOR_SURFACE, linewidth=0.8, zorder=0)
+    top = 30 / mass
+    ax.set_yscale('log')
+    ax.set_ylim(0.2 / mass, top)
+    ax.set_xlim(*span)
+    ax.text(mass**2, 0.22 / mass, ' p² = m²', va='bottom', fontsize=9)
+    ax.text(0, 0.22 / mass, 'lightlike ', va='bottom', ha='right', fontsize=9)
+    ax.set_xlabel('p² = E² − |P|²')
+    ax.set_ylabel('Size of the coefficient')
+    ax.legend(loc='upper left', frameon=False)
+    for side in ('top', 'right'):
+        ax.spines[side].set_visible(False)
+    return ax
+
+
+def plot_compton_triangle(
+    theta: float, omega: float = 1.0, mass: float = 1.0, ax: Optional[plt.Axes] = None
+) -> plt.Axes:
+    """
+    Draw the triangle of Compton scattering in the Poincaré disk.
+
+    The initial electron is at rest, at the center. The circle is at infinity
+    and holds the two photon directions, ``theta`` apart.
+
+    Parameters
+    ----------
+    theta : float
+        Scattering angle in the rest frame of the electron, in (0, π].
+    omega, mass : float
+        Photon energy and electron mass; they place the outgoing electron.
+    ax : plt.Axes, optional
+        Axes to draw on.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 5))
+    _, k, p_out, k_out = compton_momenta(omega, theta, mass)
+    ends = [k[1:3] / k[0], k_out[1:3] / k_out[0]]
+    # Geodesic between the points at infinity: a circle meeting the disk at
+    # right angles, centered where the two tangents cross
+    if np.pi - theta > 1e-6:
+        center = np.array([np.cos(theta / 2), np.sin(theta / 2)]) / np.cos(theta / 2)
+        sweep = theta / 2 + np.pi + np.linspace(1, -1, 100) * (np.pi - theta) / 2
+        far = center + np.tan(theta / 2) * np.column_stack([np.cos(sweep), np.sin(sweep)])
+        if np.linalg.norm(far[0] - ends[0]) > np.linalg.norm(far[-1] - ends[0]):
+            far = far[::-1]
+    else:
+        far = np.array(ends)
+    outline = np.vstack([[0, 0], far, [0, 0]])
+    ax.fill(*outline.T, color=COLOR_SURFACE, alpha=0.25, linewidth=0)
+    ax.plot(*far.T, color=COLOR_SURFACE, linewidth=1.5)
+    ax.add_patch(Circle((0, 0), 1, fill=False, color='black', linewidth=1.2))
+    for end, color in zip(ends, COLOR_NULL):
+        ax.plot([0, end[0]], [0, end[1]], color=color, linewidth=2)
+        ax.plot(*end, 'o', color=color, markersize=8, zorder=4)
+    ax.plot(0, 0, 'o', color='black', markersize=7, zorder=5)
+    recoil = p_out[1:3] / (mass + p_out[0])
+    ax.plot(*recoil, 'o', color='white', markeredgecolor='black', markersize=7, zorder=5)
+    ax.set_xlim(-1.12, 1.12)
+    ax.set_ylim(-1.12, 1.12)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def plot_directions(
+    vectors: np.ndarray,
+    colors: Sequence[str],
+    labels: Optional[Sequence[str]] = None,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (18, -60),
+) -> 'Axes3D':
+    """
+    Draw unit vectors in a unit sphere.
+
+    Parameters
+    ----------
+    vectors : array_like
+        Shape (n, 3).
+    colors, labels : sequence of str
+        One per vector. Labels are written beyond the tips.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
+    _draw_sphere(ax)
+    for i, (vector, color) in enumerate(zip(np.asarray(vectors, dtype=float), colors)):
+        ax.quiver(0, 0, 0, *vector, color=color, linewidth=2.4, arrow_length_ratio=0.14)
+        if labels is not None:
+            ax.text(*(1.2 * vector), labels[i], color='black', fontsize=12,
+                    ha='center', va='center')
+    _frame_sphere(ax, view_angles)
+    return ax
+
+
+def plot_measurement_faces(
+    direction: np.ndarray,
+    axis: np.ndarray,
+    ax: Optional['Axes3D'] = None,
+    labels: Tuple[str, str] = ('spin', 'axis'),
+    view_angles: Tuple[float, float] = (12, -48),
+) -> 'Axes3D':
+    """
+    Draw the two dihedral faces between a spin and a measurement axis.
+
+    The view is turned so that ``axis`` is upright and ``direction`` leans to
+    the right, because only the angle between them matters. The gray disk is
+    the plane normal to the axis, the purple one the plane normal to the spin.
+    The green face has the area of the outcome +, the orange one that of -.
+
+    Parameters
+    ----------
+    direction, axis : np.ndarray
+        Where the spin points, and the axis of the measurement.
+    ax : Axes3D, optional
+        Axes to draw on.
+    labels : Tuple[str, str]
+        Names written at the tips of ``direction`` and ``axis``.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(6, 6)).add_subplot(projection='3d')
+    angle = _angle_between(direction, axis)
+    geometry = dihedral_geometry(np.array([np.cos(angle / 2), np.sin(angle / 2)]))
+    spin = np.array([np.sin(angle), 0.0, np.cos(angle)])
+    across = np.array([np.cos(angle), 0.0, -np.sin(angle)])
+
+    _draw_sphere(ax)
+    t = np.linspace(0, 2 * np.pi, 121)
+    for lean, color in ((np.array([1.0, 0, 0]), COLOR_SURFACE), (across, COLOR_BLOCH)):
+        rim = np.outer(np.cos(t), lean) + np.outer(np.sin(t), [0, 1, 0])
+        ax.add_collection3d(Poly3DCollection([rim], facecolor=color, alpha=0.13, linewidth=0))
+        ax.plot(*rim.T, color=color, linewidth=1)
+    for face, color, width in (
+        (geometry.up, COLOR_UP, LINEWIDTH_UP), (geometry.down, COLOR_DOWN, LINEWIDTH_DOWN)
+    ):
+        if face.radius > 1e-6:
+            rim = face.circle()
+            ax.add_collection3d(Poly3DCollection([rim], facecolor=color, alpha=0.3, linewidth=0))
+            ax.plot(*rim.T, color=color, linewidth=width)
+    for vector, color, label, reach in (
+        (spin, COLOR_BLOCH, labels[0], 1.5), ([0, 0, 1], 'black', labels[1], 1.2)
+    ):
+        vector = np.asarray(vector, dtype=float)
+        ax.quiver(0, 0, 0, *vector, color=color, linewidth=2.2, arrow_length_ratio=0.12)
+        ax.text(*(reach * vector), label, color='black', fontsize=12, ha='center', va='center')
+    _frame_sphere(ax, view_angles)
+    return ax
+
+
+def plot_face_areas(
+    direction: np.ndarray,
+    axis: np.ndarray,
+    ax: Optional[plt.Axes] = None,
+    labels: Tuple[str, str] = ('+', '−'),
+) -> plt.Axes:
+    """
+    Lay the two faces of :func:`plot_measurement_faces` flat, side by side.
+
+    Both are drawn at their true size and labelled with their share of the
+    total area, which is that of a great circle whatever the angle.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 3))
+    half = _angle_between(direction, axis) / 2
+    radii = np.cos(half), np.sin(half)
+    for radius, side, color, width, label in zip(
+        radii, (-1, 1), (COLOR_UP, COLOR_DOWN), (LINEWIDTH_UP, LINEWIDTH_DOWN), labels
+    ):
+        center = side * radius
+        if radius > 1e-6:
+            ax.add_patch(Circle((center, 0), radius, facecolor=color, alpha=0.3, linewidth=0))
+            ax.add_patch(Circle((center, 0), radius, fill=False, edgecolor=color, linewidth=width))
+        ax.text(center if radius > 1e-6 else side * 0.45, -1.12, f'{label}\n{radius**2:.0%}',
+                ha='center', va='top', fontsize=12)
+    ax.set_xlim(-2.1, 2.1)
+    ax.set_ylim(-1.75, 1.1)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def _angle_between(a: np.ndarray, b: np.ndarray) -> float:
+    """Return the angle between two vectors, accurate near 0 and π."""
+    a, b = normalize(np.asarray(a, dtype=float)), normalize(np.asarray(b, dtype=float))
+    return float(2 * np.arctan2(np.linalg.norm(a - b), np.linalg.norm(a + b)))
+
+
+def _draw_sphere(ax: 'Axes3D') -> None:
+    """Draw a faint unit sphere."""
+    u, v = np.linspace(0, 2 * np.pi, 37)[:, None], np.linspace(0, np.pi, 19)
+    sphere = np.cos(u) * np.sin(v), np.sin(u) * np.sin(v), np.ones_like(u) * np.cos(v)
+    ax.plot_wireframe(*sphere, color=COLOR_SURFACE, alpha=0.18, linewidth=0.5,
+                      rstride=3, cstride=3)
+
+
+def _frame_sphere(ax: 'Axes3D', view_angles: Tuple[float, float]) -> None:
+    """Fit the view to a unit sphere and hide the axes."""
+    for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):
+        setter(-1, 1)
+    ax.set_box_aspect((1, 1, 1), zoom=1.25)
+    ax.set_axis_off()
+    ax.view_init(*view_angles)

@@ -8,6 +8,10 @@ This Python project provides interactive visualization of spinors using the dihe
   - `core.py` - Spinor mathematics (Pauli matrices, rotations)
   - `geometry.py` - Dihedral faces and phase markers
   - `transport.py` - SU(2) transporters and geometric phases
+  - `momentum.py` - Momenta as pairs of null vectors, propagator poles
+  - `compton.py` - Compton scattering and its hyperbolic triangle
+  - `paths.py` - The 3D Euclidean propagator as a sum over spinor chains
+  - `pairs.py` - Pairs of spins, entanglement as a transporter, joint probabilities
   - `visualization.py` - 2D and 3D plotting utilities
   - `utils.py` - Helper functions
 - `notebooks/` - Interactive Jupyter notebooks
