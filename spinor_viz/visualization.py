@@ -1429,14 +1429,14 @@ def plot_polarization(
     -------
     Axes3D
     """
-    if ax is None:
-        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
     state = light_pair(s)
     points = triplet_points(state)
     field = pair_components(state)[1]
     field = field * np.exp(-0.5j * np.angle(field @ field))
     field = field / np.linalg.norm(field.real)
 
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
     _draw_sphere(ax)
     ax.quiver(0, 0, 0, 0, 0, 1.25, color=COLOR_SURFACE, linewidth=1.6, arrow_length_ratio=0.1)
     path = (np.exp(-1j * np.linspace(0, 2 * np.pi, 181))[:, None] * field).real

@@ -357,6 +357,19 @@ def test_plot_polarization(c, turns):
     plt.close("all")
 
 
+@pytest.mark.parametrize("c", [[0, 0], [1, 0, 0]])
+def test_invalid_polarization_leaves_no_figure(c):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from spinor_viz.visualization import plot_polarization
+
+    plt.close("all")
+    with pytest.raises(ValueError):
+        plot_polarization(c)
+    assert not plt.get_fignums()
+
+
 def current(out, spinor, chirality):
     """``o†σᵘi`` with unit spinors; the left-handed one has reversed space components."""
     out, spinor = out / np.linalg.norm(out), spinor / np.linalg.norm(spinor)
