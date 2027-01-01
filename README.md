@@ -1,5 +1,8 @@
 # Spinor Visualization
 
+> [!NOTE]
+> **This is a personal project.**
+
 Interactive visualization of spinors using the **dihedral representation**.
 
 This project provides tools to visualize and understand spinors — mathematical objects that represent quantum mechanical spin states and rotations in 3D space. The construction starts from half-angle chords in 2D and promotes them to two dihedral faces in 3D: circles on a sphere whose areas give the component weights and whose oriented markers give the component phases.
