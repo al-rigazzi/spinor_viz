@@ -31,7 +31,7 @@ from spinor_viz.momentum import (
     split_momentum,
     splitting_surface,
 )
-from spinor_viz.pairs import axis_spinors, spin_direction
+from spinor_viz.pairs import axis_spinors, light_pair, pair_components, spin_direction, triplet_points
 
 # Colorblind-friendly palette (Wong palette)
 # https://www.nature.com/articles/nmeth.1618
@@ -1396,6 +1396,114 @@ def plot_ray_disc(
         ax.text(0.7 * side, -1.12, f'{label}\n{share:.0%}', ha='center', va='top', fontsize=12)
     ax.set_xlim(-1.6, 1.6)
     ax.set_ylim(-1.8, 1.8)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
+def plot_polarization(
+    s: Union[Spinor, np.ndarray],
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (22, -60),
+) -> 'Axes3D':
+    """
+    Draw polarized light as two arrows on the sphere of directions in space.
+
+    The light travels up, along the gray arrow. The purple arrows are the two
+    spins whose symmetric sum is the polarization. The blue line is the path of
+    the tip of the electric field, with its longer half-axis set to 1. Its foci
+    lie below (or above) the tips of the arrows, at the ends of the thin lines.
+    An arrowhead shows which way the field turns; linear light has none.
+
+    Parameters
+    ----------
+    s : Spinor or np.ndarray
+        Amplitudes of the two handednesses, see
+        :func:`spinor_viz.pairs.light_pair`.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    state = light_pair(s)
+    points = triplet_points(state)
+    field = pair_components(state)[1]
+    field = field * np.exp(-0.5j * np.angle(field @ field))
+    field = field / np.linalg.norm(field.real)
+
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
+    _draw_sphere(ax)
+    ax.quiver(0, 0, 0, 0, 0, 1.25, color=COLOR_SURFACE, linewidth=1.6, arrow_length_ratio=0.1)
+    path = (np.exp(-1j * np.linspace(0, 2 * np.pi, 181))[:, None] * field).real
+    ax.plot(*path.T, color=COLOR_REAL, linewidth=2)
+    if np.linalg.norm(field.imag) > 0.05:
+        ax.quiver(*path[45], *(0.16 * normalize(path[46] - path[44])), color=COLOR_REAL,
+                  linewidth=2, arrow_length_ratio=0.9)
+    for point in points:
+        ax.plot(*np.array([point, point * [1, 1, 0]]).T, color='black', linewidth=0.8)
+        ax.quiver(0, 0, 0, *point, color=COLOR_BLOCH, linewidth=2.4, arrow_length_ratio=0.14)
+    _frame_sphere(ax, view_angles)
+    return ax
+
+
+def plot_exchange(
+    same_chirality: bool,
+    ax: Optional[plt.Axes] = None,
+    names: Tuple[str, str] = ('electron', 'muon'),
+) -> plt.Axes:
+    """
+    Draw the two spinor threads of an exchanged photon.
+
+    Time runs up. The gray lines are the two particles, and the gray wave is
+    the photon between them. Each colored thread joins two of the four
+    spinors, those that :func:`spinor_viz.pairs.exchange_amplitude` compares.
+
+    Parameters
+    ----------
+    same_chirality : bool
+        Whether the two particles have the same chirality.
+    ax : plt.Axes, optional
+        Axes to draw on.
+    names : Tuple[str, str]
+        Names of the two particles.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 4))
+    for side in (-1, 1):
+        ax.plot([1.7 * side, side, 1.7 * side], [-1.5, 0, 1.5], color=COLOR_SURFACE,
+                linewidth=9, alpha=0.25, solid_joinstyle='round')
+    t = np.linspace(-1, 1, 200)
+    ax.plot(t, 0.13 * np.sin(6 * np.pi * t), color=COLOR_SURFACE, linewidth=9, alpha=0.25)
+
+    down, up = np.array([[1.7, -1.5], [1, -0.1]]), np.array([[1, 0.1], [1.7, 1.5]])
+    mirror = np.array([-1, 1])
+    if same_chirality:
+        threads = np.vstack([down * mirror, down[::-1]]), np.vstack([up[::-1] * mirror, up])
+        arrows = ((0, 1), (3, 2)), ((1, 0), (2, 3))
+    else:
+        threads = np.vstack([down * mirror, up]), np.vstack([down, up * mirror])
+        arrows = (((0, 1), (2, 3)),) * 2
+    for thread, heads, color in zip(threads, arrows, COLOR_NULL):
+        ax.plot(*thread.T, color=color, linewidth=2.4, solid_joinstyle='round')
+        for start, end in heads:
+            a, b = thread[start], thread[end]
+            ax.annotate('', a + 0.6 * (b - a), a + 0.4 * (b - a),
+                        arrowprops=dict(arrowstyle='-|>', color=color, linewidth=2.4,
+                                        mutation_scale=18))
+    for side, name in zip((-1, 1), names):
+        for height, when in ((-1.72, 'in'), (1.72, 'out')):
+            ax.text(1.6 * side, height, f'{name} {when}', ha='center', va='center', fontsize=12)
+    ax.set_xlim(-2.3, 2.3)
+    ax.set_ylim(-1.95, 1.95)
     ax.set_aspect('equal')
     ax.set_axis_off()
     return ax
