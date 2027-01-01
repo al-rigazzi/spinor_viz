@@ -22,7 +22,7 @@ from spinor_viz.core import (
 )
 from spinor_viz.geometry import DihedralFace, dihedral_geometry
 from spinor_viz.compton import compton_momenta
-from spinor_viz.dirac import dirac_bilinears
+from spinor_viz.dirac import dirac_bilinears, rest_motion, spinor_triad
 from spinor_viz.lorentz import lorentz_screw, screw_matrix, spin_frame
 from spinor_viz.networks import breaking_points, link_strength, linked_sets, simplex_outcomes
 from spinor_viz.momentum import (
@@ -1739,6 +1739,68 @@ def plot_wedge(
     ax.set_box_aspect((2, 2, 1.1), zoom=1.35)
     ax.set_axis_off()
     ax.view_init(*view_angles)
+    return ax
+
+
+def plot_rest_motion(
+    psi: np.ndarray,
+    angle: float = 0,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (18, -60),
+) -> 'Axes3D':
+    """
+    Draw how the mass turns the left-handed part of a Dirac spinor at rest.
+
+    The arrow is the pole of the left-handed part, and the small triangle at its
+    tip is the flag. The solid line is the path of the pole, and the dashed line
+    is the path of the corner of the flag. The gray line is the spin, which stays.
+
+    Parameters
+    ----------
+    psi : np.ndarray
+        The four components at the start, see :mod:`spinor_viz.dirac`.
+    angle : float
+        The moment to draw, as the angle ``2mt`` in radians.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    now = rest_motion(psi, angle)
+    if np.linalg.norm(now[:2]) <= 1e-9 * np.linalg.norm(now):
+        raise ValueError("The left-handed part is zero at this moment")
+    flag, _, pole = spinor_triad(now[:2])
+    tensor = dirac_bilinears(now).tensor
+    spin = np.array([tensor[2, 3], tensor[3, 1], tensor[1, 2]])
+    left = [rest_motion(psi, turn)[:2] for turn in np.linspace(0, 2 * np.pi, 181)]
+    triads = np.array([spinor_triad(s) if np.linalg.norm(s) > 1e-9 * np.linalg.norm(now)
+                       else np.full((3, 3), np.nan) for s in left])
+
+    ax = plot_directions(np.zeros((0, 3)), (), ax=ax, view_angles=view_angles)
+    ax.computed_zorder = False
+    tilt, turn = np.radians(view_angles)
+    viewer = np.array([np.cos(tilt) * np.cos(turn), np.cos(tilt) * np.sin(turn), np.sin(tilt)])
+    if np.linalg.norm(spin) > 1e-9 * np.vdot(now, now).real:
+        spin = normalize(spin)
+        ax.plot(*np.outer([-1.1, 1.1], spin).T, color=COLOR_SURFACE, linewidth=1.6, zorder=2)
+        ax.quiver(*spin, *(0.22 * spin), color=COLOR_SURFACE, linewidth=1.6,
+                  arrow_length_ratio=0.7, zorder=2)
+        beside = np.cross(spin, viewer)
+        beside *= 0.2 / max(np.linalg.norm(beside), 1e-9)
+        ax.text(*(1.16 * spin + beside), 'spin', color='black', fontsize=12, ha='center', va='center')
+    corner = np.array([0.45, 0, 0.84])
+    for path, color, style in ((triads[:, 2], COLOR_FLOW, '-'), (corner @ triads, COLOR_FIXED, '--')):
+        for part, alpha in ((path @ viewer > 0, 1), (path @ viewer <= 0, ALPHA_BELOW)):
+            ax.plot(*np.where(part[:, None], path, np.nan).T, style, color=color,
+                    linewidth=1.6, alpha=alpha, zorder=3)
+    ax.quiver(0, 0, 0, *pole, color=COLOR_FLOW, linewidth=2.6, arrow_length_ratio=0.12, zorder=4)
+    ax.add_collection3d(Poly3DCollection(
+        [[pole, 0.68 * pole, corner[2] * pole + corner[0] * flag]],
+        color=COLOR_FIXED, alpha=0.85, linewidth=0, zorder=5))
     return ax
 
 

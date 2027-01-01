@@ -16,6 +16,10 @@ rate ``S``.
 
 If ``q = 0`` the two rays coincide, or one is missing, and the wedge is closed.
 
+At rest, the mass turns the left-handed part with the angle ``2mt``. An electron
+keeps its pole and turns its flag. A Majorana spinor ``(ξ, -ξᶜ)`` keeps its flag
+and turns its pole. What stays is the spin.
+
 The components are ordinary numbers here, as for the wave function of a single
 particle. Spinor fields that anticommute obey other rules.
 """
@@ -25,9 +29,9 @@ from typing import NamedTuple
 import numpy as np
 
 from spinor_viz.core import pauli
-from spinor_viz.lorentz import spin_frame
+from spinor_viz.lorentz import lorentz_matrix, spin_frame
 from spinor_viz.momentum import null_momentum
-from spinor_viz.transport import charge_conjugate
+from spinor_viz.transport import SpinorLike, charge_conjugate
 
 
 class DiracBilinears(NamedTuple):
@@ -139,3 +143,29 @@ def lounesto_class(psi: np.ndarray, tol: float = 1e-9) -> int:
     if s or p:
         return 1 if s and p else 2 if s else 3
     return 4 if axial and tensor else 5 if tensor else 6
+
+
+def spinor_triad(s: SpinorLike) -> np.ndarray:
+    """
+    Return the flag, the side and the pole of a 2-spinor, as rows of unit vectors.
+
+    The pole is the direction of the spinor, and the flag is perpendicular to it.
+    A phase ``e^{ia}`` leaves the pole in place and turns the flag by ``-2a``
+    around it. The side is the cross product of the pole and the flag. For spin
+    up, the three are the axes x, y and z.
+    """
+    conjugate = charge_conjugate(s)
+    # The frame (s, -sᶜ), up to a sign that rotations do not see
+    return lorentz_matrix(np.column_stack([charge_conjugate(conjugate), conjugate]))[1:, 1:].T
+
+
+def rest_motion(psi: np.ndarray, angle: float) -> np.ndarray:
+    """
+    Return what a Dirac spinor at rest becomes while ``2mt`` grows by ``angle``.
+
+    This solves ``i dξ/dt = m χ`` and ``i dχ/dt = m ξ``. The magnetic part of
+    the tensor of :func:`dirac_bilinears` stays the same. It is the spin, also
+    for antiparticle solutions and for Majorana spinors.
+    """
+    psi = _dirac(psi)
+    return np.cos(angle / 2) * psi - 1j * np.sin(angle / 2) * np.roll(psi, 2)

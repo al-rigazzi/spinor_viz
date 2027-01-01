@@ -34,6 +34,8 @@ from spinor_viz.dirac import (
     dirac_matrix,
     dirac_spinor,
     lounesto_class,
+    rest_motion,
+    spinor_triad,
 )
 from spinor_viz.lorentz import (
     frame_transporter,
@@ -131,6 +133,7 @@ from spinor_viz.visualization import (
     plot_pole_weights,
     plot_ray_disc,
     plot_ray_side,
+    plot_rest_motion,
     plot_rings,
     plot_simplex,
     plot_sky,
@@ -175,6 +178,8 @@ __all__ = [
     "dirac_matrix",
     "dirac_spinor",
     "lounesto_class",
+    "rest_motion",
+    "spinor_triad",
     "frame_transporter",
     "lorentz_generator",
     "lorentz_matrix",
@@ -248,6 +253,7 @@ __all__ = [
     "plot_pole_weights",
     "plot_ray_disc",
     "plot_ray_side",
+    "plot_rest_motion",
     "plot_rings",
     "plot_simplex",
     "plot_sky",
