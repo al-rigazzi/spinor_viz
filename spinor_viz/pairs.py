@@ -196,6 +196,33 @@ def triplet_points(state: np.ndarray) -> np.ndarray:
     return np.array([center + side, center - side]) / (long @ long)
 
 
+def exchange_amplitude(
+    first: SpinorLike,
+    second: SpinorLike,
+    first_out: SpinorLike,
+    second_out: SpinorLike,
+    same_chirality: bool,
+) -> complex:
+    """
+    Return the spin part of the exchange of one photon between two particles.
+
+    It is the product of the two currents, ``o₁†σᵘi₁`` and ``o₂†σᵤi₂``, summed
+    over the four components of the field. ``i`` is the unit spinor that
+    arrives and ``o`` the one that leaves. For a left-handed particle the three
+    space components of its current have the other sign. The sum only compares
+    spinors, in two pairs:
+
+    - same chirality: ``2 (i₁ᵀεi₂)(o₁ᵀεo₂)*``, the singlet part of the two that
+      arrive, times that of the two that leave,
+    - opposite chirality: ``2 (o₁†i₂)(o₂†i₁)``, each particle hands its spinor
+      to the other.
+    """
+    i1, i2, o1, o2 = (_unit(s) for s in (first, second, first_out, second_out))
+    if same_chirality:
+        return complex(2 * (i1 @ _EPSILON @ i2) * np.conj(o1 @ _EPSILON @ o2))
+    return complex(2 * np.vdot(o1, i2) * np.vdot(o2, i1))
+
+
 def face_weights(s: SpinorLike, axis: np.ndarray) -> np.ndarray:
     """
     Return the areas of the two dihedral faces, as shares of their sum.

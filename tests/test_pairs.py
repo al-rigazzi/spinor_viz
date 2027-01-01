@@ -13,6 +13,7 @@ from spinor_viz.pairs import (
     carry_points,
     concurrence,
     correlation,
+    exchange_amplitude,
     face_weights,
     joint_from_faces,
     joint_from_rays,
@@ -353,6 +354,65 @@ def test_plot_polarization(c, turns):
     assert_allclose(np.linalg.norm(path, axis=0).max(), 1, atol=1e-3)
     area = trapezoid(path[0] * np.gradient(path[1]) - path[1] * np.gradient(path[0]))
     assert np.sign(np.round(area, 6)) == turns
+    plt.close("all")
+
+
+def current(out, spinor, chirality):
+    """``o†σᵘi`` with unit spinors; the left-handed one has reversed space components."""
+    out, spinor = out / np.linalg.norm(out), spinor / np.linalg.norm(spinor)
+    return np.array([np.vdot(out, pauli(k) @ spinor) for k in range(4)]) * [1, *[chirality] * 3]
+
+
+@pytest.mark.parametrize("first, second", [(1, 1), (-1, -1), (1, -1), (-1, 1)])
+def test_exchange_only_compares_spinors(first, second):
+    rng = np.random.default_rng(36)
+    metric = np.array([1, -1, -1, -1])
+    for _ in range(50):
+        i1, i2, o1, o2 = (random_spinor(rng) for _ in range(4))
+        expected = np.sum(metric * current(o1, i1, first) * current(o2, i2, second))
+        amplitude = exchange_amplitude(i1, i2, o1, o2, first == second)
+        assert_allclose(amplitude, expected, atol=1e-12)
+        # Its square is four times the product of two face areas
+        if first == second:
+            shares = face_weights(i1, spin_direction(i2))[1] * face_weights(o1, spin_direction(o2))[1]
+        else:
+            shares = face_weights(i2, spin_direction(o1))[0] * face_weights(i1, spin_direction(o2))[0]
+        assert_allclose(abs(amplitude) ** 2, 4 * shares, atol=1e-12)
+
+
+@pytest.mark.parametrize("degrees", [20, 90, 150])
+def test_exchange_matches_the_dirac_matrices(degrees):
+    zero = np.zeros((2, 2))
+    gamma = [np.block([[zero, pauli(0)], [pauli(0), zero]])]
+    gamma += [np.block([[zero, pauli(k)], [-pauli(k), zero]]) for k in (1, 2, 3)]
+    metric = np.array([1, -1, -1, -1])
+    n = np.array([np.sin(np.radians(degrees)), 0, np.cos(np.radians(degrees))])
+    p1, p2, q1, q2 = (sum(g * c for g, c in zip(gamma, metric * np.array([1, *v]))) for v in (Z, -Z, n, -n))
+    traces = [[np.trace(out @ a @ p @ b) for a in gamma for b in gamma] for out, p in ((q1, p1), (q2, p2))]
+    expected = np.sum(np.outer(metric, metric).ravel() * traces[0] * np.array(traces[1])).real
+
+    # Right-handed spins point along the motion, left-handed ones against it
+    def strength(one, two):
+        spins = [axis_spinors(v)[:, 0] for v in (one * Z, -two * Z, one * n, -two * n)]
+        return abs(exchange_amplitude(*spins, one == two)) ** 2
+
+    total = sum(strength(one, two) for one in (1, -1) for two in (1, -1))
+    # Spinors of energy 1 have length √2, so each of the two currents doubles
+    assert_allclose(16 * total, expected, rtol=1e-12)
+    assert_allclose(total, 8 * (1 + np.cos(np.radians(degrees) / 2) ** 4), rtol=1e-12)
+
+
+@pytest.mark.parametrize("same", [True, False])
+def test_plot_exchange(same):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from spinor_viz.visualization import plot_exchange
+
+    ends = [line.get_xydata()[[0, -1]] for line in plot_exchange(same).lines[-2:]]
+    for start, end in ends:
+        assert np.sign(start[0]) == -np.sign(end[0])              # between the two particles
+        assert (np.sign(start[1]) == np.sign(end[1])) == same     # both arrive or both leave
     plt.close("all")
 
 

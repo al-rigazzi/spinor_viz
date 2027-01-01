@@ -1451,6 +1451,64 @@ def plot_polarization(
     return ax
 
 
+def plot_exchange(
+    same_chirality: bool,
+    ax: Optional[plt.Axes] = None,
+    names: Tuple[str, str] = ('electron', 'muon'),
+) -> plt.Axes:
+    """
+    Draw the two spinor threads of an exchanged photon.
+
+    Time runs up. The gray lines are the two particles, and the gray wave is
+    the photon between them. Each colored thread joins two of the four
+    spinors, those that :func:`spinor_viz.pairs.exchange_amplitude` compares.
+
+    Parameters
+    ----------
+    same_chirality : bool
+        Whether the two particles have the same chirality.
+    ax : plt.Axes, optional
+        Axes to draw on.
+    names : Tuple[str, str]
+        Names of the two particles.
+
+    Returns
+    -------
+    plt.Axes
+    """
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4, 4))
+    for side in (-1, 1):
+        ax.plot([1.7 * side, side, 1.7 * side], [-1.5, 0, 1.5], color=COLOR_SURFACE,
+                linewidth=9, alpha=0.25, solid_joinstyle='round')
+    t = np.linspace(-1, 1, 200)
+    ax.plot(t, 0.13 * np.sin(6 * np.pi * t), color=COLOR_SURFACE, linewidth=9, alpha=0.25)
+
+    down, up = np.array([[1.7, -1.5], [1, -0.1]]), np.array([[1, 0.1], [1.7, 1.5]])
+    mirror = np.array([-1, 1])
+    if same_chirality:
+        threads = np.vstack([down * mirror, down[::-1]]), np.vstack([up[::-1] * mirror, up])
+        arrows = ((0, 1), (3, 2)), ((1, 0), (2, 3))
+    else:
+        threads = np.vstack([down * mirror, up]), np.vstack([down, up * mirror])
+        arrows = (((0, 1), (2, 3)),) * 2
+    for thread, heads, color in zip(threads, arrows, COLOR_NULL):
+        ax.plot(*thread.T, color=color, linewidth=2.4, solid_joinstyle='round')
+        for start, end in heads:
+            a, b = thread[start], thread[end]
+            ax.annotate('', a + 0.6 * (b - a), a + 0.4 * (b - a),
+                        arrowprops=dict(arrowstyle='-|>', color=color, linewidth=2.4,
+                                        mutation_scale=18))
+    for side, name in zip((-1, 1), names):
+        for height, when in ((-1.72, 'in'), (1.72, 'out')):
+            ax.text(1.6 * side, height, f'{name} {when}', ha='center', va='center', fontsize=12)
+    ax.set_xlim(-2.3, 2.3)
+    ax.set_ylim(-1.95, 1.95)
+    ax.set_aspect('equal')
+    ax.set_axis_off()
+    return ax
+
+
 def plot_rings(
     links: Sequence[Sequence[int]],
     ax: Optional[plt.Axes] = None,
