@@ -31,6 +31,7 @@ from spinor_viz import (
 METRIC = np.diag([1.0, -1.0, -1.0, -1.0])
 TIME = slash(1.0, np.zeros(3))
 GAMMA = [TIME] + [TIME - slash(1.0, axis) for axis in np.eye(3)]
+PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
 GAMMA5 = 1j * GAMMA[0] @ GAMMA[1] @ GAMMA[2] @ GAMMA[3]
 
 
@@ -296,7 +297,6 @@ def test_spinor_triad():
     rng = np.random.default_rng(11)
     assert_allclose(spinor_triad([1, 0]), np.eye(3), atol=1e-15)
     eps = np.array([[0, 1], [-1, 0]])
-    sigma = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
     for _ in range(30):
         s = rng.normal(size=2) + 1j * rng.normal(size=2)
         flag, side, pole = triad = spinor_triad(s)
@@ -304,7 +304,7 @@ def test_spinor_triad():
         assert_allclose(np.cross(pole, flag), side, atol=1e-13)
         assert_allclose(pole, spin_direction(s), atol=1e-13)
         # The flag is the real part of a product without a conjugate
-        assert_allclose(flag + 1j * side, [s @ eps @ k @ s / np.vdot(s, s).real for k in sigma], atol=1e-13)
+        assert_allclose(flag + 1j * side, [s @ eps @ k @ s / np.vdot(s, s).real for k in PAULI], atol=1e-13)
         angle = rng.uniform(-3, 3)
         assert_allclose(spinor_triad(np.exp(1j * angle) * s), triad @ turn(pole, -2 * angle).T, atol=1e-12)
 
@@ -317,6 +317,9 @@ def test_rest_motion():
         moved = rest_motion(psi, 2 * mass * time)
         assert_allclose(moved, expm(-1j * mass * time * TIME) @ psi, atol=1e-12)
         assert_allclose(magnetic(moved), magnetic(psi), atol=1e-12)
+        # It compares the two halves
+        between = [2 * np.vdot(psi[2:], k @ psi[:2]).real for k in PAULI]
+        assert_allclose(magnetic(psi), between, atol=1e-12)
 
 
 @pytest.mark.parametrize("share", [0, 0.2, 0.5, 0.9, 1])
