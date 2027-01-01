@@ -31,7 +31,7 @@ from spinor_viz.momentum import (
     split_momentum,
     splitting_surface,
 )
-from spinor_viz.pairs import axis_spinors, spin_direction
+from spinor_viz.pairs import axis_spinors, light_pair, pair_components, spin_direction, triplet_points
 
 # Colorblind-friendly palette (Wong palette)
 # https://www.nature.com/articles/nmeth.1618
@@ -1398,6 +1398,56 @@ def plot_ray_disc(
     ax.set_ylim(-1.8, 1.8)
     ax.set_aspect('equal')
     ax.set_axis_off()
+    return ax
+
+
+def plot_polarization(
+    s: Union[Spinor, np.ndarray],
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (22, -60),
+) -> 'Axes3D':
+    """
+    Draw polarized light as two arrows on the sphere of directions in space.
+
+    The light travels up, along the gray arrow. The purple arrows are the two
+    spins whose symmetric sum is the polarization. The blue line is the path of
+    the tip of the electric field, with its longer half-axis set to 1. Its foci
+    lie below (or above) the tips of the arrows, at the ends of the thin lines.
+    An arrowhead shows which way the field turns; linear light has none.
+
+    Parameters
+    ----------
+    s : Spinor or np.ndarray
+        Amplitudes of the two handednesses, see
+        :func:`spinor_viz.pairs.light_pair`.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(projection='3d')
+    state = light_pair(s)
+    points = triplet_points(state)
+    field = pair_components(state)[1]
+    field = field * np.exp(-0.5j * np.angle(field @ field))
+    field = field / np.linalg.norm(field.real)
+
+    _draw_sphere(ax)
+    ax.quiver(0, 0, 0, 0, 0, 1.25, color=COLOR_SURFACE, linewidth=1.6, arrow_length_ratio=0.1)
+    path = (np.exp(-1j * np.linspace(0, 2 * np.pi, 181))[:, None] * field).real
+    ax.plot(*path.T, color=COLOR_REAL, linewidth=2)
+    if np.linalg.norm(field.imag) > 0.05:
+        ax.quiver(*path[45], *(0.16 * normalize(path[46] - path[44])), color=COLOR_REAL,
+                  linewidth=2, arrow_length_ratio=0.9)
+    for point in points:
+        ax.plot(*np.array([point, point * [1, 1, 0]]).T, color='black', linewidth=0.8)
+        ax.quiver(0, 0, 0, *point, color=COLOR_BLOCH, linewidth=2.4, arrow_length_ratio=0.14)
+    _frame_sphere(ax, view_angles)
     return ax
 
 

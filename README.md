@@ -8,7 +8,7 @@ This project provides tools to visualize and understand spinors — mathematical
 
 - **Spinor Mathematics**: Core functions for spinor operations, Pauli matrices, and SU(2) rotations
 - **SU(2) Transport**: The unique transporter between two spinors, in-phase (Pancharatnam) lifts, and geometric phases
-- **Pairs of Spins**: Entangled pairs as transporters, with joint probabilities read from face areas or from one shared random ray
+- **Pairs of Spins**: Entangled pairs as transporters, with joint probabilities read from face areas or from one shared random ray, and polarized light as a triplet
 - **Lorentz Transformations**: The transporter between two spin frames, its 4×4 matrix, the light rays it leaves in place, and the screws (boost and turn) around two rays
 - **Dirac Spinors**: The classical quantities S, P, j, j₅ and M read from a pair of light rays, and the six Lounesto classes
 - **Many Spins and Levels**: Patterns of linked rings, transporters on graphs, and the Born rule as volumes of a split simplex
@@ -61,7 +61,7 @@ Available notebooks:
 3. **03_animations.ipynb** - Animated spinor evolution under rotation
 4. **04_quantum_gates.ipynb** - Single-qubit gates and their action on spinors
 5. **05_fermion_propagator.ipynb** - The fermion propagator seen through pairs of null vectors, and Compton scattering as a hyperbolic triangle, and the propagator as a sum over paths
-6. **06_entangled_pairs.ipynb** - Singlet, triplet and entanglement of two spins, with the dihedral faces drawn between the two measurements, and a random ray that gives the same chances
+6. **06_entangled_pairs.ipynb** - Singlet, triplet and entanglement of two spins, with the dihedral faces drawn between the two measurements, a random ray that gives the same chances, and the polarization of light as a triplet next to its Poincaré sphere
 7. **07_rings_graphs_simplices.ipynb** - Entanglement of many spins as linked rings and as transporters on graphs, and the Born rule for any number of levels
 8. **08_screws_dirac_spinors.ipynb** - Lorentz transformations as screws around two light rays, a charge in a uniform field, a Dirac spinor as a wedge of two rays, and what the Dirac equation says about its two halves
 

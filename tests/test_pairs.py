@@ -17,6 +17,7 @@ from spinor_viz.pairs import (
     joint_from_faces,
     joint_from_rays,
     joint_probabilities,
+    light_pair,
     measure_first,
     pair_components,
     pair_from_matrix,
@@ -26,6 +27,7 @@ from spinor_viz.pairs import (
     product_pair,
     ray_points,
     spin_direction,
+    triplet_points,
 )
 from spinor_viz.transport import su2_axis_angle, transporter
 
@@ -246,6 +248,112 @@ def test_rays_need_the_first_axis():
 def test_rays_need_full_entanglement():
     with pytest.raises(ValueError):
         joint_from_rays(product_pair([1, 0], [0, 1]), X, Z, 10)
+
+
+def random_spinor(rng):
+    return rng.normal(size=2) + 1j * rng.normal(size=2)
+
+
+def test_light_is_a_triplet_without_its_middle_state():
+    rng = np.random.default_rng(31)
+    for _ in range(50):
+        c = random_spinor(rng)
+        c /= np.linalg.norm(c)
+        s, V = pair_components(light_pair(c))
+        assert_allclose(s, 0, atol=1e-12)
+        assert_allclose(V, (c[0] * (X + 1j * Y) + c[1] * (X - 1j * Y)) / np.sqrt(2), atol=1e-12)
+        # The point on the Poincaré sphere is given by the Stokes parameters
+        ex, ey = V[:2]
+        stokes = [abs(ex)**2 - abs(ey)**2, 2 * (ex.conj() * ey).real, 2 * (ex.conj() * ey).imag]
+        assert_allclose(spin_direction(c), stokes, atol=1e-12)
+
+
+def test_height_on_the_poincare_sphere_is_the_speed_of_the_boost():
+    rng = np.random.default_rng(32)
+    for _ in range(50):
+        c = random_spinor(rng)
+        point = spin_direction(c)
+        assert_allclose(concurrence(light_pair(c)), np.hypot(*point[:2]), atol=1e-12)
+        assert_allclose(np.tanh(pair_rapidity(light_pair(c))), abs(point[2]), atol=1e-12)
+
+
+@pytest.mark.parametrize("degrees", [0, 30, 90, 135])
+def test_linear_light_is_a_half_turn(degrees):
+    a = np.radians(degrees)
+    line = np.array([np.cos(a), np.sin(a), 0])
+    c = [np.exp(-1j * a), np.exp(1j * a)]
+    assert_allclose(spin_direction(c), [np.cos(2 * a), np.sin(2 * a), 0], atol=1e-12)
+    axis, angle = su2_axis_angle(pair_rotation(light_pair(c)))
+    assert_allclose(angle, np.pi, atol=1e-7)
+    assert_allclose(abs(axis @ line), 1, atol=1e-7)
+    points = triplet_points(light_pair(c))
+    assert_allclose(np.abs(points @ line), 1, atol=1e-7)
+    assert_allclose(points[0], -points[1], atol=1e-7)
+
+
+def test_polarizer_is_a_measurement_on_the_poincare_sphere():
+    rng = np.random.default_rng(33)
+    for _ in range(50):
+        c, a = random_spinor(rng), rng.uniform(0, np.pi)
+        V = pair_components(light_pair(c))[1]
+        passed = abs(V @ [np.cos(a), np.sin(a), 0]) ** 2
+        axis = np.array([np.cos(2 * a), np.sin(2 * a), 0])
+        assert_allclose(face_weights(c, axis)[0], passed, atol=1e-12)
+
+
+def test_triplet_points_are_the_two_arrows():
+    rng = np.random.default_rng(34)
+    for _ in range(50):
+        xi, zeta = random_spinor(rng), random_spinor(rng)
+        state = product_pair(xi, zeta) + product_pair(zeta, xi)
+        arrows = np.array([spin_direction(xi), spin_direction(zeta)])
+        points = triplet_points(state)
+        if np.linalg.norm(points[0] - arrows[0]) > np.linalg.norm(points[1] - arrows[0]):
+            points = points[::-1]
+        assert_allclose(points, arrows, atol=1e-7)
+        # Entanglement depends only on the angle between them
+        cosine = arrows[0] @ arrows[1]
+        assert_allclose(concurrence(state), (1 - cosine) / (3 + cosine), atol=1e-12)
+
+
+def test_triplet_points_of_light():
+    assert_allclose(triplet_points(light_pair([1, 0])), [Z, Z], atol=1e-7)
+    assert_allclose(triplet_points(light_pair([0, 1])), [-Z, -Z], atol=1e-7)
+    assert_allclose(np.abs(triplet_points(MIDDLE)), [Z, Z], atol=1e-7)
+    rng = np.random.default_rng(35)
+    for _ in range(50):
+        c = random_spinor(rng)
+        first, second = triplet_points(light_pair(c))
+        assert_allclose(first * [-1, -1, 1], second, atol=1e-12)
+        height = first[2]
+        assert_allclose(spin_direction(c)[2], 2 * height / (1 + height**2), atol=1e-12)
+        # The foci of the ellipse lie below the tips
+        V = pair_components(light_pair(c))[1]
+        V = V * np.exp(-0.5j * np.angle(V @ V))
+        long, short = np.linalg.norm(V.real), np.linalg.norm(V.imag)
+        focus = np.sqrt(long**2 - short**2) / long**2 * V.real
+        assert_allclose(np.abs(first[:2]), np.abs(focus[:2]), atol=1e-9)
+
+
+def test_triplet_points_need_a_triplet():
+    for state in (SINGLET, product_pair([1, 0], [0, 1])):
+        with pytest.raises(ValueError):
+            triplet_points(state)
+
+
+@pytest.mark.parametrize("c, turns", [([1, 0], 1), ([0, 1], -1), ([1, 1], 0), ([1, 0.4j], 1)])
+def test_plot_polarization(c, turns):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from spinor_viz.visualization import plot_polarization
+
+    ax = plot_polarization(c)
+    path = np.array(ax.lines[0].get_data_3d())
+    assert_allclose(np.linalg.norm(path, axis=0).max(), 1, atol=1e-3)
+    area = trapezoid(path[0] * np.gradient(path[1]) - path[1] * np.gradient(path[0]))
+    assert np.sign(np.round(area, 6)) == turns
+    plt.close("all")
 
 
 def test_invalid_input():

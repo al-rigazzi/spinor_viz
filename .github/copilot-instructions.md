@@ -13,7 +13,7 @@ This Python project provides interactive visualization of spinors using the dihe
   - `dirac.py` - Dirac spinors as pairs of light rays, their bilinears and Lounesto classes
   - `compton.py` - Compton scattering and its hyperbolic triangle
   - `paths.py` - The 3D Euclidean propagator as a sum over spinor chains
-  - `pairs.py` - Pairs of spins, entanglement as a transporter, joint probabilities
+  - `pairs.py` - Pairs of spins, entanglement as a transporter, joint probabilities, polarized light
   - `networks.py` - Many spins and levels: rings, graphs and simplices
   - `visualization.py` - 2D and 3D plotting utilities
 - `notebooks/` - Interactive Jupyter notebooks

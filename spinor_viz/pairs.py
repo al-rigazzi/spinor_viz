@@ -26,6 +26,10 @@ hitting a hemisphere is its share of that disc. For a fully entangled pair both
 spins can read their results from one landing point, carried by the transporter
 from one sphere to the other.
 
+The polarization of light is the same triplet without ``V·z``, for light that
+travels along z. What is left is a single spinor, one amplitude per handedness,
+and its sphere is the Poincaré sphere.
+
 States are 2x2 arrays or 4-vectors ``(↑↑, ↑↓, ↓↑, ↓↓)``, normalized on input.
 """
 
@@ -151,6 +155,45 @@ def spin_direction(s: SpinorLike) -> np.ndarray:
     """Return the unit vector along which a spinor points."""
     s = _unit(s)
     return np.array([np.vdot(s, pauli(k) @ s).real for k in (1, 2, 3)])
+
+
+def light_pair(s: SpinorLike) -> np.ndarray:
+    """
+    Return the pair state with the polarization ``s`` of light along z.
+
+    The components of ``s`` are the amplitudes of the two handednesses, with
+    the spin along and against the travel. Its direction is the point on the
+    Poincaré sphere. The triplet vector ``V`` of the pair is the electric
+    field, ``[c₊ (x + iy) + c₋ (x - iy)]/√2``, turning as ``Re(V exp(-iωt))``.
+    The concurrence of the pair is the distance of the point from the axis of
+    the Poincaré sphere, and the hyperbolic tangent of its rapidity is the
+    height of the point.
+    """
+    along, against = _unit(s)
+    return np.array([along, 0, 0, -against])
+
+
+def triplet_points(state: np.ndarray) -> np.ndarray:
+    """
+    Return the two arrows, as rows, of the two spins that make up a triplet.
+
+    A triplet is the symmetric sum ``ξζ + ζξ`` of two spinors, and the arrows
+    are those of ``ξ`` and ``ζ``, in no particular order. They are the
+    Majorana points of a spin 1. With the phase chosen so that ``V·V ≥ 0``,
+    ``Re V`` and ``Im V`` are the half-axes of an ellipse. Its normal halves
+    the angle between the arrows, and its foci lie below their tips if the
+    longer half-axis is 1.
+
+    States with a singlet part raise a ``ValueError``.
+    """
+    s, v = pair_components(state)
+    if abs(s) > 1e-9:
+        raise ValueError("A pair with a singlet part is not a symmetric sum of two spins")
+    square = v @ v
+    v = v * np.exp(-0.5j * np.angle(square))
+    long, short = v.real, v.imag
+    center, side = np.cross(long, short), np.sqrt(abs(square)) * long
+    return np.array([center + side, center - side]) / (long @ long)
 
 
 def face_weights(s: SpinorLike, axis: np.ndarray) -> np.ndarray:
