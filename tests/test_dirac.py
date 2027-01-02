@@ -19,11 +19,13 @@ from spinor_viz import (
     minkowski,
     momentum_matrix,
     plot_rest_motion,
+    plot_spinor_sum,
     plot_wedge,
     rest_motion,
     screw_matrix,
     slash,
     spin_direction,
+    spinor_rotation,
     spinor_triad,
     split_momentum,
 )
@@ -382,6 +384,66 @@ def test_plot_rest_motion():
         plt.close("all")
     with pytest.raises(ValueError):
         plot_rest_motion([0, 0, 1, 0])
+    assert not plt.get_fignums()
+
+
+def test_sum_is_halfway_along_the_turn():
+    rng = np.random.default_rng(31)
+    for _ in range(50):
+        s = rng.normal(size=2) + 1j * rng.normal(size=2)
+        s /= np.linalg.norm(s)
+        axis, angle = rng.normal(size=3), rng.uniform(0, 4 * np.pi)
+        axis /= np.linalg.norm(axis)
+        total = s + spinor_rotation(angle * axis) @ s
+        density = np.vdot(total, total).real
+        assert_allclose(density, 2 + 2 * np.cos(angle / 2), atol=1e-12)
+        if density > 1e-6:
+            assert_allclose(spinor_triad(total), spinor_triad(s) @ turn(axis, angle / 2).T, atol=1e-9)
+
+
+def test_sum_is_halfway_along_the_screw():
+    rng = np.random.default_rng(32)
+    for _ in range(50):
+        frame, generator = random_matrix(rng), 0.5 * random_matrix(rng)
+        generator -= np.trace(generator) / 2 * np.eye(2)
+        g, half = expm(generator), expm(generator / 2)
+        total = dirac_spinor(frame) + dirac_spinor(g @ frame)
+        assert_allclose(dirac_frame(total), np.trace(half) * half @ frame, atol=1e-10)
+    # Without a square root in SL(2,C), the wedge of the sum is closed
+    total = dirac_spinor(np.eye(2)) + dirac_spinor([[-1, 0.7], [0, -1]])
+    assert np.linalg.norm(total) > 0.5
+    assert lounesto_class(total) == 6
+
+
+@pytest.mark.parametrize("degrees, length, labels", [
+    (0, 1, ["1, 2, sum"]), (60, np.cos(np.pi / 12) ** 2, ["sum", "2", "1"]), (180, 0.5, ["sum", "2", "1"]),
+    (360, 0, ["1, 2"]), (540, 0.5, ["sum", "2", "1"]),
+])
+def test_plot_spinor_sum(degrees, length, labels):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Line3DCollection
+
+    s = np.array([1, 0.6j])
+    ax = plot_spinor_sum(s, [0, 0, 2], np.radians(degrees))
+    assert [t.get_text() for t in ax.texts] == labels
+    # The sphere comes first, then the arrows
+    arrows = [c for c in ax.collections if isinstance(c, Line3DCollection)][1:]
+    lengths = [np.linalg.norm(arrow._segments3d[0], axis=1).max() for arrow in arrows]
+    assert_allclose(lengths, [1, 1, length] if length else [1, 1], atol=1e-9)
+    plt.close("all")
+
+
+def test_invalid_sum_leaves_no_figure():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.close("all")
+    for s, axis in (([0, 0], [0, 0, 1]), ([1, 0, 0], [0, 0, 1]), ([1, 0], [0, 0, 0]), ([1, 0], [1, 0])):
+        with pytest.raises(ValueError):
+            plot_spinor_sum(s, axis, 1)
     assert not plt.get_fignums()
 
 

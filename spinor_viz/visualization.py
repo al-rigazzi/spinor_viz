@@ -16,6 +16,7 @@ from typing import Callable, Optional, Sequence, Tuple, Union
 
 from spinor_viz.core import (
     Spinor,
+    spinor_rotation,
     spinor_to_bloch_vector,
     normalize,
     rotate_vector_around_axis,
@@ -1773,7 +1774,6 @@ def plot_rest_motion(
     now = rest_motion(psi, angle)
     if np.linalg.norm(now[:2]) <= 1e-9 * np.linalg.norm(now):
         raise ValueError("The left-handed part is zero at this moment")
-    flag, _, pole = spinor_triad(now[:2])
     tensor = dirac_bilinears(now).tensor
     spin = np.array([tensor[2, 3], tensor[3, 1], tensor[1, 2]])
     left = [rest_motion(psi, turn)[:2] for turn in np.linspace(0, 2 * np.pi, 181)]
@@ -1797,11 +1797,90 @@ def plot_rest_motion(
         for part, alpha in ((path @ viewer > 0, 1), (path @ viewer <= 0, ALPHA_BELOW)):
             ax.plot(*np.where(part[:, None], path, np.nan).T, style, color=color,
                     linewidth=1.6, alpha=alpha, zorder=3)
-    ax.quiver(0, 0, 0, *pole, color=COLOR_FLOW, linewidth=2.6, arrow_length_ratio=0.12, zorder=4)
-    ax.add_collection3d(Poly3DCollection(
-        [[pole, 0.68 * pole, corner[2] * pole + corner[0] * flag]],
-        color=COLOR_FIXED, alpha=0.85, linewidth=0, zorder=5))
+    _draw_pole_and_flag(ax, now[:2], COLOR_FLOW, COLOR_FIXED)
     return ax
+
+
+def plot_spinor_sum(
+    s: Union[Spinor, np.ndarray],
+    axis: np.ndarray,
+    angle: float,
+    ax: Optional['Axes3D'] = None,
+    view_angles: Tuple[float, float] = (48, -60),
+) -> 'Axes3D':
+    """
+    Draw a spinor, the same spinor turned around an axis, and their sum.
+
+    The first is blue, the second red and the sum green. Each has an arrow, its
+    pole, with the flag at the tip. The sum points halfway along the turn, which
+    the green dot marks. The length of its arrow is its squared norm, divided by
+    the value without a turn. The thin line is the way of the pole.
+
+    Parameters
+    ----------
+    s : Spinor or np.ndarray
+        The first spinor.
+    axis : np.ndarray
+        The axis of the turn, of any length.
+    angle : float
+        The turn in radians. After a full turn the second spinor is ``-s``.
+    ax : Axes3D, optional
+        Axes to draw on.
+    view_angles : Tuple[float, float]
+        Elevation and azimuth in degrees.
+
+    Returns
+    -------
+    Axes3D
+    """
+    axis = np.asarray(axis, dtype=float)
+    if axis.shape != (3,) or np.linalg.norm(axis) < 1e-12:
+        raise ValueError("The axis is a 3D vector that is not zero")
+    axis = normalize(axis)
+    pole = spinor_triad(s)[2]
+    first = s.components if isinstance(s, Spinor) else np.asarray(s, dtype=complex).flatten()
+    second, halfway = (spinor_rotation(turn * axis) @ first for turn in (angle, angle / 2))
+    total = first + second
+    length = np.vdot(total, total).real / (4 * np.vdot(first, first).real)
+
+    ax = plot_directions(np.zeros((0, 3)), (), ax=ax, view_angles=view_angles)
+    ax.computed_zorder = False
+    ax.plot(*np.outer([-1.1, 1.1], axis).T, '--', color=COLOR_SURFACE, linewidth=1.2, zorder=2)
+    way = np.linspace(0, np.degrees(np.clip(angle, -2 * np.pi, 2 * np.pi)), 181)
+    ax.plot(*rotate_vector_around_axis(np.tile(pole, (181, 1)), axis, way).T,
+            color='black', linewidth=1, zorder=3)
+    middle = spinor_triad(halfway)[2]
+    ax.plot(*middle[:, None], 'o', color=COLOR_UP, markersize=6, zorder=6)
+
+    labels = {'1': 1.2 * pole, '2': 1.2 * spinor_triad(second)[2]}
+    _draw_pole_and_flag(ax, first, COLOR_FLOW, COLOR_FLOW)
+    _draw_pole_and_flag(ax, second, COLOR_FIXED, COLOR_FIXED)
+    if length > 1e-9:
+        _draw_pole_and_flag(ax, total, COLOR_UP, COLOR_UP, length)
+        labels['sum'] = (1.2 if length > 0.7 else length + 0.2) * middle    # not on the dot
+    while labels:
+        name, place = labels.popitem()
+        near = [other for other, there in labels.items() if np.linalg.norm(there - place) < 0.25]
+        for other in near:
+            labels.pop(other)
+        ax.text(*place, ', '.join([*near, name]), color='black', fontsize=12,
+                ha='center', va='center', zorder=7)
+    return ax
+
+
+def _draw_pole_and_flag(
+    ax: 'Axes3D',
+    s: np.ndarray,
+    color: str,
+    flag_color: str,
+    length: float = 1,
+) -> None:
+    """Draw the pole of a 2-spinor as an arrow, with its flag as a triangle at the tip."""
+    flag, _, pole = length * spinor_triad(s)
+    ax.quiver(0, 0, 0, *pole, color=color, linewidth=2.6, arrow_length_ratio=0.12, zorder=4)
+    ax.add_collection3d(Poly3DCollection(
+        [[pole, 0.68 * pole, 0.84 * pole + 0.45 * flag]],
+        color=flag_color, alpha=0.85, linewidth=0, zorder=5))
 
 
 def _leaning_frame(pole: np.ndarray, up: np.ndarray) -> np.ndarray:
