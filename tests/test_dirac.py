@@ -18,16 +18,22 @@ from spinor_viz import (
     lounesto_class,
     minkowski,
     momentum_matrix,
+    plot_rest_motion,
+    plot_spinor_sum,
     plot_wedge,
+    rest_motion,
     screw_matrix,
     slash,
     spin_direction,
+    spinor_rotation,
+    spinor_triad,
     split_momentum,
 )
 
 METRIC = np.diag([1.0, -1.0, -1.0, -1.0])
 TIME = slash(1.0, np.zeros(3))
 GAMMA = [TIME] + [TIME - slash(1.0, axis) for axis in np.eye(3)]
+PAULI = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])
 GAMMA5 = 1j * GAMMA[0] @ GAMMA[1] @ GAMMA[2] @ GAMMA[3]
 
 
@@ -274,6 +280,173 @@ def test_plot_wedge():
         plt.close("all")
 
 
+def magnetic(psi):
+    """The magnetic part of the tensor."""
+    tensor = dirac_bilinears(psi).tensor
+    return np.array([tensor[2, 3], tensor[3, 1], tensor[1, 2]])
+
+
+def majorana(xi):
+    return np.concatenate([xi, -charge_conjugate(xi)])
+
+
+def turn(axis, angle):
+    """The counterclockwise rotation around a unit vector, as a 3x3 matrix."""
+    return expm(angle * np.cross(np.eye(3), np.asarray(axis)))
+
+
+def test_spinor_triad():
+    rng = np.random.default_rng(11)
+    assert_allclose(spinor_triad([1, 0]), np.eye(3), atol=1e-15)
+    eps = np.array([[0, 1], [-1, 0]])
+    for _ in range(30):
+        s = rng.normal(size=2) + 1j * rng.normal(size=2)
+        flag, side, pole = triad = spinor_triad(s)
+        assert_allclose(triad @ triad.T, np.eye(3), atol=1e-13)
+        assert_allclose(np.cross(pole, flag), side, atol=1e-13)
+        assert_allclose(pole, spin_direction(s), atol=1e-13)
+        # The flag is the real part of a product without a conjugate
+        assert_allclose(flag + 1j * side, [s @ eps @ k @ s / np.vdot(s, s).real for k in PAULI], atol=1e-13)
+        angle = rng.uniform(-3, 3)
+        assert_allclose(spinor_triad(np.exp(1j * angle) * s), triad @ turn(pole, -2 * angle).T, atol=1e-12)
+
+
+def test_rest_motion():
+    """The mass keeps the spin, and turns the three vectors around it if both signs share it."""
+    rng = np.random.default_rng(12)
+    for _ in range(30):
+        psi, mass, time = random_dirac(rng), rng.uniform(0.1, 3), rng.uniform(-5, 5)
+        moved = rest_motion(psi, 2 * mass * time)
+        assert_allclose(moved, expm(-1j * mass * time * TIME) @ psi, atol=1e-12)
+        assert_allclose(magnetic(moved), magnetic(psi), atol=1e-12)
+        # It compares the two halves
+        between = [2 * np.vdot(psi[2:], k @ psi[:2]).real for k in PAULI]
+        assert_allclose(magnetic(psi), between, atol=1e-12)
+
+
+@pytest.mark.parametrize("share", [0, 0.2, 0.5, 0.9, 1])
+def test_triad_turns_around_the_spin(share):
+    rng = np.random.default_rng(13)
+    for _ in range(10):
+        up = rng.normal(size=2) + 1j * rng.normal(size=2)
+        up, angle = up / np.linalg.norm(up), rng.uniform(-3, 3)
+        phase = np.exp(1j * rng.uniform(0, 6))
+        down = charge_conjugate(up) * phase
+        psi = np.concatenate([np.sqrt(1 - share) * up + np.sqrt(share) * down,
+                              np.sqrt(1 - share) * up - np.sqrt(share) * down]) / np.sqrt(2)
+        spin = spin_direction(up)
+        assert_allclose(magnetic(psi), spin, atol=1e-12)
+        b = dirac_bilinears(psi)
+        assert_allclose(b.scalar, 1 - 2 * share, atol=1e-12)
+        assert_allclose(b.scalar ** 2 + b.vector[1:] @ b.vector[1:], 1, atol=1e-12)
+        pole = spinor_triad(psi[:2])[2]
+        assert_allclose(pole @ spin, b.scalar, atol=1e-12)
+        # The overall phase says which tangent direction is the flag. Here it is chosen to fit
+        flag, _, pole = spinor_triad(np.sqrt(1 - share) * up + np.sqrt(share) * charge_conjugate(up))
+        speed = 2 * np.sqrt(share * (1 - share))
+        assert_allclose(np.linalg.norm(b.vector[1:]), speed, atol=1e-12)
+        assert_allclose(b.scalar * pole + speed * flag, spin, atol=1e-12)
+        now = spinor_triad(rest_motion(psi, angle)[:2])
+        assert_allclose(now, spinor_triad(psi[:2]) @ turn(spin, angle).T, atol=1e-12)
+
+
+def test_majorana_spin_is_the_flag():
+    rng = np.random.default_rng(14)
+    for _ in range(30):
+        xi = rng.normal(size=2) + 1j * rng.normal(size=2)
+        xi /= np.linalg.norm(xi) * np.sqrt(2)
+        angle = rng.uniform(-3, 3)
+        psi = rest_motion(majorana(xi), angle)
+        assert_allclose(psi, majorana(psi[:2]), atol=1e-13)
+        flag = spinor_triad(xi)[0]
+        assert_allclose(magnetic(psi), flag, atol=1e-12)
+        now = spinor_triad(psi[:2])
+        assert_allclose(now[0], flag, atol=1e-12)
+        assert_allclose(now[2], turn(flag, angle) @ spin_direction(xi), atol=1e-12)
+        # Light moves against the pole of the left-handed part
+        b = dirac_bilinears(psi)
+        assert_allclose(b.vector, np.append(1, -now[2]), atol=1e-12)
+        assert_allclose(b.axial, 0, atol=1e-12)
+        # A phase at the start turns the spin around the pole
+        phase = rng.uniform(-3, 3)
+        assert_allclose(magnetic(majorana(np.exp(1j * phase) * xi)),
+                        turn(spin_direction(xi), -2 * phase) @ flag, atol=1e-12)
+
+
+def test_plot_rest_motion():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    for psi, labels in ((np.array([1, 0, 1, 0]), ["spin"]), (majorana(np.array([1, 0.5j])), ["spin"]),
+                        (np.array([1, 0, 0, 0]), [])):
+        assert [t.get_text() for t in plot_rest_motion(psi, 0.4).texts] == labels
+        plt.close("all")
+    with pytest.raises(ValueError):
+        plot_rest_motion([0, 0, 1, 0])
+    assert not plt.get_fignums()
+
+
+def test_sum_is_halfway_along_the_turn():
+    rng = np.random.default_rng(31)
+    for _ in range(50):
+        s = rng.normal(size=2) + 1j * rng.normal(size=2)
+        s /= np.linalg.norm(s)
+        axis, angle = rng.normal(size=3), rng.uniform(0, 4 * np.pi)
+        axis /= np.linalg.norm(axis)
+        total = s + spinor_rotation(angle * axis) @ s
+        density = np.vdot(total, total).real
+        assert_allclose(density, 2 + 2 * np.cos(angle / 2), atol=1e-12)
+        if density > 1e-6:
+            assert_allclose(spinor_triad(total), spinor_triad(s) @ turn(axis, angle / 2).T, atol=1e-9)
+
+
+def test_sum_is_halfway_along_the_screw():
+    rng = np.random.default_rng(32)
+    for _ in range(50):
+        frame, generator = random_matrix(rng), 0.5 * random_matrix(rng)
+        generator -= np.trace(generator) / 2 * np.eye(2)
+        g, half = expm(generator), expm(generator / 2)
+        total = dirac_spinor(frame) + dirac_spinor(g @ frame)
+        assert_allclose(dirac_frame(total), np.trace(half) * half @ frame, atol=1e-10)
+    # Without a square root in SL(2,C), the wedge of the sum is closed
+    total = dirac_spinor(np.eye(2)) + dirac_spinor([[-1, 0.7], [0, -1]])
+    assert np.linalg.norm(total) > 0.5
+    assert lounesto_class(total) == 6
+
+
+@pytest.mark.parametrize("degrees, length, labels", [
+    (0, 1, ["1, 2, sum"]), (60, np.cos(np.pi / 12) ** 2, ["sum", "2", "1"]), (180, 0.5, ["sum", "2", "1"]),
+    (360, 0, ["1, 2"]), (540, 0.5, ["sum", "2", "1"]),
+])
+def test_plot_spinor_sum(degrees, length, labels):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Line3DCollection
+
+    s = np.array([1, 0.6j])
+    ax = plot_spinor_sum(s, [0, 0, 2], np.radians(degrees))
+    assert [t.get_text() for t in ax.texts] == labels
+    # The sphere comes first, then the arrows
+    arrows = [c for c in ax.collections if isinstance(c, Line3DCollection)][1:]
+    lengths = [np.linalg.norm(arrow._segments3d[0], axis=1).max() for arrow in arrows]
+    assert_allclose(lengths, [1, 1, length] if length else [1, 1], atol=1e-9)
+    plt.close("all")
+
+
+def test_invalid_sum_leaves_no_figure():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.close("all")
+    for s, axis in (([0, 0], [0, 0, 1]), ([1, 0, 0], [0, 0, 1]), ([1, 0], [0, 0, 0]), ([1, 0], [1, 0])):
+        with pytest.raises(ValueError):
+            plot_spinor_sum(s, axis, 1)
+    assert not plt.get_fignums()
+
+
 @pytest.mark.parametrize("call", [
     lambda: dirac_frame([1, 0]),
     lambda: dirac_spinor(np.eye(3)),
@@ -281,6 +454,11 @@ def test_plot_wedge():
     lambda: lounesto_class(np.zeros(4)),
     lambda: plot_wedge(np.zeros(4)),
     lambda: dirac_matrix(np.ones((2, 2))),
+    lambda: spinor_triad([0, 0]),
+    lambda: spinor_triad([1, 0, 0]),
+    lambda: rest_motion([1, 0], 1),
+    lambda: plot_rest_motion(np.zeros(4)),
+    lambda: plot_rest_motion([0, 0, 1, 0]),
 ])
 def test_invalid_input(call):
     with pytest.raises(ValueError):

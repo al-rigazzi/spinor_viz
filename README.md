@@ -66,7 +66,7 @@ Available notebooks:
 5. **05_fermion_propagator.ipynb** - The fermion propagator seen through pairs of null vectors, and Compton scattering as a hyperbolic triangle, and the propagator as a sum over paths
 6. **06_entangled_pairs.ipynb** - Singlet, triplet and entanglement of two spins, with the dihedral faces drawn between the two measurements, a random ray that gives the same chances, the polarization of light as a triplet next to its Poincaré sphere, and an exchanged photon as two spinor threads
 7. **07_rings_graphs_simplices.ipynb** - Entanglement of many spins as linked rings and as transporters on graphs, and the Born rule for any number of levels
-8. **08_screws_dirac_spinors.ipynb** - Lorentz transformations as screws around two light rays, a charge in a uniform field, a Dirac spinor as a wedge of two rays, and what the Dirac equation says about its two halves
+8. **08_screws_dirac_spinors.ipynb** - Lorentz transformations as screws around two light rays, a charge in a uniform field, a Dirac spinor as a wedge of two rays, what the Dirac equation says about its two halves, where the spin of a Majorana particle points, and what the sum of two spinors is
 
 ## Mathematical Background
 
